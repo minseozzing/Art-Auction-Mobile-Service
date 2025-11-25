@@ -1,4 +1,4 @@
-package com.ssafy.ssafyfinalproject
+package com.ssafy.ssafyfinalproject.fragment.StartUI
 
 import android.os.Bundle
 import androidx.fragment.app.Fragment
@@ -6,9 +6,14 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import androidx.lifecycle.lifecycleScope
+import com.ssafy.ssafyfinalproject.ApplicationClass
+import com.ssafy.ssafyfinalproject.activity.MainActivity
 import com.ssafy.ssafyfinalproject.databinding.FragmentLoginBinding
 import com.ssafy.ssafyfinalproject.service.LoginService
 import kotlinx.coroutines.launch
+
+private const val START_ID = "START_ID"
+private const val ACTION_FLAG = "ACTION_FLAG"
 
 class LoginFragment : Fragment() {
 
@@ -20,10 +25,21 @@ class LoginFragment : Fragment() {
     private var _binding: FragmentLoginBinding? = null
     private val binding get() = _binding!!
 
+    private lateinit var mainActivity: MainActivity
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        // arguments?.let {
+        //     val id = it.getInt(START_ID, -1)
+        //     val flag = it.getInt(ACTION_FLAG, -1)
+        // }
+    }
+
     override fun onCreateView(
-        inflater: LayoutInflater, container: ViewGroup?,
+        inflater: LayoutInflater,
+        container: ViewGroup?,
         savedInstanceState: Bundle?
-    ): View? {
+    ): View {
         _binding = FragmentLoginBinding.inflate(inflater, container, false)
         return binding.root
     }
@@ -31,34 +47,47 @@ class LoginFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
+        mainActivity = requireActivity() as MainActivity
+
         binding.btnLogin.setOnClickListener {
             val id = binding.etId.text.toString()
             val pwd = binding.etPassword.text.toString()
-
-
             val loginBody = LoginBody(id, pwd)
-
-
             login(loginBody)
         }
 
-        binding.btnRegister.setOnClickListener {
-            // 회원가입 이동 처리
+        binding.btnSignIn.setOnClickListener {
+            mainActivity.changeFragment(MainActivity.SIGNIN_FRAGMENT)
         }
     }
-
 
     private fun login(body: LoginBody) {
         val service = ApplicationClass.retrofit.create(LoginService::class.java)
 
-        lifecycleScope.launch {
+        viewLifecycleOwner.lifecycleScope.launch {
             runCatching {
                 service.login(body)
             }.onSuccess {
-                // 로그인 성공 처리
+                // TODO: 로그인 성공 처리
             }.onFailure {
-                // 로그인 실패 처리
+                // TODO: 로그인 실패 처리
             }
         }
+    }
+
+    override fun onDestroyView() {
+        super.onDestroyView()
+        _binding = null
+    }
+
+    companion object {
+        @JvmStatic
+        fun newInstance(id: Int = -1, actionFlag: Int = -1) =
+            LoginFragment().apply {
+                arguments = Bundle().apply {
+                    putInt(START_ID, id)
+                    putInt(ACTION_FLAG, actionFlag)
+                }
+            }
     }
 }
