@@ -1,13 +1,12 @@
-package com.ssafy.ssafyfinalproject
+package com.ssafy.ssafyfinalproject.fragment.StartUI
 
 import android.os.Bundle
 import androidx.fragment.app.Fragment
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import com.ssafy.ssafyfinalproject.activity.MainActivity
 import com.ssafy.ssafyfinalproject.databinding.FragmentSignInBinding
-import com.ssafy.ssafyfinalproject.databinding.FragmentStartBinding
-import kotlin.math.min
 
 // TODO: Rename parameter arguments, choose names that match
 // the fragment initialization parameters, e.g. ARG_ITEM_NUMBER
@@ -53,6 +52,8 @@ class SignInFragment : Fragment() {
         binding.btnLogin.setOnClickListener {
             mainActivity.changeFragment(MainActivity.LOGIN_FRAGMENT)
         }
+
+
 
     }
 

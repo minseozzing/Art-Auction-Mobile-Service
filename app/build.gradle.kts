@@ -36,6 +36,7 @@ android {
     kotlinOptions {
         jvmTarget = "11"
     }
+
     viewBinding {
         enable = true
     }
@@ -56,7 +57,18 @@ dependencies {
     androidTestImplementation(libs.androidx.junit)
     androidTestImplementation(libs.androidx.espresso.core)
 
-    //framework ktx dependency 추가
+
+    // 레트로핏
+    // https://github.com/square/retrofit
+    implementation ("com.squareup.retrofit2:retrofit:2.9.0")
+    // https://github.com/square/retrofit/tree/master/retrofit-converters/gson
+    implementation ("com.squareup.retrofit2:converter-gson:2.9.0")
+
+    // https://github.com/square/okhttp
+    implementation ("com.squareup.okhttp3:okhttp:4.9.0")
+    // https://github.com/square/okhttp/tree/master/okhttp-logging-interceptor
+    implementation ("com.squareup.okhttp3:logging-interceptor:4.9.0")
+
     implementation ("androidx.fragment:fragment-ktx:1.8.6")
 
     //Room 의존성 추가
