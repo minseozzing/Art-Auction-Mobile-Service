@@ -17,6 +17,8 @@ private const val ACTION_FLAG = "ACTION_FLAG"
 
 class LoginFragment : Fragment() {
 
+    private
+
     data class LoginBody(
         val userId: String,
         val password: String
@@ -56,7 +58,7 @@ class LoginFragment : Fragment() {
             login(loginBody)
         }
 
-        binding.btnSignIn.setOnClickListener {
+        binding.btnSignin.setOnClickListener {
             mainActivity.changeFragment(MainActivity.SIGNIN_FRAGMENT)
         }
     }

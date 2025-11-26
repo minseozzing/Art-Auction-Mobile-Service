@@ -61,13 +61,11 @@ class StartFragment : Fragment() {
 
         mainActivity = requireContext() as MainActivity
 
-        // 시작화면에서만 본인 프래그먼트를 addToBackStack으로
-        // 뒤로 버튼 누를 경우 다시 본인 프래그먼트로 돌아올 수 있게 지정
         binding.btnLogin.setOnClickListener {
             mainActivity.changeFragment(MainActivity.LOGIN_FRAGMENT);
         }
 
-        binding.btnSignIn.setOnClickListener {
+        binding.btnSignin.setOnClickListener {
             mainActivity.changeFragment(MainActivity.SIGNIN_FRAGMENT)
         }
     }
