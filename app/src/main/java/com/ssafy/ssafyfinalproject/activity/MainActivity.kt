@@ -5,6 +5,7 @@ import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import com.ssafy.ssafyfinalproject.R
 import com.ssafy.ssafyfinalproject.databinding.ActivityMainBinding
 import com.ssafy.ssafyfinalproject.fragment.StartUI.LoginFragment
 import com.ssafy.ssafyfinalproject.fragment.StartUI.SignInFragment
@@ -29,6 +30,9 @@ class MainActivity : AppCompatActivity() {
             insets
         }
 
+        if (savedInstanceState == null) {
+            changeFragment(START_FRAGMENT)
+        }
 
     }
 
