@@ -40,18 +40,17 @@ class MainActivity : AppCompatActivity() {
             START_FRAGMENT -> {
                 val startFragment = StartFragment.newInstance(id, actionFlag)
                 transaction.replace(binding.mainFragment.id, startFragment)
-                    .addToBackStack(null)
                     .commit()
             }
             SIGNIN_FRAGMENT -> {
                 val signInFragment = SignInFragment.newInstance(id, actionFlag)
                 transaction.replace(binding.mainFragment.id, signInFragment)
-                    .addToBackStack(null)
                     .commit()
             }
             LOGIN_FRAGMENT -> {
                 val loginFragment = LoginFragment.newInstance(id, actionFlag)
-                transaction.replace(binding.mainFragment.id, loginFragment).commit()
+                transaction.replace(binding.mainFragment.id, loginFragment)
+                    .commit()
             }
         }
     }
