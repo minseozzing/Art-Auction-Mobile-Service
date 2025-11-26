@@ -1,7 +1,9 @@
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.android)
+    //kotlin Annotation
     id ("org.jetbrains.kotlin.kapt")
+    id ("com.google.devtools.ksp")
 }
 
 android {
@@ -54,5 +56,14 @@ dependencies {
     androidTestImplementation(libs.androidx.junit)
     androidTestImplementation(libs.androidx.espresso.core)
 
+    //framework ktx dependency 추가
     implementation ("androidx.fragment:fragment-ktx:1.8.6")
+
+    //Room 의존성 추가
+    implementation ("androidx.room:room-runtime:2.6.1")
+    annotationProcessor("androidx.room:room-compiler-processing:2.6.1")
+    implementation ("androidx.room:room-ktx:2.6.1")
+    //kapt --> ksp
+//    kapt("androidx.room:room-compiler:2.6.1")
+    ksp("androidx.room:room-compiler:2.6.1")
 }
