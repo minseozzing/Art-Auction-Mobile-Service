@@ -6,8 +6,8 @@ import retrofit2.http.Body
 import retrofit2.http.POST
 
 interface LoginService {
-    @POST("/lgoin")
-    suspend fun login(@Body idPwd: LoginFragment.LoginBody) : Response<Unit>
+//    @POST("/lgoin")
+//    suspend fun login(@Body idPwd: LoginFragment.LoginBody) : Response<Unit>
 
 
 }

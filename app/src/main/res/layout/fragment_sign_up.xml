@@ -5,7 +5,7 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:padding="16dp"
-    tools:context=".fragment.StartUI.SignInFragment">
+    tools:context=".fragment.StartUI.SignUpFragment">
 
     <!-- 아이디 라벨 -->
     <TextView
@@ -45,7 +45,9 @@
         app:layout_constraintBottom_toBottomOf="@+id/et_id"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toEndOf="@+id/et_id"
-        app:layout_constraintTop_toTopOf="@+id/et_id" />
+        app:layout_constraintTop_toTopOf="@+id/et_id"
+        android:visibility="invisible"
+        />
 
     <!-- 아이디 중복 여부 출력 -->
     <TextView
