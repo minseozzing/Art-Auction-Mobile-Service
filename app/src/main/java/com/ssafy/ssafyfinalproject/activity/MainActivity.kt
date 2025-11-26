@@ -43,7 +43,7 @@ class MainActivity : AppCompatActivity() {
         {
             START_FRAGMENT -> {
                 val startFragment = StartFragment.newInstance(id, actionFlag)
-                transaction.replace(binding.mainFragment.id, startFragment)
+                transaction.add(binding.mainFragment.id, startFragment)
                     .commit()
             }
             SIGNIN_FRAGMENT -> {
