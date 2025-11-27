@@ -43,10 +43,9 @@ class LoginFragment : BaseFragment<FragmentLoginBinding>(FragmentLoginBinding::b
             login(id, pwd)
         }
 
-         binding.btnSignIn.setOnClickListener {
+        binding.btnSignIn.setOnClickListener {
             mainActivity.changeFragment(MainActivity.SIGNUP_FRAGMENT)
-         }
-
+        }
     }
 
     private fun login(id: String, pwd: String) {
