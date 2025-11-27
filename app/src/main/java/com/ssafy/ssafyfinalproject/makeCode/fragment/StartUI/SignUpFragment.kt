@@ -8,6 +8,7 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.Toast
 import androidx.fragment.app.activityViewModels
+import androidx.fragment.app.viewModels
 import com.ssafy.ssafyfinalproject.ApplicationClass
 import com.ssafy.ssafyfinalproject.R
 import com.ssafy.ssafyfinalproject.baseCode.base.BaseFragment
