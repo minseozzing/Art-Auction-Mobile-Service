@@ -65,7 +65,7 @@ class StartFragment : Fragment() {
             mainActivity.changeFragment(MainActivity.LOGIN_FRAGMENT);
         }
 
-        binding.btnSignIn.setOnClickListener {
+        binding.btnSignin.setOnClickListener {
             mainActivity.changeFragment(MainActivity.SIGNIN_FRAGMENT)
         }
     }
