@@ -73,6 +73,12 @@ dependencies {
 
     implementation ("androidx.fragment:fragment-ktx:1.8.6")
 
+    //Splash Screen
+    implementation ("androidx.core:core-splashscreen:1.0.1")
+
+    // https://github.com/ybq/Android-SpinKit
+    implementation ("com.github.ybq:Android-SpinKit:1.4.0")
+    
     //Room 의존성 추가
     implementation ("androidx.room:room-runtime:2.6.1")
     annotationProcessor("androidx.room:room-compiler-processing:2.6.1")
@@ -80,4 +86,6 @@ dependencies {
     //kapt --> ksp
 //    kapt("androidx.room:room-compiler:2.6.1")
     ksp("androidx.room:room-compiler:2.6.1")
+
+
 }

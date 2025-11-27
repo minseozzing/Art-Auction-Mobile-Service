@@ -5,7 +5,7 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:padding="24dp"
-    tools:context=".fragment.StartUI.LoginFragment">
+    tools:context=".makeCode.fragment.StartUI.LoginFragment">
 
     <!-- 제목 -->
     <TextView

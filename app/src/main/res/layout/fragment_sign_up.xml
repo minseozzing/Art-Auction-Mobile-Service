@@ -5,7 +5,7 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:padding="16dp"
-    tools:context=".fragment.StartUI.SignUpFragment">
+    tools:context=".makeCode.fragment.StartUI.SignUpFragment">
 
     <!-- 아이디 라벨 -->
     <TextView
