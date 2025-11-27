@@ -1,7 +1,10 @@
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.android)
+    // kotlin Annotation
     id ("org.jetbrains.kotlin.kapt")
+    //kapt --> ksp
+    id ("com.google.devtools.ksp")
 }
 
 android {
@@ -51,6 +54,7 @@ dependencies {
     implementation(libs.material)
     implementation(libs.androidx.activity)
     implementation(libs.androidx.constraintlayout)
+    implementation(libs.androidx.room.common.jvm)
     testImplementation(libs.junit)
     androidTestImplementation(libs.androidx.junit)
     androidTestImplementation(libs.androidx.espresso.core)
@@ -67,4 +71,12 @@ dependencies {
     implementation ("com.squareup.okhttp3:logging-interceptor:4.9.0")
 
     implementation ("androidx.fragment:fragment-ktx:1.8.6")
+
+    //Room 의존성 추가
+    implementation ("androidx.room:room-runtime:2.6.1")
+    annotationProcessor("androidx.room:room-compiler-processing:2.6.1")
+    implementation ("androidx.room:room-ktx:2.6.1")
+    //kapt --> ksp
+//    kapt("androidx.room:room-compiler:2.6.1")
+    ksp("androidx.room:room-compiler:2.6.1")
 }

@@ -5,11 +5,13 @@ import androidx.fragment.app.Fragment
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import androidx.fragment.app.activityViewModels
 import androidx.lifecycle.lifecycleScope
 import com.ssafy.ssafyfinalproject.ApplicationClass
 import com.ssafy.ssafyfinalproject.activity.MainActivity
 import com.ssafy.ssafyfinalproject.databinding.FragmentLoginBinding
 import com.ssafy.ssafyfinalproject.service.LoginService
+import com.ssafy.ssafyfinalproject.viewModel.LoginViewModel
 import kotlinx.coroutines.launch
 
 private const val START_ID = "START_ID"
@@ -17,10 +19,13 @@ private const val ACTION_FLAG = "ACTION_FLAG"
 
 class LoginFragment : Fragment() {
 
-    data class LoginBody(
-        val userId: String,
-        val password: String
-    )
+    private val loginViewModel: LoginViewModel by activityViewModels()
+
+//    //ui내부에 잠깐 보관하는거는 괜찮
+//    data class LoginBody(
+//        val userId: String,
+//        val password: String
+//    )
 
     private var _binding: FragmentLoginBinding? = null
     private val binding get() = _binding!!
@@ -52,8 +57,7 @@ class LoginFragment : Fragment() {
         binding.btnLogin.setOnClickListener {
             val id = binding.etId.text.toString()
             val pwd = binding.etPassword.text.toString()
-            val loginBody = LoginBody(id, pwd)
-            login(loginBody)
+            login(id, pwd)
         }
 
         binding.btnSignIn.setOnClickListener {
@@ -61,12 +65,13 @@ class LoginFragment : Fragment() {
         }
     }
 
-    private fun login(body: LoginBody) {
+    private fun login(id: String, pwd: String) {
+        loginViewModel.login(id, pwd)
         val service = ApplicationClass.retrofit.create(LoginService::class.java)
 
         viewLifecycleOwner.lifecycleScope.launch {
             runCatching {
-                service.login(body)
+
             }.onSuccess {
                 // TODO: 로그인 성공 처리
             }.onFailure {
