@@ -10,7 +10,7 @@ import java.util.concurrent.TimeUnit
 
 class ApplicationClass : Application(){
 
-    val SERVER_URL = "http://192.168.32.88:9988/"
+    val SERVER_URL = "http://192.168.0.4:8080/"
 
 
     companion object {

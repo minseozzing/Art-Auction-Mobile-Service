@@ -6,6 +6,6 @@ import retrofit2.http.Body
 import retrofit2.http.POST
 
 interface SignUpService {
-    @POST("/signin")
+    @POST("/signUp")
     suspend fun requestSignIn(@Body signIn : SignUp) : Response<Unit>
 }
