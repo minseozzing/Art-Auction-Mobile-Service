@@ -61,7 +61,7 @@ class LoginFragment : Fragment() {
         }
 
         binding.btnSignIn.setOnClickListener {
-            mainActivity.changeFragment(MainActivity.SIGNIN_FRAGMENT)
+            mainActivity.changeFragment(MainActivity.SIGNUP_FRAGMENT)
         }
     }
 
@@ -71,7 +71,7 @@ class LoginFragment : Fragment() {
 
         viewLifecycleOwner.lifecycleScope.launch {
             runCatching {
-
+//                service.login(body)
             }.onSuccess {
                 // TODO: 로그인 성공 처리
             }.onFailure {

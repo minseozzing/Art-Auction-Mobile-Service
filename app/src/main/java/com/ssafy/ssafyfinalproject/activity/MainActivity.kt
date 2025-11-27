@@ -8,7 +8,7 @@ import androidx.core.view.WindowInsetsCompat
 import com.ssafy.ssafyfinalproject.R
 import com.ssafy.ssafyfinalproject.databinding.ActivityMainBinding
 import com.ssafy.ssafyfinalproject.fragment.StartUI.LoginFragment
-import com.ssafy.ssafyfinalproject.fragment.StartUI.SignInFragment
+import com.ssafy.ssafyfinalproject.fragment.StartUI.SignUpFragment
 import com.ssafy.ssafyfinalproject.fragment.StartUI.StartFragment
 import androidx.activity.addCallback
 
@@ -43,7 +43,7 @@ class MainActivity : AppCompatActivity() {
             val current = supportFragmentManager.findFragmentById(binding.mainFragment.id)
 
             when(current) {
-                is LoginFragment, is SignInFragment -> {
+                is LoginFragment, is SignUpFragment -> {
                     changeFragment(START_FRAGMENT)
                 }
                 is StartFragment -> {
@@ -65,7 +65,7 @@ class MainActivity : AppCompatActivity() {
         // 선택된 넘버의 Fragment를 생성해 가져온다.
         val newFragment = when(fragment) {
             START_FRAGMENT -> StartFragment.newInstance(id, actionFlag)
-            SIGNIN_FRAGMENT -> SignInFragment.newInstance(id, actionFlag)
+            SIGNUP_FRAGMENT -> SignUpFragment.newInstance(id, actionFlag)
             LOGIN_FRAGMENT -> LoginFragment.newInstance(id, actionFlag)
             else -> return
         }
@@ -76,7 +76,7 @@ class MainActivity : AppCompatActivity() {
 
     companion object{
         const val START_FRAGMENT = 1
-        const val SIGNIN_FRAGMENT = 2
+        const val SIGNUP_FRAGMENT = 2
         const val LOGIN_FRAGMENT = 3
     }
 }
