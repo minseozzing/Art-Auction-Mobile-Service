@@ -5,6 +5,7 @@ import androidx.fragment.app.Fragment
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.Toast
 import androidx.fragment.app.activityViewModels
 import androidx.lifecycle.lifecycleScope
 import com.ssafy.ssafyfinalproject.ApplicationClass
@@ -12,6 +13,7 @@ import com.ssafy.ssafyfinalproject.R
 import com.ssafy.ssafyfinalproject.baseCode.base.BaseFragment
 import com.ssafy.ssafyfinalproject.makeCode.activity.MainActivity
 import com.ssafy.ssafyfinalproject.databinding.FragmentLoginBinding
+import com.ssafy.ssafyfinalproject.makeCode.repository.LoginRepository
 import com.ssafy.ssafyfinalproject.makeCode.service.LoginService
 import com.ssafy.ssafyfinalproject.makeCode.viewModel.LoginViewModel
 import kotlinx.coroutines.launch
@@ -21,45 +23,31 @@ private const val ACTION_FLAG = "ACTION_FLAG"
 
 class LoginFragment : BaseFragment<FragmentLoginBinding>(FragmentLoginBinding::bind, R.layout.fragment_login) {
 
-    private val loginViewModel: LoginViewModel by activityViewModels()
-
-//    //ui내부에 잠깐 보관하는거는 괜찮
-//    data class LoginBody(
-//        val userId: String,
-//        val password: String
-//    )
-
-
+    private lateinit var viewModel: LoginViewModel
     private lateinit var mainActivity: MainActivity
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+
+        val service = ApplicationClass.retrofit.create(LoginService::class.java)
+        val repo = LoginRepository(service)
+        viewModel = LoginViewModel(repo)
 
         mainActivity = requireActivity() as MainActivity
 
         binding.btnLogin.setOnClickListener {
             val id = binding.etId.text.toString()
             val pwd = binding.etPassword.text.toString()
-            login(id, pwd)
+            viewModel.login(id,pwd)
+        }
+        viewModel.loginResult.observe(viewLifecycleOwner){
+            if(viewModel.loginResult.value?:false) Toast.makeText(requireActivity(), "로그인 성공", Toast.LENGTH_SHORT).show()
+            else{Toast.makeText(requireActivity(), "로그인 실패(아이디패스워드를 확인)", Toast.LENGTH_SHORT).show()}
+            mainActivity.changeFragment(MainActivity.START_FRAGMENT)
         }
 
         binding.btnSignIn.setOnClickListener {
             mainActivity.changeFragment(MainActivity.SIGNUP_FRAGMENT)
-        }
-    }
-
-    private fun login(id: String, pwd: String) {
-        loginViewModel.login(id, pwd)
-        val service = ApplicationClass.retrofit.create(LoginService::class.java)
-
-        viewLifecycleOwner.lifecycleScope.launch {
-            runCatching {
-//                service.login(body)
-            }.onSuccess {
-                // TODO: 로그인 성공 처리
-            }.onFailure {
-                // TODO: 로그인 실패 처리
-            }
         }
     }
 

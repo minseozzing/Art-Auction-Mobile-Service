@@ -18,24 +18,14 @@ class LoginViewModel(
     private val repo: LoginRepository
 ) : ViewModel() {
 
-    fun login(id: String, pw: String) {
-        val service = ApplicationClass.retrofit.create(LoginService::class.java)
+    private val _loginResult = MutableLiveData<Boolean>()
+    val loginResult: LiveData<Boolean> get() = _loginResult
 
-        if (id.isBlank() || pw.isBlank()) {
-            Log.d(TAG, "login: 아이디/비밀번호를 입력하세요.")
-            return
-        }
+    fun login(id: String, pwd: String) {
         viewModelScope.launch {
-            try {
-                val resp = repo.login(LoginRequest(id,pw))
-                if (resp != null) {
-                    //성공
-                } else {
-                    //실패
-                }
-            } catch (e: Exception) {
-                //예외
-            }
+            val request = LoginRequest(id, pwd)
+            val isSuccess = repo.login(request)
+            _loginResult.value = isSuccess
         }
     }
 }
