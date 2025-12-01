@@ -19,15 +19,15 @@ class ExampleMyPageFragment :
 
         registerObserver()
 
-        binding.buttonChangeCounterText.setOnClickListener {
-            myPageViewModel.increaseCount()
-        }
+//        binding.buttonChangeCounterText.setOnClickListener {
+//            myPageViewModel.increaseCount()
+//        }
     }
 
     private fun registerObserver() {
         myPageViewModel.count.observe(viewLifecycleOwner) {
             Log.d(TAG, "registerObserver: $it")
-            binding.textViewCounter.text = resources.getString(R.string.my_page_tv_counter, it)
+//            binding.textViewCounter.text = resources.getString(R.string.my_page_tv_counter, it)
         }
     }
 }

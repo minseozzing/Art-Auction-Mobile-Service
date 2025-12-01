@@ -6,13 +6,13 @@
     android:orientation="vertical"
     android:gravity="center"
     android:id="@+id/main"
-    tools:context="com.ssafy.template.ui.myPage.MyPageFragment">
+    tools:context="com.ssafy.ssafyfinalproject.secondActivity.activity.MenuActivity">
 
     <Button
         android:id="@+id/button_change_counter_text"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:text="@string/my_page_btn_counting_number"/>
+        android:text="@string/title_my_page"/>
 
     <TextView
         android:id="@+id/text_view_counter"

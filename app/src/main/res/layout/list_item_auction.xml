@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    >
+
+    <LinearLayout
+        android:orientation="horizontal"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        >
+        <ImageView
+            android:id="@+id/auction_item_image"
+            android:layout_width="150dp"
+            android:layout_height="150dp"
+            android:src="@drawable/baseline_people_24"
+            />
+        <LinearLayout
+            android:orientation="vertical"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            >
+            <TextView
+                android:id="@+id/auction_item_title"
+                android:text="타이틀 넣는 곳"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:textSize="32sp"
+                />
+            <TextView
+                android:id="@+id/auction_item_current_price"
+                android:text="현재 가격"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:textSize="24sp"
+                />
+            <TextView
+                android:id="@+id/auction_item_start_price"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="시작 가격"
+                android:textSize="16sp"
+                />
+            <TextView
+                android:id="@+id/auction_item_deadline_time"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="마감일 + 시간"
+                android:textSize="24sp"
+                />
+        </LinearLayout>
+    </LinearLayout>
+
+</LinearLayout>

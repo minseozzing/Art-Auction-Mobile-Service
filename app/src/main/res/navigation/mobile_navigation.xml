@@ -7,19 +7,25 @@
 
     <fragment
         android:id="@+id/navigation_home"
-        android:name="com.ssafy.ssafyfinalproject.ui.home.HomeFragment"
+        android:name="com.ssafy.ssafyfinalproject.secondActivity.fragment.HomeFragment"
         android:label="@string/title_home"
         tools:layout="@layout/fragment_home" />
 
     <fragment
-        android:id="@+id/navigation_dashboard"
-        android:name="com.ssafy.ssafyfinalproject.ui.dashboard.DashboardFragment"
-        android:label="@string/title_dashboard"
-        tools:layout="@layout/fragment_dashboard" />
+        android:id="@+id/navigation_auction"
+        android:name="com.ssafy.ssafyfinalproject.secondActivity.fragment.AuctionFragment"
+        android:label="@string/title_auction"
+        tools:layout="@layout/fragment_auction" />
 
     <fragment
-        android:id="@+id/navigation_notifications"
-        android:name="com.ssafy.ssafyfinalproject.ui.notifications.NotificationsFragment"
-        android:label="@string/title_notifications"
-        tools:layout="@layout/fragment_notifications" />
+        android:id="@+id/navigation_my_page"
+        android:name="com.ssafy.ssafyfinalproject.secondActivity.fragment.MyPageFragment"
+        android:label="@string/title_my_page"
+        tools:layout="@layout/fragment_my_page" />
+
+    <fragment
+        android:id="@+id/navigation_ai"
+        android:name="com.ssafy.ssafyfinalproject.secondActivity.fragment.AiFragment"
+        android:label="@string/title_ai"
+        tools:layout="@layout/fragment_ai" />
 </navigation>

@@ -17,4 +17,6 @@
         android:enabled="true"
         android:title="@string/main_btm_nav_my_page_title" />
 
+
+
 </menu>
