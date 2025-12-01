@@ -8,9 +8,9 @@ import com.ssafy.ssafyfinalproject.R
 import com.ssafy.ssafyfinalproject.baseCode.base.BaseFragment
 import com.ssafy.ssafyfinalproject.firstActivity.activity.MainActivity
 import com.ssafy.ssafyfinalproject.databinding.FragmentSignUpBinding
-import com.ssafy.ssafyfinalproject.firstActivity.dto.SignUp
+import com.ssafy.ssafyfinalproject.dto.SignUp
 import com.ssafy.ssafyfinalproject.firstActivity.service.SignUpService
-import com.ssafy.ssafyfinalproject.firstActivity.util.HttpStatus
+import com.ssafy.ssafyfinalproject.util.HttpStatus
 import com.ssafy.ssafyfinalproject.firstActivity.viewModel.SiginUpViewModel
 
 

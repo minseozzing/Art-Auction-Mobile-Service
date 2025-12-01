@@ -4,7 +4,7 @@ import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.ssafy.ssafyfinalproject.firstActivity.dto.login.LoginRequest
+import com.ssafy.ssafyfinalproject.dto.login.LoginRequest
 import com.ssafy.ssafyfinalproject.firstActivity.repository.LoginRepository
 import kotlinx.coroutines.launch
 

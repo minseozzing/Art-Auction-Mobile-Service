@@ -1,7 +1,7 @@
-package com.ssafy.ssafyfinalproject.firstActivity.dto.login
+package com.ssafy.ssafyfinalproject.dto.login
 
+import com.ssafy.ssafyfinalproject.dto.Item
 import com.ssafy.ssafyfinalproject.firstActivity.dto.ArtistReview
-import com.ssafy.ssafyfinalproject.firstActivity.dto.Item
 
 data class LoginResponse(
     val nickName : String,

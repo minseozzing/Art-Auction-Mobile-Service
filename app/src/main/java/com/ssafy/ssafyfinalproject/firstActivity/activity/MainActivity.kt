@@ -12,6 +12,7 @@ import androidx.core.splashscreen.SplashScreen
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import com.ssafy.ssafyfinalproject.baseCode.base.BaseActivity
 
+private const val TAG = "MainActivity_싸피"
 class MainActivity : BaseActivity<ActivityMainBinding>(ActivityMainBinding::inflate) {
 
     private lateinit var  splashScreen: SplashScreen

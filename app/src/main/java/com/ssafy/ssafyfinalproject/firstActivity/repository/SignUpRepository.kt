@@ -1,6 +1,6 @@
 package com.ssafy.ssafyfinalproject.firstActivity.repository
 
-import com.ssafy.ssafyfinalproject.firstActivity.dto.SignUp
+import com.ssafy.ssafyfinalproject.dto.SignUp
 import com.ssafy.ssafyfinalproject.firstActivity.service.SignUpService
 import retrofit2.Response
 

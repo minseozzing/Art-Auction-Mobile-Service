@@ -1,6 +1,6 @@
 package com.ssafy.ssafyfinalproject.firstActivity.service
 
-import com.ssafy.ssafyfinalproject.firstActivity.dto.SignUp
+import com.ssafy.ssafyfinalproject.dto.SignUp
 import retrofit2.Response
 import retrofit2.http.Body
 import retrofit2.http.POST

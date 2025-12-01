@@ -1,4 +1,4 @@
-package com.ssafy.ssafyfinalproject.firstActivity.util
+package com.ssafy.ssafyfinalproject.util
 
 
 import java.text.SimpleDateFormat

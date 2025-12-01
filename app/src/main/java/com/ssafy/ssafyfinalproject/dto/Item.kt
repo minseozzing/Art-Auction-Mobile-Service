@@ -1,4 +1,4 @@
-package com.ssafy.ssafyfinalproject.firstActivity.dto
+package com.ssafy.ssafyfinalproject.dto
 
 data class Item(
     val itemId: Int,

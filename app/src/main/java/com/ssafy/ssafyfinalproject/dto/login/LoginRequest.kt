@@ -1,4 +1,4 @@
-package com.ssafy.ssafyfinalproject.firstActivity.dto.login
+package com.ssafy.ssafyfinalproject.dto.login
 
 data class LoginRequest(
     val userId: String,

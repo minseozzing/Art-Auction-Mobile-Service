@@ -6,7 +6,7 @@ import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.ssafy.ssafyfinalproject.ApplicationClass
-import com.ssafy.ssafyfinalproject.firstActivity.dto.SignUp
+import com.ssafy.ssafyfinalproject.dto.SignUp
 import com.ssafy.ssafyfinalproject.firstActivity.repository.SignUpRepository
 import com.ssafy.ssafyfinalproject.firstActivity.service.SignUpService
 import kotlinx.coroutines.launch

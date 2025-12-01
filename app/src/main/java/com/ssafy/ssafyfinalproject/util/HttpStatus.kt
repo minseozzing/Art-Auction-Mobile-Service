@@ -1,4 +1,4 @@
-package com.ssafy.ssafyfinalproject.firstActivity.util
+package com.ssafy.ssafyfinalproject.util
 
 object HttpStatus {
     // 2xx: 성공

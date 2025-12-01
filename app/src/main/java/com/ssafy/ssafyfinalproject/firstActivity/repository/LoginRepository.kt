@@ -1,6 +1,6 @@
 package com.ssafy.ssafyfinalproject.firstActivity.repository
 
-import com.ssafy.ssafyfinalproject.firstActivity.dto.login.LoginRequest
+import com.ssafy.ssafyfinalproject.dto.login.LoginRequest
 import com.ssafy.ssafyfinalproject.firstActivity.service.LoginService
 
 private const val TAG = "LoginRepository_싸피"

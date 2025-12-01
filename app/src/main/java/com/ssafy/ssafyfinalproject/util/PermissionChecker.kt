@@ -1,4 +1,4 @@
-package com.ssafy.ssafyfinalproject.firstActivity.util
+package com.ssafy.ssafyfinalproject.util
 
 import android.content.Context
 import android.content.Intent
