@@ -7,6 +7,7 @@ import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
 import com.bumptech.glide.Glide
+import com.ssafy.ssafyfinalproject.ApplicationClass
 import com.ssafy.ssafyfinalproject.R
 import com.ssafy.ssafyfinalproject.databinding.ListItemUnreceivedBinding
 import com.ssafy.ssafyfinalproject.dto.Item
@@ -21,9 +22,15 @@ class UnreceivedAdapter(private val onClick: (Item) -> Unit) :
             binding.tvItemName.text = item.title ?: ""
             // 이미지 로드
             if (!item.image.isNullOrEmpty()) {
-                Glide.with(binding.ivItem).load(item.image).centerCrop().into(binding.ivItem)
+                val imageUrl = ApplicationClass.SERVER_URL+"images/items/"+item.image
+                Glide.with(binding.ivItem.context)
+                    .load(imageUrl)
+                    .placeholder(R.drawable.placeholder)   // 로딩 중 표시할 이미지 (선택)
+                    .error(R.drawable.error)           // 실패 시 표시할 이미지 (선택)
+//                    .centerCrop()
+                    .into(binding.ivItem)
             } else {
-                binding.ivItem.setImageResource(R.drawable.ic_launcher_background)
+                binding.ivItem.setImageResource(R.drawable.placeholder)
             }
             binding.root.setOnClickListener { onClick(item) }
         }

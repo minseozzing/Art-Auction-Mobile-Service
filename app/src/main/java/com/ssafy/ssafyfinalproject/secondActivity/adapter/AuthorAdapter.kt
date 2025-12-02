@@ -40,13 +40,13 @@ class AuthorAdapter(
             // 리뷰 수
             binding.tvReviewCount.text = "(${item.itemReviewList?.size})"
 
-//            val imageUrl = ApplicationClass.Ser
-//            // 작가 이미지 (지금은 기본 아이콘)
-//            Glide.with(binding.ivAuthor.context)
-//                .load(imageUrl)
-//                .placeholder(R.drawable.loading_img)   // 로딩 중 표시할 이미지 (선택)
-//                .error(R.drawable.error_img)           // 실패 시 표시할 이미지 (선택)
-//                .into(binding.ivAuthor)
+            val imageUrl = ApplicationClass.SERVER_URL+"images/artist/"+item.author+".png"
+            // 작가 이미지 (지금은 기본 아이콘)
+            Glide.with(binding.ivAuthor.context)
+                .load(imageUrl)
+                .placeholder(R.drawable.placeholder)   // 로딩 중 표시할 이미지 (선택)
+                .error(R.drawable.error)           // 실패 시 표시할 이미지 (선택)
+                .into(binding.ivAuthor)
 
             binding.root.setOnClickListener { onClick(item) }
         }
