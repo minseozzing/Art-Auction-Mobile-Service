@@ -15,8 +15,9 @@ import com.ssafy.ssafyfinalproject.secondActivity.activity.MenuActivity
 import com.ssafy.ssafyfinalproject.secondActivity.adapter.AuctionListAdapter
 import com.ssafy.ssafyfinalproject.secondActivity.viewModel.AuctionViewModel
 
-class AuctionFragment : BaseFragment<FragmentAuctionBinding>(FragmentAuctionBinding::bind, R.layout.fragment_auction)
-{
+class AuctionFragment
+    : BaseFragment<FragmentAuctionBinding>(FragmentAuctionBinding::bind, R.layout.fragment_auction) {
+
     private val auctionViewModel: AuctionViewModel by viewModels()
     private lateinit var menuActivity: MenuActivity
 
@@ -25,22 +26,32 @@ class AuctionFragment : BaseFragment<FragmentAuctionBinding>(FragmentAuctionBind
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        menuActivity = requireContext() as MenuActivity
+        menuActivity = requireActivity() as MenuActivity
 
+        // 1) 어댑터 생성 + 클릭 처리 람다 전달
+        auctionListAdapter = AuctionListAdapter { item ->
+            // TODO: 아이템 클릭 시 동작 (상세 화면 이동 등)
+            // 예: Toast, Log, NavController 사용 등
+            // Toast.makeText(menuActivity, item.title, Toast.LENGTH_SHORT).show()
+        }
+
+        // 2) 리사이클러뷰 세팅
         binding.auctionRecyclerView.apply {
             adapter = auctionListAdapter
             layoutManager = LinearLayoutManager(menuActivity)
             setHasFixedSize(true)
         }
 
+        // 3) LiveData 관찰
         registerObserve()
 
+        // 4) 서버에서 목록 요청
         auctionViewModel.getItemList()
     }
 
-    fun registerObserve(){
-        auctionViewModel.itemList.observe(viewLifecycleOwner){
-            auctionListAdapter.submitList(it)
+    private fun registerObserve() {
+        auctionViewModel.itemList.observe(viewLifecycleOwner) { list ->
+            auctionListAdapter.submitList(list)
         }
     }
 }
