@@ -1,4 +1,4 @@
-package com.ssafy.ssafyfinalproject.firstActivity.adapter
+package com.ssafy.ssafyfinalproject.secondActivity.adapter
 
 import android.util.Log
 import android.view.LayoutInflater
