@@ -4,7 +4,6 @@ import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.ssafy.ssafyfinalproject.dto.login.LoginRequest
 import com.ssafy.ssafyfinalproject.firstActivity.repository.LoginRepository
 import kotlinx.coroutines.launch
 
@@ -18,8 +17,7 @@ class LoginViewModel(
 
     fun login(id: String, pwd: String) {
         viewModelScope.launch {
-            val request = LoginRequest(id, pwd)
-            val isSuccess = repo.login(request)
+            val isSuccess = repo.login(id, pwd)
             _loginResult.value = isSuccess
         }
     }
