@@ -11,7 +11,17 @@ import com.ssafy.ssafyfinalproject.dto.AuthorRating
 
 class AuthorAdapter(
     private val onClick: (AuthorRating) -> Unit
-) : ListAdapter<AuthorRating, AuthorAdapter.AuthorViewHolder>(AuthorDiffCallback()) {
+) : ListAdapter<AuthorRating, AuthorAdapter.AuthorViewHolder>(DIFF_CALLBACK) {
+
+    companion object {
+        private val DIFF_CALLBACK = object : DiffUtil.ItemCallback<AuthorRating>() {
+            override fun areItemsTheSame(oldItem: AuthorRating, newItem: AuthorRating): Boolean =
+                oldItem.author == newItem.author   // author가 고유 키 역할이면 OK
+
+            override fun areContentsTheSame(oldItem: AuthorRating, newItem: AuthorRating): Boolean =
+                oldItem == newItem
+        }
+    }
 
     class AuthorViewHolder(
         private val binding: ListItemAuthorBinding
@@ -46,12 +56,4 @@ class AuthorAdapter(
     override fun onBindViewHolder(holder: AuthorViewHolder, position: Int) {
         holder.bind(getItem(position), onClick)
     }
-}
-
-class AuthorDiffCallback : DiffUtil.ItemCallback<AuthorRating>() {
-    override fun areItemsTheSame(oldItem: AuthorRating, newItem: AuthorRating): Boolean =
-        oldItem.author == newItem.author     // 작가 이름이 고유하면 OK (아니면 id 필드 생기면 그걸로)
-
-    override fun areContentsTheSame(oldItem: AuthorRating, newItem: AuthorRating): Boolean =
-        oldItem == newItem
 }

@@ -1,29 +1,42 @@
 package com.ssafy.ssafyfinalproject.secondActivity.adapter
 
 import android.annotation.SuppressLint
-import android.widget.ListAdapter
+import android.view.LayoutInflater
+import android.view.ViewGroup
+import androidx.recyclerview.widget.DiffUtil
+import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
+import com.bumptech.glide.Glide
 import com.ssafy.ssafyfinalproject.databinding.ListItemAuctionBinding
 import com.ssafy.ssafyfinalproject.dto.Item
 import java.text.NumberFormat
 import java.util.Locale
 
-// 현재 구현 중
 class AuctionListAdapter(
-    private val onClick: (Item)-> Unit)
-//) : ListAdapter<Item, AuctionListAdapter.ItemViewHolder>()
-{
+    private val onClick: (Item) -> Unit
+) : ListAdapter<Item, AuctionListAdapter.ItemViewHolder>(diffCallback) {
+    companion object {
+        private val diffCallback = object : DiffUtil.ItemCallback<Item>() {
+            override fun areItemsTheSame(oldItem: Item, newItem: Item): Boolean {
+                return oldItem.itemId == newItem.itemId
+            }
+
+            override fun areContentsTheSame(oldItem: Item, newItem: Item): Boolean {
+                return oldItem == newItem
+            }
+        }
+    }
+
     inner class ItemViewHolder(
-        private val binding : ListItemAuctionBinding
-    ) : RecyclerView.ViewHolder(binding.root){
+        private val binding: ListItemAuctionBinding
+    ) : RecyclerView.ViewHolder(binding.root) {
 
         @SuppressLint("SetTextI18n")
-        fun binding(item : Item)
-        {
+        fun bind(item: Item) {
             // 타이틀
             binding.auctionItemTitle.text = item.title
 
-            // 사용자의 통화 기준으로 돈에 , 붙게 수정
+            // 통화 포맷
             val formatter = NumberFormat.getNumberInstance(Locale.getDefault())
 
             // 현재 가격
@@ -32,11 +45,27 @@ class AuctionListAdapter(
             // 시작 가격
             binding.auctionItemStartPrice.text = formatter.format(item.startPrice)
 
-            binding.auctionItemDeadlineTime.text = "마감 시간 : " + item.deadLine
+            // 마감 시간
+            binding.auctionItemDeadlineTime.text = "마감 시간 : ${item.deadLine}"
 
-//            Glide
-//
-//            binding.auctionItemImage.
+            Glide.with(binding.root)
+                 .load(item.image)
+                 .into(binding.auctionItemImage)
+
+            binding.root.setOnClickListener {
+                onClick(item)
+            }
         }
+    }
+
+    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ItemViewHolder {
+        val inflater = LayoutInflater.from(parent.context)
+        val binding = ListItemAuctionBinding.inflate(inflater, parent, false)
+        return ItemViewHolder(binding)
+    }
+
+    override fun onBindViewHolder(holder: ItemViewHolder, position: Int) {
+        val item = getItem(position)
+        holder.bind(item)
     }
 }
