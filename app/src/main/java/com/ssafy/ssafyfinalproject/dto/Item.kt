@@ -1,5 +1,7 @@
 package com.ssafy.ssafyfinalproject.dto
 
+import java.util.Date
+
 data class Item(
     val itemId: Int,
     val image: String,
@@ -9,5 +11,5 @@ data class Item(
     val currentPrice: Long,
     val registerUserId: String,
     val context: String,
-    val deadLine: String
+    val deadline: Date
 )

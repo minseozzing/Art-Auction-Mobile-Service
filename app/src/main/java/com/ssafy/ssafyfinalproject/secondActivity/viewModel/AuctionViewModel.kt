@@ -31,7 +31,7 @@ class AuctionViewModel : ViewModel() {
                 repository.getItemList()
             }.onSuccess {
                 _itemList.value = it
-                Log.d(TAG, "getItemList: 확인")
+                Log.d(TAG, "getItemList: 확인 ${it}")
             }.onFailure {
                 _itemList.value = listOf()
                 Log.d(TAG, "getItemList: error ${it.message}")
