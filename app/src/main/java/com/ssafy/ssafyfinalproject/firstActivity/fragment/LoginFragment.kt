@@ -1,5 +1,6 @@
 package com.ssafy.ssafyfinalproject.firstActivity.fragment
 
+import android.content.Intent
 import android.os.Bundle
 import android.view.View
 import android.widget.Toast
@@ -11,6 +12,7 @@ import com.ssafy.ssafyfinalproject.databinding.FragmentLoginBinding
 import com.ssafy.ssafyfinalproject.firstActivity.repository.LoginRepository
 import com.ssafy.ssafyfinalproject.firstActivity.service.LoginService
 import com.ssafy.ssafyfinalproject.firstActivity.viewModel.LoginViewModel
+import com.ssafy.ssafyfinalproject.secondActivity.activity.MenuActivity
 import com.ssafy.ssafyfinalproject.secondActivity.fragment.HomeFragment
 
 private const val START_ID = "START_ID"
@@ -41,21 +43,9 @@ class LoginFragment : BaseFragment<FragmentLoginBinding>(FragmentLoginBinding::b
         viewModel.loginResult.observe(viewLifecycleOwner){
             if(viewModel.loginResult.value?:false) {
                 Toast.makeText(requireActivity(), "로그인 성공", Toast.LENGTH_SHORT).show()
-                // 1. FragmentManager 가져오기
-                val fragmentManager = parentFragmentManager // 또는 requireActivity().supportFragmentManager
-
-                // 2. 트랜잭션 시작
-                val transaction = fragmentManager.beginTransaction()
-
-                // 3. 컨테이너 ID와 HomeFragment 인스턴스를 사용하여 교체
-                // '컨테이너 ID'는 프래그먼트가 들어갈 뷰의 ID입니다.
-                // 예를 들어, MainActivity의 레이아웃에 있는 FrameLayout의 ID가 'fragment_container'라면 다음과 같이 작성합니다.
-                transaction.replace(R.id.main_fragment, HomeFragment())
-                // (선택) 뒤로가기 스택에 추가하지 않음: 로그인 후에는 보통 이전 화면으로 돌아가지 않음
-                // .addToBackStack(null)
-
-                // 4. 트랜잭션 실행
-                transaction.commit()
+                val intent = Intent(requireActivity(), MenuActivity::class.java)
+                startActivity(intent)
+                requireActivity().finish()
             }
             else{
                 Toast.makeText(requireActivity(), "로그인 실패(아이디패스워드를 확인)", Toast.LENGTH_SHORT).show()

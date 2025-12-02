@@ -1,6 +1,6 @@
 package com.ssafy.ssafyfinalproject.secondActivity.fragment
 
-import com.ssafy.ssafyfinalproject.firstActivity.adapter.UnreceivedAdapter
+import com.ssafy.ssafyfinalproject.secondActivity.adapter.UnreceivedAdapter
 import android.os.Bundle
 import android.view.View
 import androidx.fragment.app.viewModels
@@ -10,7 +10,7 @@ import com.ssafy.ssafyfinalproject.R
 import com.ssafy.ssafyfinalproject.baseCode.base.BaseFragment
 import com.ssafy.ssafyfinalproject.databinding.FragmentHomeBinding
 import com.ssafy.ssafyfinalproject.firstActivity.fragment.LoginFragment
-import com.ssafy.ssafyfinalproject.firstActivity.adapter.AuthorAdapter
+import com.ssafy.ssafyfinalproject.secondActivity.adapter.AuthorAdapter
 import com.ssafy.ssafyfinalproject.secondActivity.repository.HomeRepository
 import com.ssafy.ssafyfinalproject.secondActivity.service.HomeService
 import com.ssafy.ssafyfinalproject.makeCode.viewModel.HomeViewModelFactory
