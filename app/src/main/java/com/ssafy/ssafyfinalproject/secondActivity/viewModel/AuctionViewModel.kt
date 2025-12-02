@@ -7,8 +7,6 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.ssafy.ssafyfinalproject.ApplicationClass
 import com.ssafy.ssafyfinalproject.dto.Item
-import com.ssafy.ssafyfinalproject.firstActivity.repository.SignUpRepository
-import com.ssafy.ssafyfinalproject.firstActivity.service.SignUpService
 import com.ssafy.ssafyfinalproject.secondActivity.repository.AuctionRepository
 import com.ssafy.ssafyfinalproject.secondActivity.service.AuctionService
 import kotlinx.coroutines.launch

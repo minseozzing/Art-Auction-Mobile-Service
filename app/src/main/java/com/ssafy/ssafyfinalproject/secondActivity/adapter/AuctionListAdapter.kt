@@ -13,6 +13,7 @@ import java.text.NumberFormat
 import java.text.SimpleDateFormat
 import java.util.Locale
 import java.util.TimeZone
+import com.ssafy.ssafyfinalproject.R
 
 class AuctionListAdapter(
     private val onClick: (Item) -> Unit
@@ -26,44 +27,42 @@ class AuctionListAdapter(
             override fun areContentsTheSame(oldItem: Item, newItem: Item): Boolean =
                 oldItem == newItem
         }
+    }
 
-        // 단말 언어 + 단말(사용자) 타임존 기준 포맷터
-        private val deadlineFormatter =
-            SimpleDateFormat("yyyy.MM.dd HH:mm", Locale.getDefault()).apply {
-                timeZone = TimeZone.getDefault()
-            }
+    // 날짜 포맷터: "yyyy.MM.dd HH:mm", 단말 설정 시간대 사용
+    private val dateFormat = SimpleDateFormat("yyyy.MM.dd HH:mm", Locale.getDefault()).apply {
+        timeZone = TimeZone.getDefault()      // 사용자가 설정한 시간대
     }
 
     inner class ItemViewHolder(
         private val binding: ListItemAuctionBinding
     ) : RecyclerView.ViewHolder(binding.root) {
 
-        @SuppressLint("SetTextI18n")
         fun bind(item: Item) {
-            // 제목
             binding.auctionItemTitle.text = item.title
 
-            // 숫자 포맷 (단말 로케일 기준)
-            val numberFormatter = NumberFormat.getNumberInstance(Locale.getDefault())
+            val formatter = NumberFormat.getNumberInstance(Locale.getDefault())
+            binding.auctionItemCurrentPrice.text = formatter.format(item.currentPrice)
+            binding.auctionItemStartPrice.text = formatter.format(item.startPrice)
 
-            // 현재 가격 / 시작 가격
-            binding.auctionItemCurrentPrice.text =
-                numberFormatter.format(item.currentPrice)
+            // deadline 포맷팅 (null 안전 처리)
+            val deadlineText = item.deadline.let { date ->
+                dateFormat.format(date)
+            }
 
-            binding.auctionItemStartPrice.text =
-                numberFormatter.format(item.startPrice)
+            binding.auctionItemDeadlineTime.text =
+                binding.root.context.getString(
+                    R.string.auction_deadline,
+                    deadlineText
+                )
 
-            // 마감 시간: Date -> 단말 시간대 기준 문자열
-            val deadlineText = deadlineFormatter.format(item.deadline)
-            binding.auctionItemDeadlineTime.text = "마감 시간 : $deadlineText"
-
-            // 이미지
             Glide.with(binding.root)
-                .load(item.image)          // 필요하면 baseUrl + item.image 로 변경
+                .load(item.image)
                 .into(binding.auctionItemImage)
 
-            // 클릭 콜백
-            binding.root.setOnClickListener { onClick(item) }
+            binding.root.setOnClickListener {
+                onClick(item)
+            }
         }
     }
 

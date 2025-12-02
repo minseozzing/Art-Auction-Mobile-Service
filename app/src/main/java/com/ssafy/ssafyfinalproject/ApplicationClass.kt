@@ -18,7 +18,7 @@ class ApplicationClass : Application(){
 //    val SERVER_URL = "http://192.168.137.1:8080/"
 
         // 윤세 주소
-//        val SERVER_URL = "http://192.168.0.4:8080/"
+        val SERVER_URL = "http://192.168.0.4:8080/"
 
         // 전역변수 문법을 통해 Retrofit 인스턴스를 앱 실행 시 1번만 생성하여 사용
         lateinit var retrofit: Retrofit
@@ -45,6 +45,7 @@ class ApplicationClass : Application(){
     //GSon은 엄격한 json type을 요구하는데, 느슨하게 하기 위한 설정.
     // success, fail등 문자로 리턴될 경우 오류 발생한다. json 문자열이 아니라고..
     val gson : Gson = GsonBuilder()
+        .setDateFormat("yyyy-MM-dd'T'HH:mm:ss")
         .setLenient()
         .create()
 }
