@@ -40,14 +40,14 @@ class MenuActivity : BaseActivity<ActivityMenuBinding>(ActivityMenuBinding::infl
             override fun handleOnBackPressed() {
                 val navController = findNavController(R.id.nav_host_fragment_activity_menu)
                 val currentDest = navController.currentDestination?.id
-                val auctionGraphDestinations = setOf(R.id.navigation_auction, R.id.auctionBiddingFragment)
+                val auctionGraphDestinations = setOf(R.id.navigation_auction, R.id.auctionBiddingFragment, R.id.auction_registration)
 
                 // 현재 destination이 Nested Graph 내부면 pop
                 if (auctionGraphDestinations.contains(currentDest)) {
                     navController.popBackStack()
                 } else {
-                    // 최상위 destination이면 finish()
-                    finish()
+                    // 백그라운드에 넣기
+                    moveTaskToBack(true)
                 }
             }
         })

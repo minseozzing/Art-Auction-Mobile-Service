@@ -6,10 +6,16 @@ import android.view.View
 import androidx.activity.addCallback
 import androidx.navigation.fragment.findNavController
 import com.ssafy.ssafyfinalproject.R
+import com.ssafy.ssafyfinalproject.baseCode.base.BaseFragment
+import com.ssafy.ssafyfinalproject.databinding.FragmentAuctionBiddingBinding
+import com.ssafy.ssafyfinalproject.databinding.FragmentAuctionBiddingBinding.bind
+import com.ssafy.ssafyfinalproject.databinding.FragmentAuctionBinding
+import com.ssafy.ssafyfinalproject.databinding.FragmentAuctionRegistrationBinding
 import com.ssafy.ssafyfinalproject.secondActivity.activity.MenuActivity
 
 
-class AuctionRegistrationFragment : Fragment(R.layout.fragment_auction_registration) {
+class AuctionRegistrationFragment : BaseFragment<FragmentAuctionRegistrationBinding>(
+    FragmentAuctionRegistrationBinding::bind,R.layout.fragment_auction_registration) {
 
     private lateinit var menuActivity: MenuActivity
 
@@ -18,11 +24,9 @@ class AuctionRegistrationFragment : Fragment(R.layout.fragment_auction_registrat
 
         menuActivity = requireContext() as MenuActivity
 
-        // 이 Fragment에서만 뒤로 버튼 동작 커스텀
-        menuActivity.onBackPressedDispatcher.addCallback(
-            viewLifecycleOwner
-        ) {
-            findNavController().popBackStack()
+        binding.btnAuctionRegister.setOnClickListener {
+            val title =  binding.etAuctionTitle.text.toString()
+            binding.ivAuctionImage
         }
     }
 }
