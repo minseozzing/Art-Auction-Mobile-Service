@@ -11,11 +11,30 @@
         android:label="@string/title_home"
         tools:layout="@layout/fragment_home" />
 
-    <fragment
-        android:id="@+id/navigation_auction"
-        android:name="com.ssafy.ssafyfinalproject.secondActivity.fragment.AuctionFragment"
-        android:label="@string/title_auction"
-        tools:layout="@layout/fragment_auction" />
+<!--    여기 있는 id는 bottom_nav_menu의 id와 같아야 menu에서 클릭된게 이거랑 연동-->
+    <!-- Auction 탭 -->
+    <navigation
+        android:id="@+id/nav_auction_graph"
+        app:startDestination="@id/navigation_auction">
+
+        <fragment
+            android:id="@+id/navigation_auction"
+            android:name="com.ssafy.ssafyfinalproject.secondActivity.fragment.AuctionFragment"
+            android:label="@string/title_auction" >
+            <action
+                android:id="@+id/action_auctionFragment_to_auctionBiddingFragment"
+                app:destination="@id/auctionBiddingFragment" />
+        </fragment>
+
+        <fragment
+            android:id="@+id/auctionBiddingFragment"
+            android:name="com.ssafy.ssafyfinalproject.secondActivity.fragment.AuctionBiddingFragment"
+            android:label="@string/auctionBiddingFragment">
+            <argument
+                android:name="item_id"
+                app:argType="integer" />
+        </fragment>
+    </navigation>
 
     <fragment
         android:id="@+id/navigation_my_page"
@@ -28,4 +47,6 @@
         android:name="com.ssafy.ssafyfinalproject.secondActivity.fragment.AiFragment"
         android:label="@string/title_ai"
         tools:layout="@layout/fragment_ai" />
+
+
 </navigation>

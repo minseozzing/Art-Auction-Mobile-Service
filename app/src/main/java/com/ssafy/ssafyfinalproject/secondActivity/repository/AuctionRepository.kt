@@ -8,4 +8,7 @@ class AuctionRepository(private val service : AuctionService) {
     suspend fun getItemList() : List<Item>{
         return service.getItemList()
     }
+    suspend fun getSelectedItem(itemId: Int) : Item{
+        return service.getSelectedItem(itemId)
+    }
 }

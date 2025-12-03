@@ -36,4 +36,19 @@ class AuctionViewModel : ViewModel() {
             }
         }
     }
+
+    private val _selectedItem = MutableLiveData<Item>()
+    val selectedItem : LiveData<Item> = _selectedItem
+
+    fun getSelectedItem(itemId: Int){
+        viewModelScope.launch {
+            runCatching {
+                repository.getSelectedItem(itemId)
+            }.onSuccess {
+                _selectedItem.value = it
+            }.onFailure {
+                _selectedItem.value = Item()
+            }
+        }
+    }
 }
