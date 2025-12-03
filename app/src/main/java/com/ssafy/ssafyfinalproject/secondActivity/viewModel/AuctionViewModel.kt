@@ -57,7 +57,6 @@ class AuctionViewModel : ViewModel() {
             }.onFailure { e ->
                 _registerResult.value = -1
                 Log.d(TAG, "postItem error : ${e.message}")
-
             }
         }
     }
