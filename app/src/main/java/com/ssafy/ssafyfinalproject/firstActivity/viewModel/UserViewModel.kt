@@ -1,6 +1,7 @@
 package com.ssafy.ssafyfinalproject.firstActivity.viewModel
 
 import android.util.Log
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
@@ -10,6 +11,7 @@ import com.ssafy.ssafyfinalproject.firstActivity.repository.UserRepository
 import com.ssafy.ssafyfinalproject.firstActivity.service.Login
 import com.ssafy.ssafyfinalproject.firstActivity.service.SignUp
 import com.ssafy.ssafyfinalproject.firstActivity.service.UserService
+import com.ssafy.ssafyfinalproject.util.HttpStatus
 import kotlinx.coroutines.launch
 
 private const val TAG = "UserViewModel_싸피"
@@ -21,8 +23,8 @@ class UserViewModel : ViewModel() {
         UserRepository(service)
     }
 
-    private val _loginResult = MutableLiveData<Boolean>()
-    val loginResult: LiveData<Boolean> get() = _loginResult
+    private val _loginResult = MutableLiveData<Int>()
+    val loginResult: LiveData<Int> get() = _loginResult
 
     private val _signUpResult = MutableLiveData<Int>()
     val signUpResult: LiveData<Int> get() = _signUpResult
@@ -32,10 +34,10 @@ class UserViewModel : ViewModel() {
             runCatching {
                 repository.login(login)
             }.onSuccess { isSuccess ->
-                _loginResult.value = isSuccess
+                _loginResult.value = if(isSuccess) HttpStatus.OK else HttpStatus.BAD_REQUEST
                 Log.d(TAG, "login success = $isSuccess")
             }.onFailure { e ->
-                _loginResult.value = false
+                _loginResult.value = HttpStatus.BAD_REQUEST
                 Log.d(TAG, "login error = ${e.message}")
             }
         }
