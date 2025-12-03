@@ -44,11 +44,10 @@ class MainActivity : BaseActivity<ActivityMainBinding>(ActivityMainBinding::infl
                     changeFragment(START_FRAGMENT)
                 }
                 is StartFragment -> {
-                    isEnabled = false
+                    moveTaskToBack(true)
                     onBackPressedDispatcher.onBackPressed()
                 }
                 else -> {
-                    isEnabled = false
                     onBackPressedDispatcher.onBackPressed()
                 }
 
