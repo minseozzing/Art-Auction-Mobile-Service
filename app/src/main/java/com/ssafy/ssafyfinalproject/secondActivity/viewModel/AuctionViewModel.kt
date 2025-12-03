@@ -1,10 +1,8 @@
+// app/src/main/java/com/ssafy/ssafyfinalproject/secondActivity/viewModel/AuctionViewModel.kt
 package com.ssafy.ssafyfinalproject.secondActivity.viewModel
 
 import android.util.Log
-import androidx.lifecycle.LiveData
-import androidx.lifecycle.MutableLiveData
-import androidx.lifecycle.ViewModel
-import androidx.lifecycle.viewModelScope
+import androidx.lifecycle.*
 import com.ssafy.ssafyfinalproject.ApplicationClass
 import com.ssafy.ssafyfinalproject.dto.Item
 import com.ssafy.ssafyfinalproject.secondActivity.repository.AuctionRepository
@@ -12,6 +10,7 @@ import com.ssafy.ssafyfinalproject.secondActivity.service.AuctionService
 import kotlinx.coroutines.launch
 
 private const val TAG = "AuctionViewModel_싸피"
+
 class AuctionViewModel : ViewModel() {
 
     private val repository: AuctionRepository by lazy {
@@ -20,40 +19,35 @@ class AuctionViewModel : ViewModel() {
     }
 
     private val _itemList = MutableLiveData<List<Item>>()
-
-    val itemList : LiveData<List<Item>>
-        get() = _itemList
+    val itemList: LiveData<List<Item>> get() = _itemList
 
     private val _registerResult = MutableLiveData<Int>()
-
+    val registerResult: LiveData<Int> get() = _registerResult
 
     private val _selectedItem = MutableLiveData<Item>()
-    val selectedItem : LiveData<Item> = _selectedItem
+    val selectedItem: LiveData<Item> get() = _selectedItem
 
-    val registerResult : LiveData<Int>
-        get() = _registerResult
-
-    fun getItemList(){
+    fun getItemList() {
         viewModelScope.launch {
             runCatching {
                 repository.getItemList()
             }.onSuccess {
                 _itemList.value = it
-                Log.d(TAG, "getItemList: 확인 ${it}")
+                Log.d(TAG, "getItemList: $it")
             }.onFailure {
-                _itemList.value = listOf()
-                Log.d(TAG, "getItemList: error ${it.message}")
+                _itemList.value = emptyList()
+                Log.d(TAG, "getItemList error: ${it.message}")
             }
         }
     }
 
-    fun postItem(item : Item) {
+    fun postItem(item: Item) {
         viewModelScope.launch {
             runCatching {
                 repository.postItem(item)
             }.onSuccess { code ->
                 _registerResult.value = code
-                Log.d(TAG, "postItem code : ${code}")
+                Log.d(TAG, "postItem code : $code")
             }.onFailure { e ->
                 _registerResult.value = -1
                 Log.d(TAG, "postItem error : ${e.message}")
@@ -61,14 +55,14 @@ class AuctionViewModel : ViewModel() {
         }
     }
 
-    fun getSelectedItem(itemId: Int){
+    fun getSelectedItem(itemId: Int) {
         viewModelScope.launch {
             runCatching {
                 repository.getSelectedItem(itemId)
             }.onSuccess {
                 _selectedItem.value = it
             }.onFailure {
-
+                Log.d(TAG, "getSelectedItem error: ${it.message}")
             }
         }
     }
