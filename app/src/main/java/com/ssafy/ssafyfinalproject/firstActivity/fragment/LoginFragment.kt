@@ -12,6 +12,7 @@ import com.ssafy.ssafyfinalproject.databinding.FragmentLoginBinding
 import com.ssafy.ssafyfinalproject.firstActivity.service.Login
 import com.ssafy.ssafyfinalproject.firstActivity.viewModel.UserViewModel
 import com.ssafy.ssafyfinalproject.secondActivity.activity.MenuActivity
+import com.ssafy.ssafyfinalproject.util.HttpStatus
 
 private const val START_ID = "START_ID"
 private const val ACTION_FLAG = "ACTION_FLAG"
@@ -34,18 +35,21 @@ class LoginFragment :
         }
 
         viewModel.loginResult.observe(viewLifecycleOwner) {
-            if (viewModel.loginResult.value ?: false) {
-                Toast.makeText(requireActivity(), "로그인 성공", Toast.LENGTH_SHORT).show()
-                val intent = Intent(requireActivity(), MenuActivity::class.java)
-                startActivity(intent)
-                requireActivity().finish()
-            } else {
-                Toast.makeText(
-                    requireActivity(),
-                    "로그인 실패(아이디패스워드를 확인)",
-                    Toast.LENGTH_SHORT
-                ).show()
-                mainActivity.changeFragment(MainActivity.START_FRAGMENT)
+            when(viewModel.loginResult.value){
+                HttpStatus.OK ->{
+                    Toast.makeText(requireActivity(), "로그인 성공", Toast.LENGTH_SHORT).show()
+                    val intent = Intent(requireActivity(), MenuActivity::class.java)
+                    startActivity(intent)
+                    requireActivity().finish()
+                }
+                HttpStatus.BAD_REQUEST ->{
+                    Toast.makeText(
+                        requireActivity(),
+                        "로그인 실패(아이디패스워드를 확인)",
+                        Toast.LENGTH_SHORT
+                    ).show()
+                }
+                else ->{}
             }
         }
 

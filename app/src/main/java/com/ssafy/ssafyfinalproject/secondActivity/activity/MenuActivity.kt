@@ -50,8 +50,13 @@ class MenuActivity : BaseActivity<ActivityMenuBinding>(ActivityMenuBinding::infl
                     moveTaskToBack(true)
                 }
             }
-        })
 
+        })
+    }
+    // 뒤로가기 버튼 눌렀을 때 NavController 처리
+    override fun onSupportNavigateUp(): Boolean {
+        val navController = findNavController(R.id.nav_host_fragment_activity_menu)
+        return navController.navigateUp() || super.onSupportNavigateUp()
     }
 
 

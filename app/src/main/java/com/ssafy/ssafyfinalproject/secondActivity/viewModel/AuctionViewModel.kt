@@ -68,7 +68,7 @@ class AuctionViewModel : ViewModel() {
             }.onSuccess {
                 _selectedItem.value = it
             }.onFailure {
-                _selectedItem.value = Item()
+
             }
         }
     }
