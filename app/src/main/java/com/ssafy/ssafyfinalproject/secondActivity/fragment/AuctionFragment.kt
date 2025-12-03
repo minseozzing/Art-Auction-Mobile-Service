@@ -56,6 +56,13 @@ class AuctionFragment
 
         // 4) 서버에서 목록 요청
         auctionViewModel.getItemList()
+
+
+        binding.fabAddAuction.setOnClickListener {
+            findNavController().navigate(
+                R.id.action_navigation_auction_to_auction_registration
+            )
+        }
     }
 
     private fun registerObserve() {

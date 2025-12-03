@@ -1,12 +1,14 @@
 package com.ssafy.ssafyfinalproject.secondActivity.adapter
 
 import android.annotation.SuppressLint
+import android.util.Log
 import android.view.LayoutInflater
 import android.view.ViewGroup
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
 import com.bumptech.glide.Glide
+import com.ssafy.ssafyfinalproject.ApplicationClass
 import com.ssafy.ssafyfinalproject.databinding.ListItemAuctionBinding
 import com.ssafy.ssafyfinalproject.dto.Item
 import java.text.NumberFormat
@@ -15,6 +17,7 @@ import java.util.Locale
 import java.util.TimeZone
 import com.ssafy.ssafyfinalproject.R
 
+private const val TAG = "AuctionListAdapter"
 class AuctionListAdapter(
     private val onClick: (Item) -> Unit
 ) : ListAdapter<Item, AuctionListAdapter.ItemViewHolder>(diffCallback) {
@@ -56,8 +59,14 @@ class AuctionListAdapter(
                     deadlineText
                 )
 
-            Glide.with(binding.root)
-                .load(item.image)
+            val imageUrl = ApplicationClass.SERVER_URL+"images/items/"+item.image
+
+            Log.d(TAG, "Auction Item Bind: ${imageUrl}")
+            // 작가 이미지 (지금은 기본 아이콘)
+            Glide.with(binding.auctionItemImage.context)
+                .load(imageUrl)
+                .placeholder(R.drawable.placeholder)   // 로딩 중 표시할 이미지 (선택)
+                .error(R.drawable.error)           // 실패 시 표시할 이미지 (선택)
                 .into(binding.auctionItemImage)
 
             binding.root.setOnClickListener {

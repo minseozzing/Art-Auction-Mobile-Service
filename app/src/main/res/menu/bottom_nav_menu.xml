@@ -19,5 +19,4 @@
         android:id="@+id/navigation_ai"
         android:icon="@drawable/baseline_font_download_24"
         android:title="@string/title_ai" />
-
 </menu>

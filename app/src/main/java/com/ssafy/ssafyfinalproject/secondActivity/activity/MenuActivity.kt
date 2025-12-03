@@ -58,4 +58,6 @@ class MenuActivity : BaseActivity<ActivityMenuBinding>(ActivityMenuBinding::infl
         val navController = findNavController(R.id.nav_host_fragment_activity_menu)
         return navController.navigateUp() || super.onSupportNavigateUp()
     }
+
+
 }

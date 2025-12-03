@@ -7,7 +7,7 @@
     <!-- Common -->
 
 
-    <!-- Main -->
+    <!-- START -->
     <string name="main_btm_nav_home_title">홈</string>
     <string name="main_btm_nav_my_page_title">마이페이지</string>
 
@@ -17,15 +17,18 @@
     <string name="home_et_id">아이디를 입력하세요.</string>
     <string name="home_et_pw">비밀번호를 입력하세요.</string>
 
-    <!-- MyPage -->
+    <!-- MAIN -->
     <string name="title_activity_menu">MenuActivity</string>
     <string name="title_home">Home</string>
     <string name="title_auction">Auction</string>
     <string name="title_my_page">MyPage</string>
     <string name="title_ai">AI</string>
-
+    <string name="title_auction_registration">AuctionRegistration</string>
     <string name="auctionBiddingFragment">auctionBiddingFragment</string>
-    <!-- TODO: Remove or change this placeholder text -->
+
+
     <string name="hello_blank_fragment">Hello blank fragment</string>
+
+    <!--시간 관련-->
     <string name="auction_deadline">마감 시간 : %1$s</string>
 </resources>
