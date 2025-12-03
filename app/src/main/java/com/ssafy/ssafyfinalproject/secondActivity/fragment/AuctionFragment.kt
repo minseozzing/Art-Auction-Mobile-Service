@@ -3,11 +3,13 @@ package com.ssafy.ssafyfinalproject.secondActivity.fragment
 
 import android.os.Bundle
 import android.view.View
+import androidx.core.os.bundleOf
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
 import androidx.fragment.app.viewModels
 import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.room.Transaction
 import com.ssafy.ssafyfinalproject.R
 import com.ssafy.ssafyfinalproject.baseCode.base.BaseFragment
 import com.ssafy.ssafyfinalproject.databinding.ActivityMainBinding
@@ -34,6 +36,12 @@ class AuctionFragment
             // TODO: 아이템 클릭 시 동작 (상세 화면 이동 등)
             // 예: Toast, Log, NavController 사용 등
             // Toast.makeText(menuActivity, item.title, Toast.LENGTH_SHORT).show()
+            // itemId 전달해서 Fragment 이동
+            val bundle = bundleOf("item_id" to item.itemId)
+            findNavController().navigate(
+                R.id.action_auctionFragment_to_auctionBiddingFragment,
+                bundle
+            )
         }
 
         // 2) 리사이클러뷰 세팅

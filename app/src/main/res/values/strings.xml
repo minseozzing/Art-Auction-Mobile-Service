@@ -24,8 +24,11 @@
     <string name="title_my_page">MyPage</string>
     <string name="title_ai">AI</string>
     <string name="title_auction_registration">AuctionRegistration</string>
+    <string name="auctionBiddingFragment">auctionBiddingFragment</string>
 
-    <!-- TODO: Remove or change this placeholder text -->
+    
     <string name="hello_blank_fragment">Hello blank fragment</string>
+
+    <!--시간 관련-->
     <string name="auction_deadline">마감 시간 : %1$s</string>
 </resources>
