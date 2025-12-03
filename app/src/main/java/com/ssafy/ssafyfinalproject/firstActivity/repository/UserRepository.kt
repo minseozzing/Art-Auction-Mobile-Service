@@ -16,6 +16,6 @@ class UserRepository(
     // 회원가입: 그대로 SignUp DTO 사용
     suspend fun signUp(signUp: SignUp): Int {
         val response = service.signUp(signUp)
-        return response.code()
+        return response
     }
 }

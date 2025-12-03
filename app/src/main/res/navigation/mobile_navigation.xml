@@ -15,7 +15,13 @@
         android:id="@+id/navigation_auction"
         android:name="com.ssafy.ssafyfinalproject.secondActivity.fragment.AuctionFragment"
         android:label="@string/title_auction"
-        tools:layout="@layout/fragment_auction" />
+        tools:layout="@layout/fragment_auction">
+
+        <action
+            android:id="@+id/action_navigation_auction_to_auction_registration"
+            app:destination="@id/auction_registration"
+            />
+    </fragment>
 
     <fragment
         android:id="@+id/navigation_my_page"
@@ -27,5 +33,15 @@
         android:id="@+id/navigation_ai"
         android:name="com.ssafy.ssafyfinalproject.secondActivity.fragment.AiFragment"
         android:label="@string/title_ai"
-        tools:layout="@layout/fragment_ai" />
+        tools:layout="@layout/fragment_ai"
+        >
+    </fragment>
+
+    <fragment
+        android:id="@+id/auction_registration"
+        android:name="com.ssafy.ssafyfinalproject.secondActivity.fragment.AuctionRegistrationFragment"
+        android:label="@string/title_auction_registration"
+        tools:layout="@layout/fragment_auction_registration"
+        />
+
 </navigation>

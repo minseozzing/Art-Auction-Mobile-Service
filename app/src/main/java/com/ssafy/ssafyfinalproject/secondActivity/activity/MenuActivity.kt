@@ -24,4 +24,6 @@ class MenuActivity : BaseActivity<ActivityMenuBinding>(ActivityMenuBinding::infl
 
         binding.navView.setupWithNavController(navController)
     }
+
+
 }

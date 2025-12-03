@@ -21,7 +21,13 @@ class AuctionViewModel : ViewModel() {
 
     private val _itemList = MutableLiveData<List<Item>>()
 
-    val itemList : LiveData<List<Item>> = _itemList
+    val itemList : LiveData<List<Item>>
+        get() = _itemList
+
+    private val _registerResult = MutableLiveData<Int>()
+
+    val registerResult : LiveData<Int>
+        get() = _registerResult
 
     fun getItemList(){
         viewModelScope.launch {
@@ -33,6 +39,20 @@ class AuctionViewModel : ViewModel() {
             }.onFailure {
                 _itemList.value = listOf()
                 Log.d(TAG, "getItemList: error ${it.message}")
+            }
+        }
+    }
+
+    fun postItem(item : Item){
+        viewModelScope.launch {
+            runCatching {
+                repository.postItem(item)
+            }.onSuccess {   code ->
+                _registerResult.value = code
+                Log.d(TAG, "postItem code : ${code}")
+            }.onFailure { e ->
+                _registerResult.value = -1
+                Log.d(TAG, "postItem error : ${e.message}")
             }
         }
     }

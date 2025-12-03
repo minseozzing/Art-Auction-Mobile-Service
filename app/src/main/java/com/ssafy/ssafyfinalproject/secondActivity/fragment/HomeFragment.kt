@@ -10,6 +10,7 @@ import com.ssafy.ssafyfinalproject.R
 import com.ssafy.ssafyfinalproject.baseCode.base.BaseFragment
 import com.ssafy.ssafyfinalproject.databinding.FragmentHomeBinding
 import com.ssafy.ssafyfinalproject.firstActivity.fragment.LoginFragment
+import com.ssafy.ssafyfinalproject.makeCode.viewModel.HomeViewModel
 import com.ssafy.ssafyfinalproject.secondActivity.adapter.AuthorAdapter
 import com.ssafy.ssafyfinalproject.secondActivity.repository.HomeRepository
 import com.ssafy.ssafyfinalproject.secondActivity.service.HomeService
@@ -24,7 +25,7 @@ class HomeFragment: BaseFragment<FragmentHomeBinding>(FragmentHomeBinding::bind,
 
     private val repo by lazy { HomeRepository(ApplicationClass.retrofit.create(HomeService::class.java)) }
     private val vmFactory by lazy { HomeViewModelFactory(repo) }
-    private val viewModel: com.ssafy.ssafyfinalproject.makeCode.viewModel.HomeViewModel by viewModels { vmFactory }
+    private val viewModel: HomeViewModel by viewModels { vmFactory }
 
     private val authorAdapter by lazy { AuthorAdapter { /* 클릭 처리 */ } }
     private val unreceivedAdapter by lazy { UnreceivedAdapter { /* 클릭 처리 */ } }

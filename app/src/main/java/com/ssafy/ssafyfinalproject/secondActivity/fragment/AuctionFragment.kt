@@ -6,6 +6,7 @@ import android.view.View
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
 import androidx.fragment.app.viewModels
+import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.ssafy.ssafyfinalproject.R
 import com.ssafy.ssafyfinalproject.baseCode.base.BaseFragment
@@ -47,6 +48,13 @@ class AuctionFragment
 
         // 4) 서버에서 목록 요청
         auctionViewModel.getItemList()
+
+
+        binding.fabAddAuction.setOnClickListener {
+            findNavController().navigate(
+                R.id.action_navigation_auction_to_auction_registration
+            )
+        }
     }
 
     private fun registerObserve() {
