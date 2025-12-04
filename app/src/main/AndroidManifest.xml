@@ -18,11 +18,11 @@
         <activity
             android:name=".secondActivity.activity.MenuActivity"
             android:exported="false"
-            android:windowSoftInputMode="adjustResize"
+            android:windowSoftInputMode="stateHidden|adjustResize"
             android:label="@string/title_activity_menu" />
         <activity
             android:name=".firstActivity.activity.MainActivity"
-            android:windowSoftInputMode="adjustResize"
+            android:windowSoftInputMode="stateHidden|adjustResize"
             android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />

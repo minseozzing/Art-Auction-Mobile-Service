@@ -8,6 +8,7 @@ import com.ssafy.ssafyfinalproject.dto.Item
 import com.ssafy.ssafyfinalproject.secondActivity.repository.AuctionRepository
 import com.ssafy.ssafyfinalproject.secondActivity.service.AuctionService
 import kotlinx.coroutines.launch
+import okhttp3.MultipartBody
 
 private const val TAG = "AuctionViewModel_싸피"
 
@@ -41,20 +42,6 @@ class AuctionViewModel : ViewModel() {
         }
     }
 
-    fun postItem(item: Item) {
-        viewModelScope.launch {
-            runCatching {
-                repository.postItem(item)
-            }.onSuccess { code ->
-                _registerResult.value = code
-                Log.d(TAG, "postItem code : $code")
-            }.onFailure { e ->
-                _registerResult.value = -1
-                Log.d(TAG, "postItem error : ${e.message}")
-            }
-        }
-    }
-
     fun getSelectedItem(itemId: Int) {
         viewModelScope.launch {
             runCatching {
@@ -63,6 +50,40 @@ class AuctionViewModel : ViewModel() {
                 _selectedItem.value = it
             }.onFailure {
                 Log.d(TAG, "getSelectedItem error: ${it.message}")
+            }
+        }
+    }
+    fun postItem(
+        imagePart: MultipartBody.Part,
+        title: String,
+        author: String,
+        startPrice: Long,
+        registerUserId: String,
+        context: String
+    ) {
+        viewModelScope.launch {
+            runCatching {
+                // 1) 이미지 업로드해서 URL/경로 받기
+                val imageUrl = repository.uploadImage(imagePart)
+
+                // 2) Item 생성
+                val item = Item(
+                    image = imageUrl,
+                    title = title,
+                    author = author,
+                    startPrice = startPrice,
+                    registerUserId = registerUserId,
+                    context = context
+                )
+
+                // 3) 서버에 Item 등록
+                repository.postItem(item)
+            }.onSuccess { code ->
+                _registerResult.value = code
+                Log.d(TAG, "registerAuctionWithImage success, code : $code")
+            }.onFailure { e ->
+                _registerResult.value = -1
+                Log.e(TAG, "registerAuctionWithImage error : ${e.message}", e)
             }
         }
     }

@@ -14,4 +14,12 @@
     <color name="blackForText">#4a4a4a</color>
     <color name="redForText">#d9534f</color>
 
+    <color name="purple_50">#E9EEFF</color>
+
+
+    <color name="purple_500">#637EFB</color>
+    <color name="purple_200">#C3D0FF</color>
+    <color name="purple_700">#3F5AD9</color>
+
+    <color name="dark_gray">#757575</color>
 </resources>

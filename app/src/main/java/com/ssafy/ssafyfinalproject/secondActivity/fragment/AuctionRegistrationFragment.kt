@@ -1,83 +1,135 @@
-package com.ssafy.ssafyfinalproject.secondActivity.activity
+package com.ssafy.ssafyfinalproject.secondActivity.fragment
 
+import android.annotation.SuppressLint
+import android.net.Uri
 import android.os.Bundle
-import androidx.activity.OnBackPressedCallback
-import androidx.appcompat.app.AppCompatActivity
-import androidx.navigation.findNavController
-import androidx.navigation.ui.AppBarConfiguration
-import androidx.navigation.ui.setupActionBarWithNavController
-import androidx.navigation.ui.setupWithNavController
+import android.util.Log
+import android.view.View
+import android.widget.Toast
+import androidx.activity.result.PickVisualMediaRequest
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
-import androidx.core.view.updatePadding
+import androidx.fragment.app.viewModels
 import com.ssafy.ssafyfinalproject.R
-import com.ssafy.ssafyfinalproject.baseCode.base.BaseActivity
-import com.ssafy.ssafyfinalproject.databinding.ActivityMenuBinding
+import com.ssafy.ssafyfinalproject.baseCode.base.BaseFragment
+import com.ssafy.ssafyfinalproject.databinding.FragmentAuctionRegistrationBinding
+import com.ssafy.ssafyfinalproject.dto.Item
+import com.ssafy.ssafyfinalproject.secondActivity.activity.MenuActivity
+import com.ssafy.ssafyfinalproject.secondActivity.viewModel.AuctionViewModel
+import okhttp3.MediaType.Companion.toMediaType
+import okhttp3.MultipartBody
+import okhttp3.RequestBody.Companion.toRequestBody
 
-class MenuActivity : BaseActivity<ActivityMenuBinding>(ActivityMenuBinding::inflate) {
+private const val TAG = "AuctionRegistrationFrag_싸피"
 
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
+class AuctionRegistrationFragment :
+    BaseFragment<FragmentAuctionRegistrationBinding>(
+        FragmentAuctionRegistrationBinding::bind,
+        R.layout.fragment_auction_registration
+    ) {
 
-        // 키보드 인셋 적용 (Activity 루트에)
-        applyKeyboardInsets(binding.root)
+    private lateinit var menuActivity: MenuActivity
+    private val auctionViewModel: AuctionViewModel by viewModels()
+    private var imeVisible = false
+    private var selectedImageUri: Uri? = null
 
-        val navController = findNavController(R.id.nav_host_fragment_activity_menu)
+    private val pickMedia = registerForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
+        if (uri != null) {
+            Log.d(TAG, "PhotoPicker, Selected URI $uri")
 
-        setSupportActionBar(binding.toolbar)
+            // 나중에 서버 전송/사용을 위해 문자열로 저장
+            selectedImageUri = uri
 
-        // 바텀 네비와 NavController 연결
-        binding.navView.setupWithNavController(navController)
-
-        // AppBarConfiguration: 바텀 네비에 있는 최상위 destination 설정
-        val topLevelDestinations = setOf(
-            R.id.navigation_home,
-            R.id.nav_auction_graph, // Nested Graph 기준
-            R.id.navigation_my_page,
-            R.id.navigation_ai
-        )
-        val appBarConfiguration = AppBarConfiguration(topLevelDestinations)
-        setupActionBarWithNavController(navController, appBarConfiguration)
-
-        // 시스템 뒤로가기 처리
-        onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
-            override fun handleOnBackPressed() {
-                val currentDest = navController.currentDestination?.id
-                val auctionGraphDestinations =
-                    setOf(R.id.navigation_auction, R.id.auctionBiddingFragment, R.id.auction_registration)
-
-                // 현재 destination이 Nested Graph 내부면 pop
-                if (auctionGraphDestinations.contains(currentDest)) {
-                    navController.popBackStack()
-                } else {
-                    // 백그라운드에 넣기
-                    moveTaskToBack(true)
-                }
-            }
-        })
+            // 이미지 버튼에 가져온 사진 표기
+            binding.ibtnAuction.setImageURI(uri)
+        } else {
+            Log.d(TAG, "PhotoPicker, No media selected")
+        }
     }
 
-    // 뒤로가기 버튼 눌렀을 때 NavController 처리
-    override fun onSupportNavigateUp(): Boolean {
-        val navController = findNavController(R.id.nav_host_fragment_activity_menu)
-        return navController.navigateUp() || super.onSupportNavigateUp()
-    }
+    @SuppressLint("ClickableViewAccessibility")
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        super.onViewCreated(view, savedInstanceState)
 
-    private fun applyKeyboardInsets(targetView: android.view.View) {
-        ViewCompat.setOnApplyWindowInsetsListener(targetView) { view, insets ->
-            val imeInsets = insets.getInsets(WindowInsetsCompat.Type.ime())
-            val systemBarsInsets = insets.getInsets(WindowInsetsCompat.Type.systemBars())
+        menuActivity = requireActivity() as MenuActivity
 
-            val imeVisible = insets.isVisible(WindowInsetsCompat.Type.ime())
-
-            view.updatePadding(
-                left = view.paddingLeft,
-                top = view.paddingTop,
-                right = view.paddingRight,
-                bottom = if (imeVisible) imeInsets.bottom else systemBarsInsets.bottom
-            )
-
+        // IME(키보드) 보이는지 감지
+        ViewCompat.setOnApplyWindowInsetsListener(binding.scrollAuction) { v, insets ->
+            imeVisible = insets.isVisible(WindowInsetsCompat.Type.ime())
             insets
         }
+
+        // 키보드 안 보일 때는 스크롤 터치 막기
+        binding.scrollAuction.setOnTouchListener { _, _ ->
+            !imeVisible   // imeVisible == false 이면 true 리턴 → 터치 소비 → 스크롤 안 됨
+        }
+
+        binding.ibtnAuction.setOnClickListener {
+            pickMedia.launch(
+                PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
+            )
+        }
+
+        binding.btnAuctionRegister.setOnClickListener {
+            registerAuction()
+        }
+    }
+
+    private fun registerAuction() {
+        val imageUri = selectedImageUri
+
+        // 현재 외래키 때문에 있는 id 사용 해야함
+        val registerUserId = "user01" // TODO: 실제 유저 ID
+        val title = binding.etAuctionTitle.text.toString().trim()
+        val author = binding.etAuctionAuthor.text.toString().trim()
+        val startPriceText  = binding.etAuctionStartPrice.text.toString().trim()
+        val context = binding.etAuctionDescription.text.toString().trim()
+
+        if (imageUri == null
+            || title.isBlank()
+            || author.isBlank()
+            || startPriceText.isBlank()
+            || context.isBlank()
+        ) {
+            Toast.makeText(requireContext(), "모든 정보를 입력해주세요.", Toast.LENGTH_SHORT).show()
+            return
+        }
+
+        val startPrice = startPriceText.toLong()
+        if (startPrice == 0L || (startPriceText.length > 1 && startPriceText.startsWith("0"))) {
+            Toast.makeText(requireContext(), "가격 입력을 확인해주세요.", Toast.LENGTH_SHORT).show()
+            return
+        }
+
+        // Fragment 에서는 Uri → Multipart 까지만 처리
+        val imagePart = createImagePartFromUri(imageUri)
+
+
+        auctionViewModel.postItem(
+            imagePart = imagePart,
+            title = title,
+            author = author,
+            startPrice = startPrice,
+            registerUserId = registerUserId,
+            context = context
+        )
+    }
+
+    private fun createImagePartFromUri(uri: Uri): MultipartBody.Part {
+        val resolver = menuActivity.contentResolver
+
+        val mimeType = resolver.getType(uri) ?: "image/jpeg"
+        val bytes = resolver.openInputStream(uri)?.use { it.readBytes() }
+            ?: throw IllegalStateException("이미지 읽기 실패")
+
+        val requestBody = bytes.toRequestBody(mimeType.toMediaType())
+        val ext = if (mimeType == "image/png") "png" else "jpg"
+
+        return MultipartBody.Part.createFormData(
+            name = "file",
+            filename = "upload.$ext",
+            body = requestBody
+        )
     }
 }

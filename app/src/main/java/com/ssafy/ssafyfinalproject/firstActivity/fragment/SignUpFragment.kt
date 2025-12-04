@@ -3,6 +3,9 @@ package com.ssafy.ssafyfinalproject.firstActivity.fragment
 import android.os.Bundle
 import android.view.View
 import android.widget.Toast
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.updatePadding
 import androidx.fragment.app.activityViewModels
 import com.ssafy.ssafyfinalproject.R
 import com.ssafy.ssafyfinalproject.baseCode.base.BaseFragment
@@ -22,8 +25,15 @@ class SignUpFragment :
 
     private val viewModel: UserViewModel by activityViewModels()
 
+    private lateinit var userId : String
+
+//    TODO:: 아이디 중복 체크 검사 로직 작성해야 함 전부 다~~~~~
+    private var check = false
+
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+
+        applyKeyboardInsets(binding.scrollSignUp)
 
         mainActivity = requireActivity() as MainActivity
 
@@ -31,8 +41,16 @@ class SignUpFragment :
             mainActivity.changeFragment(MainActivity.LOGIN_FRAGMENT)
         }
 
+//        binding.btnIdDuplicationCheck.setOnClickListener {
+//            userId = binding.etId.text.toString().trim()
+//
+//            if(userId.isEmpty() || userId.isBlank()){
+//                viewModel.d(userId)
+//            }
+//        }
+
         binding.btnRequestSingin.setOnClickListener {
-            val userId = binding.etId.text.toString().trim()
+            userId = binding.etId.text.toString().trim()
             val password = binding.etPassword.text.toString().trim()
             val nickname = binding.etNickname.text.toString().trim()
 
@@ -69,6 +87,22 @@ class SignUpFragment :
                     Toast.makeText(requireContext(), "알 수 없는 오류: $code", Toast.LENGTH_SHORT).show()
                 }
             }
+        }
+    }
+
+    private fun applyKeyboardInsets(targetView: View) {
+        ViewCompat.setOnApplyWindowInsetsListener(targetView) { v, insets ->
+            val imeInsets = insets.getInsets(WindowInsetsCompat.Type.ime())
+            val systemBarsInsets = insets.getInsets(WindowInsetsCompat.Type.systemBars())
+            val imeVisible = insets.isVisible(WindowInsetsCompat.Type.ime())
+
+            v.updatePadding(
+                left = v.paddingLeft,
+                top = v.paddingTop,
+                right = v.paddingRight,
+                bottom = if (imeVisible) imeInsets.bottom else systemBarsInsets.bottom
+            )
+            insets
         }
     }
 
