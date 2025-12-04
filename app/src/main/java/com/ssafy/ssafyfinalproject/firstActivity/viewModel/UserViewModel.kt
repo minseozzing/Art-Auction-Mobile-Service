@@ -29,12 +29,20 @@ class UserViewModel : ViewModel() {
     private val _signUpResult = MutableLiveData<Int>()
     val signUpResult: LiveData<Int> get() = _signUpResult
 
+    // 로그인 성공 시 저장할 userId
+    var userId: String? = null
+        private set
+
+
     fun login(login: Login) {
         viewModelScope.launch {
             runCatching {
                 repository.login(login)
             }.onSuccess { isSuccess ->
-                _loginResult.value = if(isSuccess) HttpStatus.OK else HttpStatus.BAD_REQUEST
+                _loginResult.value = if(isSuccess) {
+                    userId = login.userId  // 로그인 성공 시 ViewModel에 userId 저장
+                    HttpStatus.OK
+                } else HttpStatus.BAD_REQUEST
                 Log.d(TAG, "login success = $isSuccess")
             }.onFailure { e ->
                 _loginResult.value = HttpStatus.BAD_REQUEST

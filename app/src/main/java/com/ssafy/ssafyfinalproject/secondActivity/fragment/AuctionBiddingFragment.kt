@@ -1,10 +1,12 @@
 package com.ssafy.ssafyfinalproject.secondActivity.fragment
 
+import android.content.Context
 import android.os.Bundle
 import androidx.fragment.app.Fragment
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.Toast
 import androidx.fragment.app.viewModels
 import androidx.navigation.fragment.navArgs
 import com.bumptech.glide.Glide
@@ -90,7 +92,58 @@ class AuctionBiddingFragment :
             // ⬇ 5) 설명
             // =======================
             binding.tvDescription.text = item.context
+
+
         }
+
+        binding.btnPlaceBid.setOnClickListener {
+            val bidText = binding.etBidAmount.text.toString().trim()
+            if (bidText.isEmpty()) {
+                Toast.makeText(requireContext(), "입찰 금액을 입력해주세요", Toast.LENGTH_SHORT).show()
+                return@setOnClickListener
+            }
+
+            val bidAmount = try {
+                bidText.toLong()
+            } catch (e: NumberFormatException) {
+                Toast.makeText(requireContext(), "유효한 금액을 입력해주세요", Toast.LENGTH_SHORT).show()
+                return@setOnClickListener
+            }
+
+            val itemId = auctionViewModel.selectedItem.value?.itemId ?: run {
+                Toast.makeText(requireContext(), "아이템 정보를 불러오지 못했습니다", Toast.LENGTH_SHORT).show()
+                return@setOnClickListener
+            }
+
+            val sharedPref = requireActivity().getSharedPreferences("login_pref", Context.MODE_PRIVATE)
+            val savedUserId = sharedPref.getString("userId", null)
+            val userId = savedUserId ?: run {
+                Toast.makeText(requireContext(), "로그인 정보가 없습니다", Toast.LENGTH_SHORT).show()
+                return@setOnClickListener
+            }
+
+
+            auctionViewModel.placeBid(itemId, userId, bidAmount)
+        }
+        // 입찰 상태 코드 관찰
+        auctionViewModel.bidStatusCode.observe(viewLifecycleOwner) { code ->
+            when (code) {
+                201 -> {
+                    Toast.makeText(requireContext(), "입찰 성공!", Toast.LENGTH_SHORT).show()
+                    // 최신 Item 정보로 UI 갱신
+                    auctionViewModel.selectedItem.value?.let { item ->
+                        binding.tvCurrentPrice.text = "₩ ${item.currentPrice}"
+                    }
+                }
+                409 -> Toast.makeText(requireContext(), "입찰 금액이 너무 낮습니다.", Toast.LENGTH_SHORT).show()
+                410 -> Toast.makeText(requireContext(), "경매가 종료되었습니다.", Toast.LENGTH_SHORT).show()
+                404 -> Toast.makeText(requireContext(), "아이템을 찾을 수 없습니다.", Toast.LENGTH_SHORT).show()
+                -1  -> Toast.makeText(requireContext(), "네트워크 오류 발생", Toast.LENGTH_SHORT).show()
+                else -> Toast.makeText(requireContext(), "알 수 없는 오류: $code", Toast.LENGTH_SHORT).show()
+            }
+        }
+
+
     }
 
 

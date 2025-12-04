@@ -1,4 +1,3 @@
-// app/src/main/java/com/ssafy/ssafyfinalproject/secondActivity/viewModel/AuctionViewModel.kt
 package com.ssafy.ssafyfinalproject.secondActivity.viewModel
 
 import android.util.Log
@@ -9,6 +8,7 @@ import com.ssafy.ssafyfinalproject.secondActivity.repository.AuctionRepository
 import com.ssafy.ssafyfinalproject.secondActivity.service.AuctionService
 import kotlinx.coroutines.launch
 import okhttp3.MultipartBody
+import retrofit2.Response
 
 private const val TAG = "AuctionViewModel_싸피"
 
@@ -27,6 +27,11 @@ class AuctionViewModel : ViewModel() {
 
     private val _selectedItem = MutableLiveData<Item>()
     val selectedItem: LiveData<Item> get() = _selectedItem
+
+    // 입찰 결과 상태 코드 (e.g., 201, 409, 410, 404, 500)
+    private val _bidStatusCode = MutableLiveData<Int>()
+    val bidStatusCode: LiveData<Int> get() = _bidStatusCode
+
 
     fun getItemList() {
         viewModelScope.launch {
@@ -53,6 +58,7 @@ class AuctionViewModel : ViewModel() {
             }
         }
     }
+
     fun postItem(
         imagePart: MultipartBody.Part,
         title: String,
@@ -84,6 +90,40 @@ class AuctionViewModel : ViewModel() {
             }.onFailure { e ->
                 _registerResult.value = -1
                 Log.e(TAG, "registerAuctionWithImage error : ${e.message}", e)
+            }
+        }
+    }
+
+    // 새 함수: 입찰
+    fun placeBid(itemId: Int, userId: String, biddingPrice: Long) {
+        viewModelScope.launch {
+            runCatching {
+                repository.placeBid(itemId, userId, biddingPrice)
+            }.onSuccess { response: Response<Item> ->
+                // HTTP 상태 코드 저장
+                _bidStatusCode.value = response.code()
+
+                if (response.isSuccessful) {
+                    // 성공(2xx) -> 바디에 Item이 있음 (서버는 201으로 보내도록 되어 있음)
+                    response.body()?.let { item ->
+                        _selectedItem.value = item
+                    }
+                } else {
+                    // 실패(409, 410, 404, 500 등) -> 서버가 바디에 Item을 넣어준다면 그대로 파싱됨
+                    response.errorBody()?.let {
+                        // 필요 시 errorBody 처리 (JSON 파싱) — 생략 가능
+                    }
+                    // 서버가 실패 시에도 result body로 Item(부분 정보)을 보낸다면:
+                    try {
+                        val errorItem = response.body() // 보통 null, 서버가 보내면 채워짐
+                        if (errorItem != null) _selectedItem.value = errorItem?:Item()
+                    } catch (e: Exception) {
+                        // ignore
+                    }
+                }
+            }.onFailure { throwable ->
+                // 네트워크/예외 발생
+                _bidStatusCode.value = -1
             }
         }
     }
