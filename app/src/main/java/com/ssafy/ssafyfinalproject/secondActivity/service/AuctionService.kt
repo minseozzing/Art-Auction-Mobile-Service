@@ -7,7 +7,10 @@ import retrofit2.http.GET
 import retrofit2.http.POST
 import retrofit2.http.Path
 
-
+data class BidRequest(
+    val userId: String,
+    val biddingPrice: Long
+)
 interface AuctionService {
     @GET("auctionList")
     suspend fun getItemList() : List<Item>
@@ -17,10 +20,9 @@ interface AuctionService {
     @GET("auctionList/{itemId}")
     suspend fun getSelectedItem(@Path("itemId") itemId: Int): Item
 
-    @POST("auctionBidding/{itemId}/{userId}/{biddingPrice}")
+    @POST("auctionBidding/{itemId}")
     suspend fun placeBid(
         @Path("itemId") itemId: Int,
-        @Path("userId") userId: String,
-        @Path("biddingPrice") biddingPrice: Long
+        @Body bidRequest: BidRequest
     ): Response<Item>
 }
