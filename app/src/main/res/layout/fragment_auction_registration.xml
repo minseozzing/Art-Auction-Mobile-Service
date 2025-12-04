@@ -8,8 +8,8 @@
     tools:context=".secondActivity.fragment.AuctionRegistrationFragment">
 
     <!-- 판매 물건 / 사진 등록 영역 (비율 줄이기: 16:9) -->
-    <ImageView
-        android:id="@+id/iv_auction_image"
+    <ImageButton
+        android:id="@+id/ibtn_auction"
         android:layout_width="0dp"
         android:layout_height="0dp"
         android:layout_marginTop="16dp"
@@ -29,7 +29,7 @@
         android:layout_height="wrap_content"
         android:layout_marginTop="12dp"
         android:hint="제목"
-        app:layout_constraintTop_toBottomOf="@id/iv_auction_image"
+        app:layout_constraintTop_toBottomOf="@id/ibtn_auction"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent" />
 

@@ -1,18 +1,15 @@
 package com.ssafy.ssafyfinalproject.secondActivity.fragment
 
 
+import android.Manifest
 import android.os.Bundle
 import android.view.View
 import androidx.core.os.bundleOf
-import androidx.fragment.app.Fragment
-import androidx.fragment.app.activityViewModels
 import androidx.fragment.app.viewModels
 import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.LinearLayoutManager
-import androidx.room.Transaction
 import com.ssafy.ssafyfinalproject.R
 import com.ssafy.ssafyfinalproject.baseCode.base.BaseFragment
-import com.ssafy.ssafyfinalproject.databinding.ActivityMainBinding
 import com.ssafy.ssafyfinalproject.databinding.FragmentAuctionBinding
 import com.ssafy.ssafyfinalproject.secondActivity.activity.MenuActivity
 import com.ssafy.ssafyfinalproject.secondActivity.adapter.AuctionListAdapter
@@ -25,6 +22,7 @@ class AuctionFragment
     private lateinit var menuActivity: MenuActivity
 
     private lateinit var auctionListAdapter: AuctionListAdapter
+
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
@@ -59,6 +57,7 @@ class AuctionFragment
 
 
         binding.fabAddAuction.setOnClickListener {
+
             findNavController().navigate(
                 R.id.action_navigation_auction_to_auction_registration
             )
