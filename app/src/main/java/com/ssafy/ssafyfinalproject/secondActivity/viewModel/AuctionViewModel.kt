@@ -8,6 +8,7 @@ import com.ssafy.ssafyfinalproject.secondActivity.repository.AuctionRepository
 import com.ssafy.ssafyfinalproject.secondActivity.service.AuctionService
 import kotlinx.coroutines.launch
 import okhttp3.MultipartBody
+import retrofit2.HttpException
 import retrofit2.Response
 
 private const val TAG = "AuctionViewModel_싸피"
@@ -69,12 +70,12 @@ class AuctionViewModel : ViewModel() {
     ) {
         viewModelScope.launch {
             runCatching {
-                // 1) 이미지 업로드 → 파일명 받기
-                val imageFileName = repository.uploadImage(imagePart)
 
-                // 2) Item 생성 (DB에는 파일명만 저장)
+
+                val fileName = repository.uploadImage(imagePart)
+
                 val item = Item(
-                    image = imageFileName,
+                    image = fileName,
                     title = title,
                     author = author,
                     startPrice = startPrice,
@@ -84,9 +85,18 @@ class AuctionViewModel : ViewModel() {
 
                 repository.postItem(item)
             }.onSuccess { code ->
+                // /auctionRegist 의 HTTP 코드
                 _registerResult.value = code
+                Log.d(TAG, "registerAuctionWithImage success, code : $code")
             }.onFailure { e ->
-                _registerResult.value = -1
+                Log.e(TAG, "registerAuctionWithImage error : ${e.message}", e)
+
+                if (e is HttpException) {
+                    _registerResult.value = e.code()
+                } else {
+                    // 네트워크 오류, 파싱 오류 등
+                    _registerResult.value = -1
+                }
             }
         }
     }

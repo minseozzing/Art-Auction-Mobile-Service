@@ -151,13 +151,18 @@ class AuctionRegistrationFragment :
             when (code) {
                 201 -> {
                     Toast.makeText(requireContext(), "경매가 등록되었습니다.", Toast.LENGTH_SHORT).show()
+                    
+                    // Auction Fragment로 이동
                     parentFragmentManager.popBackStack()
                 }
                 400 -> {
                     Toast.makeText(requireContext(), "입력값을 다시 확인해주세요.", Toast.LENGTH_SHORT).show()
                 }
+                409 -> {
+                    Toast.makeText(requireContext(), "이미 경매에 등록된 상품 입니다.", Toast.LENGTH_SHORT).show()
+                }
                 -1 -> {
-                    Toast.makeText(requireContext(), "네트워크 오류가 발생했습니다.", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(requireContext(), "서버 오류가 발생했습니다.", Toast.LENGTH_SHORT).show()
                 }
             }
         }
