@@ -48,7 +48,7 @@ class AuctionBiddingFragment :
             // =======================
             // ⬇ 1) 이미지
             // =======================
-            val imageUrl = ApplicationClass.SERVER_URL+"images/items/"+item.image
+            val imageUrl = "${ApplicationClass.SERVER_URL}images/auction/${item.image}"
 
             Glide.with(requireContext())
                 .load(imageUrl)               // 서버 이미지 URL
