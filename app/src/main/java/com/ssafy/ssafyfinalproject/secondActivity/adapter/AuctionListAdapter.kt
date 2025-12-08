@@ -59,7 +59,8 @@ class AuctionListAdapter(
                     deadlineText
                 )
 
-            val imageUrl = ApplicationClass.SERVER_URL+"images/items/"+item.image
+            // SERVER_URL로 부터 경로를 통해 이미지 가져오기
+            val imageUrl = "${ApplicationClass.SERVER_URL}images/auction/${item.image}"
 
             Log.d(TAG, "Auction Item Bind: ${imageUrl}")
             // 작가 이미지 (지금은 기본 아이콘)

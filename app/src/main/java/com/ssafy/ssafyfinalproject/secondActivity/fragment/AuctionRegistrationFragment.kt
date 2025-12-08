@@ -74,17 +74,25 @@ class AuctionRegistrationFragment :
         binding.btnAuctionRegister.setOnClickListener {
             registerAuction()
         }
+
+        // 서버 응답 코드 관찰
+        observeRegisterResult();
     }
 
     private fun registerAuction() {
         val imageUri = selectedImageUri
 
-        // 현재 외래키 때문에 있는 id 사용 해야함
-        val registerUserId = "user01" // TODO: 실제 유저 ID
-        val title = binding.etAuctionTitle.text.toString().trim()
-        val author = binding.etAuctionAuthor.text.toString().trim()
-        val startPriceText  = binding.etAuctionStartPrice.text.toString().trim()
-        val context = binding.etAuctionDescription.text.toString().trim()
+        // 이미지 없으면 파일 전송 자체가 불가능하니 이것만 최소로 체크
+        if (imageUri == null) {
+            Toast.makeText(requireContext(), "이미지를 선택해주세요.", Toast.LENGTH_SHORT).show()
+            return
+        }
+
+        val registerUserId = "user01" // TODO: 실제 유저 ID로 변경 필요
+        val title = binding.etAuctionTitle.text.toString()
+        val author = binding.etAuctionAuthor.text.toString()
+        val startPriceText = binding.etAuctionStartPrice.text.toString()
+        val context = binding.etAuctionDescription.text.toString()
 
         if (imageUri == null
             || title.isBlank()
@@ -95,17 +103,22 @@ class AuctionRegistrationFragment :
             Toast.makeText(requireContext(), "모든 정보를 입력해주세요.", Toast.LENGTH_SHORT).show()
             return
         }
+        
+        // 가격을 숫자로 변환
+        val startPrice = startPriceText.toLongOrNull() ?: 0L
 
-        val startPrice = startPriceText.toLong()
-        if (startPrice == 0L || (startPriceText.length > 1 && startPriceText.startsWith("0"))) {
+        if (startPrice == null ||
+            startPrice == 0L ||
+            (startPriceText.length > 1 && startPriceText.startsWith("0"))
+        ) {
             Toast.makeText(requireContext(), "가격 입력을 확인해주세요.", Toast.LENGTH_SHORT).show()
             return
         }
 
-        // Fragment 에서는 Uri → Multipart 까지만 처리
+        // Uri → Multipart 로 변환
         val imagePart = createImagePartFromUri(imageUri)
 
-
+        // ViewModel 통해 서버로 전송
         auctionViewModel.postItem(
             imagePart = imagePart,
             title = title,
@@ -115,7 +128,7 @@ class AuctionRegistrationFragment :
             context = context
         )
     }
-
+    
     private fun createImagePartFromUri(uri: Uri): MultipartBody.Part {
         val resolver = menuActivity.contentResolver
 
@@ -131,5 +144,22 @@ class AuctionRegistrationFragment :
             filename = "upload.$ext",
             body = requestBody
         )
+    }
+
+    private fun observeRegisterResult() {
+        auctionViewModel.registerResult.observe(viewLifecycleOwner) { code ->
+            when (code) {
+                201 -> {
+                    Toast.makeText(requireContext(), "경매가 등록되었습니다.", Toast.LENGTH_SHORT).show()
+                    parentFragmentManager.popBackStack()
+                }
+                400 -> {
+                    Toast.makeText(requireContext(), "입력값을 다시 확인해주세요.", Toast.LENGTH_SHORT).show()
+                }
+                -1 -> {
+                    Toast.makeText(requireContext(), "네트워크 오류가 발생했습니다.", Toast.LENGTH_SHORT).show()
+                }
+            }
+        }
     }
 }

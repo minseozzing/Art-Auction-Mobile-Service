@@ -13,17 +13,18 @@ class AuctionRepository(private val service : AuctionService) {
         return service.getItemList()
     }
 
-    suspend fun postItem(item : Item) : Int {
-        return service.postItem(item)
+    suspend fun postItem(item : Item) :  Int {
+        return service.postItem(item).code()
     }
     suspend fun getSelectedItem(itemId: Int) : Item{
         return service.getSelectedItem(itemId)
     }
 
-    suspend fun uploadImage(filePart : MultipartBody.Part) : String {
+    suspend fun uploadImage(filePart: MultipartBody.Part): String {
         val resp = service.uploadImage(filePart)
-        return resp["imagePath"]!!
+        return resp["fileName"]!!
     }
+
 
     // 추가: 서버 호출 결과(Response<Item>) 그대로 반환
     suspend fun placeBid(itemId: Int, userId: String, biddingPrice: Long): Response<Item> {

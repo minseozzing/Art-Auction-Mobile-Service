@@ -16,10 +16,11 @@ data class BidRequest(
 )
 interface AuctionService {
     @GET("auctionList")
-    suspend fun getItemList() : List<Item>
+    suspend fun getItemList(): List<Item>
 
     @POST("auctionRegist")
-    suspend fun postItem(@Body item: Item) : Int
+    suspend fun postItem(@Body item: Item): Response<Unit>
+
     @GET("auctionList/{itemId}")
     suspend fun getSelectedItem(@Path("itemId") itemId: Int): Item
 

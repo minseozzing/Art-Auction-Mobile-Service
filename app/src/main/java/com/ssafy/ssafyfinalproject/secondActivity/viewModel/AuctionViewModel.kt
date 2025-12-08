@@ -69,12 +69,12 @@ class AuctionViewModel : ViewModel() {
     ) {
         viewModelScope.launch {
             runCatching {
-                // 1) 이미지 업로드해서 URL/경로 받기
-                val imageUrl = repository.uploadImage(imagePart)
+                // 1) 이미지 업로드 → 파일명 받기
+                val imageFileName = repository.uploadImage(imagePart)
 
-                // 2) Item 생성
+                // 2) Item 생성 (DB에는 파일명만 저장)
                 val item = Item(
-                    image = imageUrl,
+                    image = imageFileName,
                     title = title,
                     author = author,
                     startPrice = startPrice,
@@ -82,17 +82,15 @@ class AuctionViewModel : ViewModel() {
                     context = context
                 )
 
-                // 3) 서버에 Item 등록
                 repository.postItem(item)
             }.onSuccess { code ->
                 _registerResult.value = code
-                Log.d(TAG, "registerAuctionWithImage success, code : $code")
             }.onFailure { e ->
                 _registerResult.value = -1
-                Log.e(TAG, "registerAuctionWithImage error : ${e.message}", e)
             }
         }
     }
+
 
     // 새 함수: 입찰
     fun placeBid(itemId: Int, userId: String, biddingPrice: Long) {
