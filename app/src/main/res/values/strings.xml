@@ -25,7 +25,7 @@
     <string name="title_ai">AI</string>
     <string name="title_auction_registration">AuctionRegistration</string>
     <string name="auctionBiddingFragment">auctionBiddingFragment</string>
-
+    <string name="title_author_review">AuthorReview</string>
 
     <string name="hello_blank_fragment">Hello blank fragment</string>
 
