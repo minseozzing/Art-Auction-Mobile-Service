@@ -1,6 +1,7 @@
 package com.ssafy.ssafyfinalproject.secondActivity.fragment
 
 import android.annotation.SuppressLint
+import android.content.Context
 import android.net.Uri
 import android.os.Bundle
 import android.util.Log
@@ -88,7 +89,9 @@ class AuctionRegistrationFragment :
             return
         }
 
-        val registerUserId = "user01" // TODO: 실제 유저 ID로 변경 필요
+        val sharedPref = menuActivity.getSharedPreferences("login_pref", Context.MODE_PRIVATE)
+
+        val registerUserId = sharedPref.getString("userId", null)!!
         val title = binding.etAuctionTitle.text.toString()
         val author = binding.etAuctionAuthor.text.toString()
         val startPriceText = binding.etAuctionStartPrice.text.toString()

@@ -9,11 +9,11 @@ import androidx.core.view.updatePadding
 import androidx.fragment.app.activityViewModels
 import com.ssafy.ssafyfinalproject.R
 import com.ssafy.ssafyfinalproject.baseCode.base.BaseFragment
-import com.ssafy.ssafyfinalproject.firstActivity.activity.MainActivity
 import com.ssafy.ssafyfinalproject.databinding.FragmentSignUpBinding
-import com.ssafy.ssafyfinalproject.util.HttpStatus
+import com.ssafy.ssafyfinalproject.firstActivity.activity.MainActivity
 import com.ssafy.ssafyfinalproject.firstActivity.service.SignUp
 import com.ssafy.ssafyfinalproject.firstActivity.viewModel.UserViewModel
+import com.ssafy.ssafyfinalproject.util.HttpStatus
 
 private const val START_ID = "START_ID"
 private const val ACTION_FLAG = "ACTION_FLAG"
@@ -24,11 +24,6 @@ class SignUpFragment :
     private lateinit var mainActivity: MainActivity
 
     private val viewModel: UserViewModel by activityViewModels()
-
-    private lateinit var userId : String
-
-//    TODO:: 아이디 중복 체크 검사 로직 작성해야 함 전부 다~~~~~
-    private var check = false
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
@@ -41,16 +36,8 @@ class SignUpFragment :
             mainActivity.changeFragment(MainActivity.LOGIN_FRAGMENT)
         }
 
-//        binding.btnIdDuplicationCheck.setOnClickListener {
-//            userId = binding.etId.text.toString().trim()
-//
-//            if(userId.isEmpty() || userId.isBlank()){
-//                viewModel.d(userId)
-//            }
-//        }
-
-        binding.btnRequestSingin.setOnClickListener {
-            userId = binding.etId.text.toString().trim()
+        binding.btnRequestSingUp.setOnClickListener {
+            val userId = binding.etId.text.toString().trim()
             val password = binding.etPassword.text.toString().trim()
             val nickname = binding.etNickname.text.toString().trim()
 
@@ -68,24 +55,43 @@ class SignUpFragment :
             viewModel.signUp(signUp)
         }
 
+        registerSignUp()
+    }
+
+    // Fragment 뷰가 파괴될 때 LiveData 값을 초기화해서
+    // 다음에 회원가입 화면으로 돌아와도 이전 값이 바로 재사용되지 않도록 한다.
+    override fun onDestroyView() {
+        super.onDestroyView()
+        viewModel.clearSignUpResult()
+    }
+
+    private fun registerSignUp(){
         viewModel.signUpResult.observe(viewLifecycleOwner) { code ->
-            when (code) {
-                HttpStatus.CREATED -> {
-                    Toast.makeText(requireContext(), "회원가입 성공!", Toast.LENGTH_SHORT).show()
-                    mainActivity.changeFragment(MainActivity.START_FRAGMENT)
-                }
-                HttpStatus.CONFLICT -> {
-                    Toast.makeText(requireContext(), "이미 사용 중인 아이디입니다.", Toast.LENGTH_SHORT).show()
-                }
-                HttpStatus.BAD_REQUEST -> {
-                    Toast.makeText(requireContext(), "입력 값을 다시 확인해주세요.", Toast.LENGTH_SHORT).show()
-                }
-                HttpStatus.NETWORK_ERROR, -1 -> {
-                    Toast.makeText(requireContext(), "네트워크 오류입니다.", Toast.LENGTH_SHORT).show()
-                }
-                else -> {
-                    Toast.makeText(requireContext(), "알 수 없는 오류: $code", Toast.LENGTH_SHORT).show()
-                }
+            code ?: return@observe
+            handleSignUpResult(code)
+        }
+    }
+
+    private fun handleSignUpResult(code: Int) {
+        when (code) {
+            HttpStatus.CREATED -> {
+                Toast.makeText(requireContext(), "회원가입 성공!", Toast.LENGTH_SHORT).show()
+                mainActivity.changeFragment(MainActivity.START_FRAGMENT)
+            }
+            HttpStatus.CONFLICT -> {
+                Toast.makeText(requireContext(), "이미 사용 중인 아이디입니다.", Toast.LENGTH_SHORT).show()
+            }
+            HttpStatus.BAD_REQUEST -> {
+                Toast.makeText(requireContext(), "입력 값을 다시 확인해주세요.", Toast.LENGTH_SHORT).show()
+            }
+            HttpStatus.NETWORK_ERROR -> {
+                Toast.makeText(requireContext(), "네트워크 오류입니다.", Toast.LENGTH_SHORT).show()
+            }
+            HttpStatus.INTERNAL_SERVER_ERROR -> {
+                Toast.makeText(requireContext(), "서버 오류입니다.", Toast.LENGTH_SHORT).show()
+            }
+            else -> {
+                Toast.makeText(requireContext(), "알 수 없는 오류: $code", Toast.LENGTH_SHORT).show()
             }
         }
     }
