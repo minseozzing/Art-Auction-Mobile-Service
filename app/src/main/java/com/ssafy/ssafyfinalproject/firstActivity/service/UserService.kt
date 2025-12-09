@@ -21,5 +21,5 @@ interface UserService {
     suspend fun login(@Body login: Login): Response<Unit>
 
     @POST("/signUp")
-    suspend fun signUp(@Body signUp: SignUp): Int
+    suspend fun signUp(@Body signUp: SignUp): Response<Unit>
 }

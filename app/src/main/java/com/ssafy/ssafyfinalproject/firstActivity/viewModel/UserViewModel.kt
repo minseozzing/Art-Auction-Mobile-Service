@@ -26,12 +26,12 @@ class UserViewModel : ViewModel() {
     private val _loginResult = MutableLiveData<Int>()
     val loginResult: LiveData<Int> get() = _loginResult
 
-    private val _signUpResult = MutableLiveData<Int>()
-    val signUpResult: LiveData<Int> get() = _signUpResult
-
     // 로그인 성공 시 저장할 userId
     var userId: String? = null
         private set
+
+    private val _signUpResult = MutableLiveData<Int?>()
+    val signUpResult: LiveData<Int?> get() = _signUpResult
 
 
     fun login(login: Login) {
@@ -55,13 +55,18 @@ class UserViewModel : ViewModel() {
         viewModelScope.launch {
             runCatching {
                 repository.signUp(user)
-            }.onSuccess { code ->
-                _signUpResult.value = code
-                Log.d(TAG, "signUp code = $code")
+            }.onSuccess { statusCode ->
+                _signUpResult.value = statusCode
+                Log.d(TAG, "signUp code = $statusCode")
             }.onFailure { e ->
-                _signUpResult.value = -1
+                _signUpResult.value = HttpStatus.NETWORK_ERROR
                 Log.d(TAG, "signUp error = ${e.message}")
             }
         }
+    }
+
+    // 결과 초기화용 함수
+    fun clearSignUpResult() {
+        _signUpResult.value = null
     }
 }
