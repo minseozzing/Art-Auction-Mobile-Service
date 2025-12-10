@@ -8,22 +8,22 @@ import com.bumptech.glide.Glide
 import com.ssafy.ssafyfinalproject.ApplicationClass
 import com.ssafy.ssafyfinalproject.R
 import com.ssafy.ssafyfinalproject.baseCode.base.BaseFragment
-import com.ssafy.ssafyfinalproject.databinding.FragmentAuthorReviewBinding
+import com.ssafy.ssafyfinalproject.databinding.FragmentArtistReviewBinding
 import com.ssafy.ssafyfinalproject.firstActivity.dto.ArtistReview
-import com.ssafy.ssafyfinalproject.secondActivity.adapter.AuthorReviewAdapter
-import com.ssafy.ssafyfinalproject.secondActivity.adapter.AuthorReviewWorkAdapter
-import com.ssafy.ssafyfinalproject.secondActivity.viewModel.AuthorReviewViewModel
+import com.ssafy.ssafyfinalproject.secondActivity.adapter.ArtistReviewAdapter
+import com.ssafy.ssafyfinalproject.secondActivity.adapter.ArtistReviewWorkAdapter
+import com.ssafy.ssafyfinalproject.secondActivity.viewModel.ArtistReviewViewModel
 
-class AuthorReviewFragment :
-    BaseFragment<FragmentAuthorReviewBinding>(
-        FragmentAuthorReviewBinding::bind,
-        R.layout.fragment_author_review
+class ArtistReviewFragment :
+    BaseFragment<FragmentArtistReviewBinding>(
+        FragmentArtistReviewBinding::bind,
+        R.layout.fragment_artist_review
     ) {
 
-    private lateinit var workAdapter: AuthorReviewWorkAdapter
-    private lateinit var reviewAdapter: AuthorReviewAdapter
+    private lateinit var workAdapter: ArtistReviewWorkAdapter
+    private lateinit var reviewAdapter: ArtistReviewAdapter
 
-    private val viewModel: AuthorReviewViewModel by viewModels()
+    private val viewModel: ArtistReviewViewModel by viewModels()
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
@@ -32,17 +32,8 @@ class AuthorReviewFragment :
         val authorName = arguments?.getString("authorId") ?: return
 
         // 어댑터 생성
-        workAdapter = AuthorReviewWorkAdapter()
-        reviewAdapter = AuthorReviewAdapter(
-            onEdit = { review ->
-                // TODO: 리뷰 수정 다이얼로그 띄우기
-                // showEditDialog(review)
-            },
-            onDelete = { review ->
-                // TODO: 리뷰 삭제 확인 다이얼로그 띄우기
-                // showDeleteDialog(review)
-            }
-        )
+        workAdapter = ArtistReviewWorkAdapter()
+        reviewAdapter = ArtistReviewAdapter()
 
         // RecyclerView 연결 + 레이아웃 매니저 설정
         binding.rvAuthorWorkList.apply {
@@ -61,35 +52,28 @@ class AuthorReviewFragment :
         observeViewModel()
 
         // 데이터 로드 (authorId 기준으로 작가 상세 불러오기)
-        //viewModel.loadAuthorReview(authorName)
+        viewModel.getArtistList(authorName)
     }
 
     private fun observeViewModel() {
-//        viewModel.artistReview.observe(viewLifecycleOwner) { artistReview ->
-//            artistReview?.let { bindArtistReview(it) }
-//        }
-//
-//        viewModel.error.observe(viewLifecycleOwner) { msg ->
-//            // 필요하면 토스트나 로그 처리
-//            // showToast(msg)
-//        }
+        viewModel.artistReviewList.observe(viewLifecycleOwner) { artistReview ->
+            artistReview?.let { bindArtistReview(artistReview) }
+        }
     }
 
     private fun bindArtistReview(artistReview: ArtistReview) {
-        // 헤더 영역
         binding.tvAuthorName.text = artistReview.author
         binding.rbAuthorAverageRating.rating = artistReview.avgStrRating
         binding.tvAuthorAverageRatingValue.text =
             "${artistReview.avgStrRating} / 5.0"
 
         val profileUrl =
-            "${ApplicationClass.SERVER_URL}images/author/${artistReview.authorImage}"
+            "${ApplicationClass.SERVER_URL}images/artist/${artistReview.authorImage}"
 
         Glide.with(binding.ivAuthorProfile.context)
             .load(profileUrl)
             .into(binding.ivAuthorProfile)
 
-        // 리스트
         workAdapter.submitList(artistReview.itemList)
         reviewAdapter.submitList(artistReview.itemReviewList)
     }

@@ -12,9 +12,9 @@ import com.ssafy.ssafyfinalproject.databinding.ListItemAuthorBinding
 import com.ssafy.ssafyfinalproject.firstActivity.dto.ArtistReview
 
 
-class AuthorAdapter(
+class ArtistAdapter(
     private val onClick: (ArtistReview) -> Unit
-) : ListAdapter<ArtistReview, AuthorAdapter.AuthorViewHolder>(DIFF_CALLBACK) {
+) : ListAdapter<ArtistReview, ArtistAdapter.AuthorViewHolder>(DIFF_CALLBACK) {
 
     companion object {
         private val DIFF_CALLBACK = object : DiffUtil.ItemCallback<ArtistReview>() {

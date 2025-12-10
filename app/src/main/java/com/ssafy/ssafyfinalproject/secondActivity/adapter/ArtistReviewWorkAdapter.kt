@@ -7,11 +7,11 @@ import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
 import com.bumptech.glide.Glide
 import com.ssafy.ssafyfinalproject.ApplicationClass
-import com.ssafy.ssafyfinalproject.databinding.ListItemAuthorWorkBinding
+import com.ssafy.ssafyfinalproject.databinding.ListItemArtistWorkBinding
 import com.ssafy.ssafyfinalproject.dto.Item
 
-class AuthorReviewWorkAdapter :
-    ListAdapter<Item, AuthorReviewWorkAdapter.WorkViewHolder>(diffCallback) {
+class ArtistReviewWorkAdapter :
+    ListAdapter<Item, ArtistReviewWorkAdapter.WorkViewHolder>(diffCallback) {
 
     companion object {
         private val diffCallback = object : DiffUtil.ItemCallback<Item>() {
@@ -24,25 +24,25 @@ class AuthorReviewWorkAdapter :
     }
 
     inner class WorkViewHolder(
-        private val binding: ListItemAuthorWorkBinding
+        private val binding: ListItemArtistWorkBinding
     ) : RecyclerView.ViewHolder(binding.root) {
 
         fun bind(item: Item) = with(binding) {
             // 작품 제목
             tvAuthorWorkTitle.text = item.title
 
-            // 작품 이미지 (경로는 프로젝트에 맞게 수정 가능)
-            val imageUrl = "${ApplicationClass.SERVER_URL}images/author/${item.image}"
+            // 작품 이미지
+            val imageUrl = "${ApplicationClass.SERVER_URL}images/auction/${item.image}"
 
             Glide.with(ivAuthorWorkImage.context)
                 .load(imageUrl)
-                .into(ivAuthorWorkImage)
+                .into(binding.ivAuthorWorkImage)
         }
     }
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): WorkViewHolder {
         val inflater = LayoutInflater.from(parent.context)
-        val binding = ListItemAuthorWorkBinding.inflate(inflater, parent, false)
+        val binding = ListItemArtistWorkBinding.inflate(inflater, parent, false)
         return WorkViewHolder(binding)
     }
 

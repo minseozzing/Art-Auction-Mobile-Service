@@ -5,7 +5,7 @@
     android:layout_height="match_parent"
     android:orientation="vertical"
     android:padding="16dp"
-    tools:context=".secondActivity.fragment.AuthorReviewFragment">
+    tools:context=".secondActivity.fragment.ArtistReviewFragment">
 
     <!-- 상단 헤더 (이미지 + 이름 + 별점) -->
     <LinearLayout
@@ -21,7 +21,6 @@
             android:layout_height="72dp"
             android:scaleType="centerCrop"
             android:background="#DDDDDD"
-            android:contentDescription="작가 이미지"
             tools:src="@drawable/ic_launcher_foreground" />
 
         <!-- 이름 + 별점 묶음 -->
@@ -37,7 +36,7 @@
                 android:id="@+id/tv_author_name"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="홍길동 작가"
+                android:text=""
                 android:textSize="20sp"
                 android:textStyle="bold"
                 android:textColor="@android:color/black"
@@ -59,14 +58,14 @@
                     android:numStars="5"
                     android:stepSize="0.5"
                     android:isIndicator="true"
-                    tools:rating="4.5" />
+                    tools:rating="0" />
 
                 <TextView
                     android:id="@+id/tv_author_average_rating_value"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginStart="6dp"
-                    android:text="4.5 / 5.0"
+                    android:text=""
                     android:textSize="14sp"
                     android:textColor="@android:color/darker_gray" />
             </LinearLayout>
@@ -98,8 +97,7 @@
         android:layout_height="0dp"
         android:layout_marginTop="8dp"
         android:layout_weight="1"
-        tools:listitem="@layout/list_item_author_work"
-        tools:itemCount="3" />
+        />
 
     <!-- 중간 구분선 -->
     <View
@@ -126,7 +124,6 @@
         android:layout_height="0dp"
         android:layout_marginTop="8dp"
         android:layout_weight="1"
-        tools:listitem="@layout/list_item_author_review"
-        tools:itemCount="3" />
+        />
 
 </LinearLayout>

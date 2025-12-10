@@ -27,7 +27,7 @@ class MenuActivity : BaseActivity<ActivityMenuBinding>(ActivityMenuBinding::infl
 
         // AppBarConfiguration: 바텀 네비에 있는 최상위 destination 설정
         val topLevelDestinations = setOf(
-            R.id.navigation_home,
+            R.id.nav_home_graph,
             R.id.nav_auction_graph, // Nested Graph 기준
             R.id.navigation_my_page,
             R.id.navigation_ai
@@ -39,18 +39,10 @@ class MenuActivity : BaseActivity<ActivityMenuBinding>(ActivityMenuBinding::infl
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() {
                 val navController = findNavController(R.id.nav_host_fragment_activity_menu)
-                val currentDest = navController.currentDestination?.id
-                val auctionGraphDestinations = setOf(R.id.navigation_auction, R.id.auctionBiddingFragment, R.id.auction_registration)
-
-                // 현재 destination이 Nested Graph 내부면 pop
-                if (auctionGraphDestinations.contains(currentDest)) {
-                    navController.popBackStack()
-                } else {
-                    // 백그라운드에 넣기
+                if (!navController.navigateUp()) {
                     moveTaskToBack(true)
                 }
             }
-
         })
     }
     // 뒤로가기 버튼 눌렀을 때 NavController 처리

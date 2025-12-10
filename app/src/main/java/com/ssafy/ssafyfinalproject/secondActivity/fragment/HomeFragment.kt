@@ -12,7 +12,7 @@ import com.ssafy.ssafyfinalproject.databinding.FragmentHomeBinding
 import com.ssafy.ssafyfinalproject.firstActivity.fragment.LoginFragment
 import com.ssafy.ssafyfinalproject.makeCode.viewModel.HomeViewModel
 import com.ssafy.ssafyfinalproject.makeCode.viewModel.HomeViewModelFactory
-import com.ssafy.ssafyfinalproject.secondActivity.adapter.AuthorAdapter
+import com.ssafy.ssafyfinalproject.secondActivity.adapter.ArtistAdapter
 import com.ssafy.ssafyfinalproject.secondActivity.adapter.UnreceivedAdapter
 import com.ssafy.ssafyfinalproject.secondActivity.repository.HomeRepository
 import com.ssafy.ssafyfinalproject.secondActivity.service.HomeService
@@ -30,14 +30,14 @@ class HomeFragment :
     private val viewModel: HomeViewModel by viewModels { vmFactory }
 
     // by lazy 대신 lateinit
-    private lateinit var authorAdapter: AuthorAdapter
+    private lateinit var authorAdapter: ArtistAdapter
     private lateinit var unreceivedAdapter: UnreceivedAdapter
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
         // 어댑터 생성 + 클릭 시 다른 Fragment 로 이동
-        authorAdapter = AuthorAdapter { artistReview ->
+        authorAdapter = ArtistAdapter { artistReview ->
             // artistReview 안에 있는 id 필드 이름에 맞게 수정 (예: authorId)
             val bundle = Bundle().apply {
                 putString("authorId", artistReview.author)
