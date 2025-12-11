@@ -31,4 +31,17 @@
 
     <!--시간 관련-->
     <string name="auction_deadline">마감 시간 : %1$s</string>
+
+    <!--캐쉬 충전 관련-->
+    <string name="cash_input_title">충전할 금액을 입력해주세요</string>
+    <string name="cash_input_hint">금액(원)</string>
+    <string name="cash_input_subtext">예: 1,000원 단위로 충전됩니다.</string>
+
+    <string name="cash_input_error_empty">금액을 입력해주세요.</string>
+    <string name="cash_input_error_invalid">올바른 금액을 입력해주세요.</string>
+    <string name="cash_input_success">요청하신 금액이 충전되었습니다.</string>
+
+    <string name="ok">확인</string>
+    <string name="cancel">취소</string>
+
 </resources>

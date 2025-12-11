@@ -3,13 +3,14 @@ package com.ssafy.ssafyfinalproject.secondActivity.viewModel
 import android.util.Log
 import androidx.lifecycle.*
 import com.ssafy.ssafyfinalproject.ApplicationClass
+import com.ssafy.ssafyfinalproject.dto.Cash
 import com.ssafy.ssafyfinalproject.dto.Item
 import com.ssafy.ssafyfinalproject.dto.MyInfoDto
 import com.ssafy.ssafyfinalproject.secondActivity.repository.MyPageRepository
 import com.ssafy.ssafyfinalproject.secondActivity.service.MyInfoService
 import kotlinx.coroutines.launch
 
-private const val TAG = "MyPageViewModel"
+private const val TAG = "MyPageViewModel_싸피"
 
 class MyPageViewModel : ViewModel() {
 
@@ -29,6 +30,12 @@ class MyPageViewModel : ViewModel() {
 
     private val _error = MutableLiveData<String?>()
     val error: LiveData<String?> = _error
+
+
+    private val _currentCash = MutableLiveData<Long>();
+
+    val currentCash : LiveData<Long>
+        get() = _currentCash
 
     /**
      * 서버에서 내 정보와 리스트들 불러오기
@@ -76,6 +83,23 @@ class MyPageViewModel : ViewModel() {
                 _registList.value = emptyList()
                 _error.value = t.message
                 Log.e(TAG, "fetchMyInfo error: ${t.message}", t)
+            }
+        }
+    }
+
+
+
+    fun updateCash(cash: Cash)
+    {
+        viewModelScope.launch {
+            runCatching {
+                repository.updateCash(cash)
+            }.onSuccess {
+                _currentCash.value = it
+
+                Log.d(TAG, "updateCash success : ${it}")
+            }.onFailure {
+                Log.d(TAG, "updateCash error : ${it.message}")
             }
         }
     }

@@ -1,5 +1,6 @@
 package com.ssafy.ssafyfinalproject.secondActivity.service
 
+import com.ssafy.ssafyfinalproject.dto.BidRequest
 import com.ssafy.ssafyfinalproject.dto.Item
 import okhttp3.MultipartBody
 import retrofit2.Response
@@ -10,10 +11,6 @@ import retrofit2.http.POST
 import retrofit2.http.Part
 import retrofit2.http.Path
 
-data class BidRequest(
-    val userId: String,
-    val biddingPrice: Long
-)
 interface AuctionService {
     @GET("auctionList")
     suspend fun getItemList(): List<Item>

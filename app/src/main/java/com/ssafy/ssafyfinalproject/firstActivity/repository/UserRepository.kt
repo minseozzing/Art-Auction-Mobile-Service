@@ -1,7 +1,7 @@
 package com.ssafy.ssafyfinalproject.firstActivity.repository
 
-import com.ssafy.ssafyfinalproject.firstActivity.service.Login
-import com.ssafy.ssafyfinalproject.firstActivity.service.SignUp
+import com.ssafy.ssafyfinalproject.dto.Login
+import com.ssafy.ssafyfinalproject.dto.SignUp
 import com.ssafy.ssafyfinalproject.firstActivity.service.UserService
 
 class UserRepository(

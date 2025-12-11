@@ -10,7 +10,7 @@ import com.ssafy.ssafyfinalproject.R
 import com.ssafy.ssafyfinalproject.baseCode.base.BaseFragment
 import com.ssafy.ssafyfinalproject.firstActivity.activity.MainActivity
 import com.ssafy.ssafyfinalproject.databinding.FragmentLoginBinding
-import com.ssafy.ssafyfinalproject.firstActivity.service.Login
+import com.ssafy.ssafyfinalproject.dto.Login
 import com.ssafy.ssafyfinalproject.firstActivity.viewModel.UserViewModel
 import com.ssafy.ssafyfinalproject.secondActivity.activity.MenuActivity
 import com.ssafy.ssafyfinalproject.util.HttpStatus

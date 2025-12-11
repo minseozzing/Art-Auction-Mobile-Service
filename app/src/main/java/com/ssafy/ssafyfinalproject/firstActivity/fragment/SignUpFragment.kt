@@ -10,8 +10,8 @@ import androidx.fragment.app.activityViewModels
 import com.ssafy.ssafyfinalproject.R
 import com.ssafy.ssafyfinalproject.baseCode.base.BaseFragment
 import com.ssafy.ssafyfinalproject.databinding.FragmentSignUpBinding
+import com.ssafy.ssafyfinalproject.dto.SignUp
 import com.ssafy.ssafyfinalproject.firstActivity.activity.MainActivity
-import com.ssafy.ssafyfinalproject.firstActivity.service.SignUp
 import com.ssafy.ssafyfinalproject.firstActivity.viewModel.UserViewModel
 import com.ssafy.ssafyfinalproject.util.HttpStatus
 

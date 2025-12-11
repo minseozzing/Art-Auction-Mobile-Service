@@ -1,19 +1,10 @@
 package com.ssafy.ssafyfinalproject.firstActivity.service
 
+import com.ssafy.ssafyfinalproject.dto.Login
+import com.ssafy.ssafyfinalproject.dto.SignUp
 import retrofit2.Response
 import retrofit2.http.Body
 import retrofit2.http.POST
-
-data class Login(
-    val userId: String,
-    val password: String
-)
-
-data class SignUp(
-    val userId: String,
-    val password: String,
-    val nickname: String
-)
 
 interface UserService {
 
