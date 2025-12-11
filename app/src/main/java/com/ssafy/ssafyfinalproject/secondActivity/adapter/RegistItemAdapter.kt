@@ -1,5 +1,6 @@
 package com.ssafy.ssafyfinalproject.secondActivity.adapter
 
+import android.util.Log
 import android.view.LayoutInflater
 import android.view.ViewGroup
 import androidx.recyclerview.widget.DiffUtil
@@ -15,6 +16,7 @@ import java.util.Date
 import java.util.Locale
 import java.util.TimeZone
 
+private const val TAG = "RegistItemAdapter_싸피"
 class RegistItemAdapter(
     private val baseImageUrl: String? = null
 ) : ListAdapter<Item, RegistItemAdapter.ViewHolder>(DiffCallback) {
@@ -28,11 +30,10 @@ class RegistItemAdapter(
             val imageUrl = when {
                 item.image.isNullOrBlank() -> null
                 baseImageUrl.isNullOrBlank() -> item.image
-                else -> "${item.image}"
+                else -> "${baseImageUrl}${item.image}"
             }
-
             if (!imageUrl.isNullOrBlank()) {
-                Glide.with(binding.root)
+                Glide.with(binding.ivItemImage.context)
                     .load(imageUrl)
                     .centerCrop()
                     .placeholder(R.drawable.placeholder)   // 로딩 중 표시할 이미지 (선택)

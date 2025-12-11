@@ -97,11 +97,7 @@ class AuctionRegistrationFragment :
         val startPriceText = binding.etAuctionStartPrice.text.toString()
         val context = binding.etAuctionDescription.text.toString()
 
-        if (imageUri == null
-            || title.isBlank()
-            || author.isBlank()
-            || startPriceText.isBlank()
-            || context.isBlank()
+        if (title.isBlank() || author.isBlank() || startPriceText.isBlank() || context.isBlank()
         ) {
             Toast.makeText(requireContext(), "모든 정보를 입력해주세요.", Toast.LENGTH_SHORT).show()
             return
@@ -110,9 +106,7 @@ class AuctionRegistrationFragment :
         // 가격을 숫자로 변환
         val startPrice = startPriceText.toLongOrNull() ?: 0L
 
-        if (startPrice == null ||
-            startPrice == 0L ||
-            (startPriceText.length > 1 && startPriceText.startsWith("0"))
+        if (startPrice == 0L || (startPriceText.length > 1 && startPriceText.startsWith("0"))
         ) {
             Toast.makeText(requireContext(), "가격 입력을 확인해주세요.", Toast.LENGTH_SHORT).show()
             return

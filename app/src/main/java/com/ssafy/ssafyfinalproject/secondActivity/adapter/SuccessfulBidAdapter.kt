@@ -30,11 +30,11 @@ class SuccessfulBidAdapter(
             val imageUrl = when {
                 item.image.isNullOrBlank() -> null
                 baseImageUrl.isNullOrBlank() -> item.image
-                else -> "${item.image}"
+                else -> "${baseImageUrl}${item.image}"
             }
 
             if (!imageUrl.isNullOrBlank()) {
-                Glide.with(binding.root)
+                Glide.with(binding.ivItemImage.context)
                     .load(imageUrl)
                     .centerCrop()
                     .placeholder(R.drawable.placeholder)   // 로딩 중 표시할 이미지 (선택)

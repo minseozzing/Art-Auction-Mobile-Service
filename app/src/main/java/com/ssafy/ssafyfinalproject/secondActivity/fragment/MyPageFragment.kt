@@ -1,20 +1,29 @@
 package com.ssafy.ssafyfinalproject.secondActivity.fragment
 
 import android.content.Context
+import android.content.Intent
 import android.os.Bundle
 import android.util.Log
 import android.view.View
+import android.widget.Button
+import android.widget.EditText
+import android.widget.RatingBar
+import android.widget.Toast
 import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.bumptech.glide.Glide
 import com.ssafy.ssafyfinalproject.ApplicationClass
 import com.ssafy.ssafyfinalproject.R
 import com.ssafy.ssafyfinalproject.baseCode.base.BaseFragment
 import com.ssafy.ssafyfinalproject.databinding.FragmentMyPageBinding
+import com.ssafy.ssafyfinalproject.dto.ItemReview
+import com.ssafy.ssafyfinalproject.firstActivity.activity.MainActivity
 import com.ssafy.ssafyfinalproject.secondActivity.activity.MenuActivity
 import com.ssafy.ssafyfinalproject.secondActivity.adapter.RegistItemAdapter
 import com.ssafy.ssafyfinalproject.secondActivity.adapter.SuccessfulBidAdapter
 import com.ssafy.ssafyfinalproject.secondActivity.viewModel.MyPageViewModel
+import kotlinx.coroutines.launch
 
 class MyPageFragment : BaseFragment<FragmentMyPageBinding>(FragmentMyPageBinding::bind, R.layout.fragment_my_page) {
 
@@ -23,6 +32,7 @@ class MyPageFragment : BaseFragment<FragmentMyPageBinding>(FragmentMyPageBinding
 
     private val successfulAdapter by lazy { SuccessfulBidAdapter(baseImageUrl = "${ApplicationClass.SERVER_URL}images/auction/") }
     private val registAdapter by lazy { RegistItemAdapter(baseImageUrl = "${ApplicationClass.SERVER_URL}images/auction/") }
+
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
@@ -44,6 +54,17 @@ class MyPageFragment : BaseFragment<FragmentMyPageBinding>(FragmentMyPageBinding
             // 저장된 userId 없을 경우 — 필요하면 토스트나 로그
             Log.e("MyPageFragment", "userId not found in SharedPreferences")
         }
+        binding.btnLogout.setOnClickListener {
+            val sharedPref = requireActivity().getSharedPreferences("login_pref", Context.MODE_PRIVATE)
+            with(sharedPref.edit()) {
+                clear()   // 특정 키만 삭제
+                apply()
+            }
+            Toast.makeText(menuActivity, "로그아웃 완료", Toast.LENGTH_SHORT).show()
+            val intent = Intent(requireActivity(), MainActivity::class.java)
+            startActivity(intent)
+            requireActivity().finish()
+        }
     }
 
     private fun initRecyclerViews() {
@@ -63,7 +84,10 @@ class MyPageFragment : BaseFragment<FragmentMyPageBinding>(FragmentMyPageBinding
 
         // (옵션) 아이템 클릭 처리
         successfulAdapter.onItemClick = { item ->
-            // 클릭 시 행동: 예) 상세 화면으로 이동
+            // dialog띄움
+            //item에 따른
+            showReviewDialog(item.itemId)
+
         }
         registAdapter.onItemClick = { item ->
             // 클릭 시 행동
@@ -100,4 +124,144 @@ class MyPageFragment : BaseFragment<FragmentMyPageBinding>(FragmentMyPageBinding
             }
         }
     }
+
+
+
+    // 다이얼로그 띄우는 함수
+    private fun showReviewDialog(itemId: Int?) {
+        // 필수 체크
+        if (itemId == null) {
+            Toast.makeText(requireContext(), "아이템 정보를 불러올 수 없습니다.", Toast.LENGTH_SHORT).show()
+            return
+        }
+
+        // SharedPreferences에서 userId 가져오기
+        val sharedPref = requireActivity().getSharedPreferences("login_pref", Context.MODE_PRIVATE)
+        val userId = sharedPref.getString("userId", null)
+        if (userId == null) {
+            Toast.makeText(requireContext(), "로그인이 필요합니다.", Toast.LENGTH_SHORT).show()
+            return
+        }
+
+        // 서버에서 리뷰 로드 요청 (null이면 없음)
+        viewModel.loadReviewByItemAndUser(itemId, userId)
+
+        val dialogView = layoutInflater.inflate(R.layout.dialog_review, null)
+        val ratingBar = dialogView.findViewById<RatingBar>(R.id.ratingBar)
+        val etReview = dialogView.findViewById<EditText>(R.id.etReview)
+        val btnCancel = dialogView.findViewById<Button>(R.id.btnCancel)
+        val btnDelete = dialogView.findViewById<Button>(R.id.btnDelete)
+        val btnSubmit = dialogView.findViewById<Button>(R.id.btnSubmit)
+
+        val dialog = androidx.appcompat.app.AlertDialog.Builder(requireContext())
+            .setView(dialogView)
+            .setCancelable(true)
+            .create()
+
+        // fetchedReview를 한 번만 관찰해서 UI 초기화 (observer 제거)
+        val fetchedObserver = object : androidx.lifecycle.Observer<ItemReview?> {
+            override fun onChanged(fetched: ItemReview?) {
+                // 초기 값 채우기 (null-safe)
+                ratingBar.rating = fetched?.starRating?.toFloat() ?: 0f
+                etReview.setText(fetched?.review ?: "")
+
+                // UI: 있으면 수정 모드, 없으면 등록 모드
+                if (fetched == null) {
+                    btnDelete.visibility = View.GONE
+                    btnSubmit.text = "등록"
+                } else {
+                    btnDelete.visibility = View.VISIBLE
+                    btnSubmit.text = "수정"
+                }
+
+                // 더 이상 관찰하지 않음
+                viewModel.fetchedReview.removeObserver(this)
+                // 다이얼로그 표시
+                dialog.show()
+            }
+        }
+        viewModel.fetchedReview.observe(viewLifecycleOwner, fetchedObserver)
+
+        // 취소는 단순히 닫기
+        btnCancel.setOnClickListener { dialog.dismiss() }
+
+        // 등록/수정 버튼 클릭 처리
+        btnSubmit.setOnClickListener {
+            val star = ratingBar.rating.toInt()
+            val reviewText = etReview.text.toString().trim()
+
+            if (reviewText.isBlank()) {
+                Toast.makeText(requireContext(), "리뷰 내용을 입력하세요.", Toast.LENGTH_SHORT).show()
+                return@setOnClickListener
+            }
+
+            // 현재 로드된 리뷰가 있는지 확인하여 create/update 결정
+            val existing = viewModel.fetchedReview.value
+
+            // author: 닉네임 있으면 사용, 없으면 userId
+            val author = viewModel.myInfo.value?.nickname ?: userId
+
+            val dto = ItemReview(
+                itemId = itemId,
+                userId = userId,
+                author = author,
+                starRating = star,
+                review = reviewText
+            )
+
+            if (existing == null) {
+                // 생성
+                viewModel.createReview(itemId, dto)
+            } else {
+                // 수정
+                viewModel.updateReview(itemId, dto)
+            }
+
+            // operationResult를 한 번만 관찰하여 결과 반영
+            val opObserver = object : androidx.lifecycle.Observer<Boolean> {
+                override fun onChanged(value: Boolean) {
+                    if (value == true) {
+                        Toast.makeText(requireContext(), if (existing == null) "리뷰 등록 완료" else "리뷰 수정 완료", Toast.LENGTH_SHORT).show()
+                        // 필요 시 리스트/뷰 갱신 호출 (viewModel.fetchMyInfo 등)
+                    } else {
+                        Toast.makeText(requireContext(), "작업 실패", Toast.LENGTH_SHORT).show()
+                    }
+                    dialog.dismiss()
+                    viewModel.operationResult.removeObserver(this)
+                }
+            }
+            viewModel.operationResult.observe(viewLifecycleOwner, opObserver)
+        }
+
+        // 삭제 버튼 클릭 (existing이 null이면 이미 숨겨져 있음)
+        btnDelete.setOnClickListener {
+            // 안전 체크: itemId, userId 필요
+            val existing = viewModel.fetchedReview.value
+            if (existing == null) {
+                Toast.makeText(requireContext(), "삭제할 리뷰가 없습니다.", Toast.LENGTH_SHORT).show()
+                return@setOnClickListener
+            }
+
+            // 삭제 요청
+            viewModel.deleteReview(itemId, userId)
+
+            // 결과 한 번만 관찰
+            val delObserver = object : androidx.lifecycle.Observer<Boolean> {
+                override fun onChanged(value: Boolean) {
+                    if (value == true) {
+                        Toast.makeText(requireContext(), "리뷰 삭제 완료", Toast.LENGTH_SHORT).show()
+                    } else {
+                        Toast.makeText(requireContext(), "삭제 실패", Toast.LENGTH_SHORT).show()
+                    }
+                    dialog.dismiss()
+                    viewModel.operationResult.removeObserver(this)
+                }
+            }
+            viewModel.operationResult.observe(viewLifecycleOwner, delObserver)
+        }
+    }
+
+
+
+
 }

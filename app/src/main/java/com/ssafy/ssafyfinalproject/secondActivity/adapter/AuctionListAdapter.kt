@@ -50,7 +50,9 @@ class AuctionListAdapter(
 
             // deadline 포맷팅 (null 안전 처리)
             val deadlineText = item.deadline.let { date ->
-                dateFormat.format(date)
+                if (date != null) {
+                    dateFormat.format(date)
+                }
             }
 
             binding.auctionItemDeadlineTime.text =
