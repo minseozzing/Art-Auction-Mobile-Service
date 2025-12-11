@@ -7,6 +7,7 @@ import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
 import com.bumptech.glide.Glide
 import com.ssafy.ssafyfinalproject.ApplicationClass
+import com.ssafy.ssafyfinalproject.R
 import com.ssafy.ssafyfinalproject.databinding.ListItemArtistWorkBinding
 import com.ssafy.ssafyfinalproject.dto.Item
 
@@ -34,8 +35,10 @@ class ArtistReviewWorkAdapter :
             // 작품 이미지
             val imageUrl = "${ApplicationClass.SERVER_URL}images/auction/${item.image}"
 
-            Glide.with(ivAuthorWorkImage.context)
+            Glide.with(binding.ivAuthorWorkImage.context)
                 .load(imageUrl)
+                .placeholder(R.drawable.placeholder)   // 로딩 중 표시할 이미지
+                .error(R.drawable.error)               // 실패 시 표시할 이미지
                 .into(binding.ivAuthorWorkImage)
         }
     }

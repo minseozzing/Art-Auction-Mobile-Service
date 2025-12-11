@@ -83,7 +83,7 @@ class MyPageFragment : BaseFragment<FragmentMyPageBinding>(FragmentMyPageBinding
 
                     val deltaCash = text.toLongOrNull()
 
-                    if (deltaCash == null || deltaCash <= 0L) {
+                    if (deltaCash == null || deltaCash < 1000L) {
                         Toast.makeText(
                             menuActivity,
                             getString(R.string.cash_input_error_invalid),
@@ -163,7 +163,7 @@ class MyPageFragment : BaseFragment<FragmentMyPageBinding>(FragmentMyPageBinding
 
         // 금액 변동 반영
         viewModel.currentCash.observe(viewLifecycleOwner) {
-            binding.tvCash.text = it.toString()
+            binding.tvCash.text = "보유 캐시: ${it?.let { String.format("%,d원", it) } ?: "0원"}"
         }
 
         viewModel.successfulList.observe(viewLifecycleOwner) { list ->

@@ -18,6 +18,7 @@ import com.ssafy.ssafyfinalproject.databinding.FragmentAuctionRegistrationBindin
 import com.ssafy.ssafyfinalproject.dto.Item
 import com.ssafy.ssafyfinalproject.secondActivity.activity.MenuActivity
 import com.ssafy.ssafyfinalproject.secondActivity.viewModel.AuctionViewModel
+import com.ssafy.ssafyfinalproject.util.HttpStatus
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.MultipartBody
 import okhttp3.RequestBody.Companion.toRequestBody
@@ -146,20 +147,20 @@ class AuctionRegistrationFragment :
     private fun observeRegisterResult() {
         auctionViewModel.registerResult.observe(viewLifecycleOwner) { code ->
             when (code) {
-                201 -> {
+                HttpStatus.OK -> {
                     Toast.makeText(requireContext(), "경매가 등록되었습니다.", Toast.LENGTH_SHORT).show()
                     
                     // Auction Fragment로 이동
                     parentFragmentManager.popBackStack()
                 }
-                400 -> {
+                HttpStatus.BAD_REQUEST -> {
                     Toast.makeText(requireContext(), "입력값을 다시 확인해주세요.", Toast.LENGTH_SHORT).show()
                 }
-                409 -> {
+                HttpStatus.CONFLICT -> {
                     Toast.makeText(requireContext(), "이미 경매에 등록된 상품 입니다.", Toast.LENGTH_SHORT).show()
                 }
-                -1 -> {
-                    Toast.makeText(requireContext(), "서버 오류가 발생했습니다.", Toast.LENGTH_SHORT).show()
+                HttpStatus.NETWORK_ERROR -> {
+                    Toast.makeText(requireContext(), "네트워크 오류가 발생했습니다.", Toast.LENGTH_SHORT).show()
                 }
             }
         }

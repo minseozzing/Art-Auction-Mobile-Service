@@ -72,7 +72,10 @@ class ArtistReviewFragment :
 
         Glide.with(binding.ivAuthorProfile.context)
             .load(profileUrl)
+            .placeholder(R.drawable.placeholder)   // 로딩 중
+            .error(R.drawable.error)               // 실패 시
             .into(binding.ivAuthorProfile)
+
 
         workAdapter.submitList(artistReview.itemList)
         reviewAdapter.submitList(artistReview.itemReviewList)

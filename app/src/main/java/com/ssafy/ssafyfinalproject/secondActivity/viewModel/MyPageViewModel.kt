@@ -92,6 +92,7 @@ class MyPageViewModel : ViewModel() {
 
     fun updateCash(cash: Cash)
     {
+        Log.d(TAG, "updateCash DTO: ${cash}")
         viewModelScope.launch {
             runCatching {
                 repository.updateCash(cash)
