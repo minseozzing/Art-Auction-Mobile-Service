@@ -5,10 +5,13 @@ import androidx.lifecycle.*
 import com.ssafy.ssafyfinalproject.ApplicationClass
 import com.ssafy.ssafyfinalproject.dto.Cash
 import com.ssafy.ssafyfinalproject.dto.Item
+import com.ssafy.ssafyfinalproject.dto.ItemReview
 import com.ssafy.ssafyfinalproject.dto.MyInfoDto
 import com.ssafy.ssafyfinalproject.secondActivity.repository.MyPageRepository
 import com.ssafy.ssafyfinalproject.secondActivity.service.MyInfoService
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 private const val TAG = "MyPageViewModel_싸피"
 
@@ -87,8 +90,6 @@ class MyPageViewModel : ViewModel() {
         }
     }
 
-
-
     fun updateCash(cash: Cash)
     {
         viewModelScope.launch {
@@ -101,6 +102,76 @@ class MyPageViewModel : ViewModel() {
             }.onFailure {
                 Log.d(TAG, "updateCash error : ${it.message}")
             }
+        }
+    }
+
+    // 조회한 리뷰 (null = 없음)
+    private val _fetchedReview = MutableLiveData<ItemReview?>()
+    val fetchedReview: LiveData<ItemReview?> = _fetchedReview
+
+    // 마지막 작업 성공 여부 (create/update/delete)
+    private val _operationResult = MutableLiveData<Boolean>()
+    val operationResult: LiveData<Boolean> = _operationResult
+
+    // 에러 메시지(선택)
+    private val _errorMsg = MutableLiveData<String?>()
+    val errorMsg: LiveData<String?> = _errorMsg
+
+    // 1) 특정 itemId, userId로 review 조회 (있으면 첫번째 반환, 없으면 null)
+    fun loadReviewByItemAndUser(itemId: Int, userId: String) {
+        viewModelScope.launch {
+            val result = withContext(Dispatchers.IO) {
+                try {
+                    repository.getReviewbyItemAndUser(itemId, userId) // repository에서 null 리턴 가능
+                } catch (t: Throwable) {
+                    null
+                }
+            }
+            _fetchedReview.value = result
+        }
+    }
+
+    // 2) 생성
+    fun createReview(itemId: Int, dto: ItemReview) {
+        viewModelScope.launch {
+            val ok = withContext(Dispatchers.IO) {
+                try {
+                    repository.createReview(itemId, dto).isSuccessful
+                } catch (t: Throwable) {
+                    false
+                }
+            }
+            _operationResult.value = ok
+            _fetchedReview.value = dto
+        }
+    }
+
+    // 3) 수정
+    fun updateReview(itemId: Int, dto: ItemReview) {
+        viewModelScope.launch {
+            val ok = withContext(Dispatchers.IO) {
+                try {
+                    repository.updateReview(itemId, dto).isSuccessful
+                } catch (t: Throwable) {
+                    false
+                }
+            }
+            _operationResult.value = ok
+            _fetchedReview.value = dto
+        }
+    }
+
+    // 4) 삭제
+    fun deleteReview(itemId: Int, userId: String) {
+        viewModelScope.launch {
+            val ok = withContext(Dispatchers.IO) {
+                try {
+                    repository.deleteReview(itemId, userId).isSuccessful
+                } catch (t: Throwable) {
+                    false
+                }
+            }
+            _fetchedReview.value = null
         }
     }
 }

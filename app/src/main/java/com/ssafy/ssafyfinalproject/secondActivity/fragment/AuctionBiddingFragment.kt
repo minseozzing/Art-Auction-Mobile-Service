@@ -83,7 +83,9 @@ class AuctionBiddingFragment :
                 timeZone = TimeZone.getDefault()      // 사용자가 설정한 시간대
             }
             val deadlineText = item.deadline.let { date ->
-                dateFormat.format(date)
+                if (date != null) {
+                    dateFormat.format(date)
+                }
             }
             binding.tvPriceInfo.text = "입찰 최소 단위: ₩5,000  ·  마감: $deadlineText"
 
@@ -135,6 +137,7 @@ class AuctionBiddingFragment :
                         binding.tvCurrentPrice.text = "₩ ${item.currentPrice}"
                     }
                 }
+                400 -> Toast.makeText(requireContext(), "cash보다 높은 금액은 입찰이 불가합니다.", Toast.LENGTH_SHORT).show()
                 409 -> Toast.makeText(requireContext(), "입찰 금액이 너무 낮습니다.", Toast.LENGTH_SHORT).show()
                 410 -> Toast.makeText(requireContext(), "경매가 종료되었습니다.", Toast.LENGTH_SHORT).show()
                 404 -> Toast.makeText(requireContext(), "아이템을 찾을 수 없습니다.", Toast.LENGTH_SHORT).show()

@@ -33,6 +33,9 @@ class LoginFragment :
         // 자동 아이디 채우기
         savedUserId?.let {
             binding.etId.setText(it)
+            val intent = Intent(requireActivity(), MenuActivity::class.java)
+            startActivity(intent)
+            requireActivity().finish()
         }
 
         binding.btnLogin.setOnClickListener {
