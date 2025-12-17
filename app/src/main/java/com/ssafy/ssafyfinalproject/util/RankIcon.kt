@@ -77,10 +77,8 @@ object RankIconMapper {
         Tier.EMERALD -> R.drawable.rank_emerald
         Tier.DIAMOND -> R.drawable.rank_diamond
         Tier.MASTER -> R.drawable.rank_master
-//        Tier.GRANDMASTER -> R.drawable.rank_grandmaster
-//        Tier.CHALLENGER -> R.drawable.rank_challenger
-        Tier.GRANDMASTER -> TODO()
-        Tier.CHALLENGER -> TODO()
+        Tier.GRANDMASTER -> R.drawable.rank_grandmaster
+        Tier.CHALLENGER -> R.drawable.rank_challenger
     }
 
     // UserRank 받는 형태
