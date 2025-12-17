@@ -13,7 +13,7 @@ data class Item(
     val registerUserId: String = "",
     val context: String = "",
     val deadline: Date? = null,
-    val buyUserId: String = ""
+    val buyUserId: String? = null
 
 ) {
     // 편의 생성자: itemId, currentPrice, deadline 빼고 받기
