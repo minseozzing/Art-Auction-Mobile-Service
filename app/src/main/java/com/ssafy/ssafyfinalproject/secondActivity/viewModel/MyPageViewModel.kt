@@ -12,6 +12,7 @@ import com.ssafy.ssafyfinalproject.secondActivity.service.MyInfoService
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import kotlin.math.log
 
 private const val TAG = "MyPageViewModel_싸피"
 
@@ -89,6 +90,41 @@ class MyPageViewModel : ViewModel() {
             }
         }
     }
+    fun updateItemInfo(itemId: Int, title: String, author: String, context: String) {
+        viewModelScope.launch {
+            val ok = withContext(Dispatchers.IO) {
+                try {
+                    repository.updateAution(
+                        itemId,
+                        Item(
+                            title = title,
+                            author = author,
+                            context = context
+                        )
+                    ).isSuccessful
+                } catch (t: Throwable) {
+                    false
+                }
+            }
+
+            if (ok) {
+                _registList.value = _registList.value?.map { item ->
+                    if (item.itemId == itemId) {
+                        item.copy(
+                            title = title,
+                            author = author,
+                            context = context
+                        )
+                    } else {
+                        item
+                    }
+                }
+            }
+            _operationResult.value = ok
+        }
+    }
+
+
 
     fun updateCash(cash: Cash)
     {
@@ -114,9 +150,6 @@ class MyPageViewModel : ViewModel() {
     private val _operationResult = MutableLiveData<Boolean>()
     val operationResult: LiveData<Boolean> = _operationResult
 
-    // 에러 메시지(선택)
-    private val _errorMsg = MutableLiveData<String?>()
-    val errorMsg: LiveData<String?> = _errorMsg
 
     // 1) 특정 itemId, userId로 review 조회 (있으면 첫번째 반환, 없으면 null)
     fun loadReviewByItemAndUser(itemId: Int, userId: String) {
@@ -172,6 +205,7 @@ class MyPageViewModel : ViewModel() {
                     false
                 }
             }
+            _operationResult.value = ok
             _fetchedReview.value = null
         }
     }

@@ -3,6 +3,7 @@ package com.ssafy.ssafyfinalproject.secondActivity.service
 
 
 import com.ssafy.ssafyfinalproject.dto.Cash
+import com.ssafy.ssafyfinalproject.dto.Item
 import com.ssafy.ssafyfinalproject.dto.MyInfoDto
 import retrofit2.http.Body
 import retrofit2.http.GET
@@ -20,6 +21,8 @@ interface MyInfoService {
         @Query("userId") userId: String
     ): MyInfoDto
 
+    @POST("autionUpdate/{itemId}")
+    suspend fun autionUpdate(@Path("itemId") itemId: Int, @Body item : Item): Response<Unit>
 
     @PUT("deltaCash")
     suspend fun updateCash(@Body cash : Cash) : Long
