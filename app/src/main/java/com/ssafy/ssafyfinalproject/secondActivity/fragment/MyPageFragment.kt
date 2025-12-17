@@ -10,7 +10,9 @@ import android.view.LayoutInflater
 import android.view.View
 import android.widget.Button
 import android.widget.EditText
+import android.widget.ImageView
 import android.widget.RatingBar
+import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
@@ -26,6 +28,7 @@ import com.ssafy.ssafyfinalproject.R
 import com.ssafy.ssafyfinalproject.baseCode.base.BaseFragment
 import com.ssafy.ssafyfinalproject.databinding.FragmentMyPageBinding
 import com.ssafy.ssafyfinalproject.dto.Cash
+import com.ssafy.ssafyfinalproject.dto.Item
 import com.ssafy.ssafyfinalproject.dto.ItemReview
 import com.ssafy.ssafyfinalproject.firstActivity.activity.MainActivity
 import com.ssafy.ssafyfinalproject.secondActivity.activity.MenuActivity
@@ -35,6 +38,7 @@ import com.ssafy.ssafyfinalproject.secondActivity.viewModel.MyPageViewModel
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.MultipartBody
 import okhttp3.RequestBody.Companion.toRequestBody
+import java.util.Locale
 
 
 private const val TAG = "MyPageFragment_싸피"
@@ -213,6 +217,7 @@ class MyPageFragment : BaseFragment<FragmentMyPageBinding>(FragmentMyPageBinding
         }
         registAdapter.onItemClick = { item ->
             // 클릭 시 행동
+            showRegistManageDialog(item)
         }
     }
 
@@ -413,4 +418,108 @@ class MyPageFragment : BaseFragment<FragmentMyPageBinding>(FragmentMyPageBinding
             viewModel.operationResult.observe(viewLifecycleOwner, delObserver)
         }
     }
+
+    private fun showRegistManageDialog(item: Item) {
+
+        val itemId = item.itemId
+        if (itemId == null) {
+            Toast.makeText(requireContext(), "아이템 정보를 불러올 수 없습니다.", Toast.LENGTH_SHORT).show()
+            return
+        }
+
+        // userId
+        val sharedPref = requireActivity().getSharedPreferences("login_pref", Context.MODE_PRIVATE)
+        val userId = sharedPref.getString("userId", null)
+        if (userId == null) {
+            Toast.makeText(requireContext(), "로그인이 필요합니다.", Toast.LENGTH_SHORT).show()
+            return
+        }
+
+        val dialogView = layoutInflater.inflate(R.layout.dialog_regist_manage, null)
+
+        // View binding
+        val ivImage = dialogView.findViewById<ImageView>(R.id.ivItemImage)
+        val etTitle = dialogView.findViewById<EditText>(R.id.etTitle)
+        val etAuthor = dialogView.findViewById<EditText>(R.id.etAuthor)
+        val etContext = dialogView.findViewById<EditText>(R.id.etContext)
+
+        val tvStartPrice = dialogView.findViewById<TextView>(R.id.tvStartPrice)
+        val tvCurrentPrice = dialogView.findViewById<TextView>(R.id.tvCurrentPrice)
+        val tvDeadline = dialogView.findViewById<TextView>(R.id.tvDeadline)
+        val tvBidStatus = dialogView.findViewById<TextView>(R.id.tvBidStatus)
+
+        val btnCancel = dialogView.findViewById<Button>(R.id.btnCancel)
+        val btnSubmit = dialogView.findViewById<Button>(R.id.btnSubmit)
+
+        // ===== 데이터 바인딩 =====
+
+        Glide.with(requireContext())
+            .load("${ApplicationClass.SERVER_URL}images/auction/${item.image}")
+            .placeholder(R.drawable.placeholder)
+            .into(ivImage)
+
+        etTitle.setText(item.title)
+        etAuthor.setText(item.author)
+        etContext.setText(item.context)
+
+        tvStartPrice.text = "시작가: ${String.format("%,d원", item.startPrice)}"
+
+        tvCurrentPrice.text =
+            item.currentPrice?.let { "현재가: ${String.format("%,d원", it)}" }
+                ?: "현재가: 없음"
+
+        tvBidStatus.text =
+            if (item.currentPrice == null) "입찰 상태: 입찰 없음"
+            else "입찰 상태: 입찰 진행 중"
+
+        val dateFormat = java.text.SimpleDateFormat("yyyy.MM.dd HH:mm", Locale.getDefault())
+        tvDeadline.text =
+            item.deadline?.let { "마감일: ${dateFormat.format(it)}" } ?: "마감일: -"
+
+        // ===== 다이얼로그 생성 =====
+        val dialog = AlertDialog.Builder(requireContext())
+            .setView(dialogView)
+            .setCancelable(true)
+            .create()
+
+        dialog.show()
+
+        // 취소
+        btnCancel.setOnClickListener { dialog.dismiss() }
+
+        // 수정
+        btnSubmit.setOnClickListener {
+            val newTitle = etTitle.text.toString().trim()
+            val newAuthor = etAuthor.text.toString().trim()
+            val newContext = etContext.text.toString().trim()
+
+            if (newTitle.isBlank() || newAuthor.isBlank() || newContext.isBlank()) {
+                Toast.makeText(requireContext(), "모든 항목을 입력해주세요.", Toast.LENGTH_SHORT).show()
+                return@setOnClickListener
+            }
+
+            viewModel.updateItemInfo(
+                itemId = itemId,
+                title = newTitle,
+                author = newAuthor,
+                context = newContext
+            )
+
+            // 결과 한 번만 관찰
+            val observer = object : androidx.lifecycle.Observer<Boolean> {
+                override fun onChanged(success: Boolean) {
+                    if (success) {
+                        Toast.makeText(requireContext(), "수정 완료", Toast.LENGTH_SHORT).show()
+                        viewModel.fetchMyInfo(userId) // ⭐ 리스트 즉시 갱신
+                    } else {
+                        Toast.makeText(requireContext(), "수정 실패", Toast.LENGTH_SHORT).show()
+                    }
+                    dialog.dismiss()
+                    viewModel.operationResult.removeObserver(this)
+                }
+            }
+            viewModel.operationResult.observe(viewLifecycleOwner, observer)
+        }
+    }
+
 }

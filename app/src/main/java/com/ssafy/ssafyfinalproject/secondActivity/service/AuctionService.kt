@@ -21,6 +21,7 @@ interface AuctionService {
     @GET("auctionList/{itemId}")
     suspend fun getSelectedItem(@Path("itemId") itemId: Int): Item
 
+
     // 이미지를
     /*
     {
@@ -39,4 +40,5 @@ interface AuctionService {
 
     @POST("auctionBidding/{itemId}")
     suspend fun placeBid(@Path("itemId") itemId: Int, @Body bidRequest: BidRequest): Response<Item>
+
 }
