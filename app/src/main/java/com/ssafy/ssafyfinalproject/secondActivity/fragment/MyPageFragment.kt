@@ -125,7 +125,7 @@ class MyPageFragment : BaseFragment<FragmentMyPageBinding>(FragmentMyPageBinding
 
                     val deltaCash = text.toLongOrNull()
 
-                    if (deltaCash == null || deltaCash < 1000L) {
+                    if (deltaCash == null || deltaCash < 5000L) {
                         Toast.makeText(
                             menuActivity,
                             getString(R.string.cash_input_error_invalid),

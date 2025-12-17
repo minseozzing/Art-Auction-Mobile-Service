@@ -35,7 +35,7 @@
     <!--캐쉬 충전 관련-->
     <string name="cash_input_title">충전할 금액을 입력해주세요</string>
     <string name="cash_input_hint">금액(원)</string>
-    <string name="cash_input_subtext">예: 1,000원 단위로 충전됩니다.</string>
+    <string name="cash_input_subtext">예: 5,000원 단위로 충전됩니다.</string>
 
     <string name="cash_input_error_empty">금액을 입력해주세요.</string>
     <string name="cash_input_error_invalid">올바른 금액을 입력해주세요.</string>
