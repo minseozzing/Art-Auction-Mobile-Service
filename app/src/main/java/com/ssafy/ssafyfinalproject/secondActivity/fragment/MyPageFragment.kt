@@ -35,6 +35,10 @@ import com.ssafy.ssafyfinalproject.secondActivity.activity.MenuActivity
 import com.ssafy.ssafyfinalproject.secondActivity.adapter.RegistItemAdapter
 import com.ssafy.ssafyfinalproject.secondActivity.adapter.SuccessfulBidAdapter
 import com.ssafy.ssafyfinalproject.secondActivity.viewModel.MyPageViewModel
+import com.ssafy.ssafyfinalproject.util.RankCalculator
+import com.ssafy.ssafyfinalproject.util.RankIconMapper
+import com.ssafy.ssafyfinalproject.util.Tier
+import com.ssafy.ssafyfinalproject.util.UserRank
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.MultipartBody
 import okhttp3.RequestBody.Companion.toRequestBody
@@ -125,7 +129,7 @@ class MyPageFragment : BaseFragment<FragmentMyPageBinding>(FragmentMyPageBinding
 
                     val deltaCash = text.toLongOrNull()
 
-                    if (deltaCash == null || deltaCash < 1000L) {
+                    if (deltaCash == null || deltaCash < 5000L) {
                         Toast.makeText(
                             menuActivity,
                             getString(R.string.cash_input_error_invalid),
@@ -232,6 +236,16 @@ class MyPageFragment : BaseFragment<FragmentMyPageBinding>(FragmentMyPageBinding
             binding.tvName.text = info.nickname ?: "-"
             binding.tvRank.text = "등급: ${info.rank ?: "-"}"
             binding.tvCash.text = "보유 캐시: ${info.cash?.let { String.format("%,d원", it) } ?: "0원"}"
+
+            Log.d(TAG, "observeViewModel: ${info.rank}")
+
+            val rank : UserRank = RankCalculator.calculate(info.rank);
+
+            // 등급 텍스트 표기
+            binding.tvRank.text = "등급 : " + if(rank.tier == Tier.CHALLENGER) "CHALLENGER" else "${rank.tier.name} ${rank.division}"
+
+            // 등급 이미지 표기
+            binding.ivTier.setImageResource(RankIconMapper.iconRes(rank))
 
             // 프로필 이미지
             val profileUrl = info.image?.let { "${ApplicationClass.SERVER_URL.trimEnd('/')}$it" }
@@ -521,5 +535,5 @@ class MyPageFragment : BaseFragment<FragmentMyPageBinding>(FragmentMyPageBinding
             viewModel.operationResult.observe(viewLifecycleOwner, observer)
         }
     }
-
 }
+

@@ -64,11 +64,9 @@ class ArtistReviewFragment :
     private fun bindArtistReview(artistReview: ArtistReview) {
         binding.tvAuthorName.text = artistReview.author
         binding.rbAuthorAverageRating.rating = artistReview.avgStrRating
-        binding.tvAuthorAverageRatingValue.text =
-            "${artistReview.avgStrRating} / 5.0"
+        binding.tvAuthorAverageRatingValue.text = "${artistReview.avgStrRating} / 5.0"
 
-        val profileUrl =
-            "${ApplicationClass.SERVER_URL}images/artist/${artistReview.authorImage}"
+        val profileUrl = "${ApplicationClass.SERVER_URL}images/artist/${artistReview.authorImage}"
 
         Glide.with(binding.ivAuthorProfile.context)
             .load(profileUrl)

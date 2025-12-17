@@ -26,6 +26,8 @@ class ArtistReviewAdapter() : ListAdapter<ItemReview, ArtistReviewAdapter.Review
 
         fun bind(item: ItemReview) = with(binding) {
             // ItemReview 실제 필드명에 맞게 수정해서 사용
+
+            tvAuthorReviewNickname.text = item.userId
             rbAuthorReviewRating.rating = item.starRating.toFloat()      // 예: rating: Float
             tvAuthorReviewContent.text = item.review      // 예: comment: String
         }
