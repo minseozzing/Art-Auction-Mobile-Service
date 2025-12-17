@@ -49,17 +49,12 @@ class AuctionListAdapter(
             binding.auctionItemStartPrice.text = formatter.format(item.startPrice)
 
             // deadline 포맷팅 (null 안전 처리)
-            val deadlineText = item.deadline.let { date ->
-                if (date != null) {
-                    dateFormat.format(date)
-                }
-            }
+            val deadlineText: String = item.deadline?.let { dateFormat.format(it) } ?: "-"
 
-            binding.auctionItemDeadlineTime.text =
-                binding.root.context.getString(
-                    R.string.auction_deadline,
-                    deadlineText
-                )
+            binding.auctionItemDeadlineTime.text = binding.root.context.getString(
+                R.string.auction_deadline,
+                deadlineText
+            )
 
             // SERVER_URL로 부터 경로를 통해 이미지 가져오기
             val imageUrl = "${ApplicationClass.SERVER_URL}images/auction/${item.image}"

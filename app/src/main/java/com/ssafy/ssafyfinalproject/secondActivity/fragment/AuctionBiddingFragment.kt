@@ -39,15 +39,13 @@ class AuctionBiddingFragment :
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        // 1) 서버에서 item 불러오기
+        // 서버에서 item 불러오기
         auctionViewModel.getSelectedItem(itemId)
 
-        // 2) LiveData observe 로 UI 업데이트
+        // UI 업데이트
         auctionViewModel.selectedItem.observe(viewLifecycleOwner) { item ->
 
-            // =======================
-            // ⬇ 1) 이미지
-            // =======================
+            // 이미지
             val imageUrl = "${ApplicationClass.SERVER_URL}images/auction/${item.image}"
 
             Glide.with(requireContext())
@@ -60,42 +58,26 @@ class AuctionBiddingFragment :
             binding.tvImageTitleOverlay.text = item.title
 
 
-            // =======================
-            // ⬇ 2) 제목 / 작가
-            // =======================
+            // 제목 / 작가
             binding.tvTitle.text = item.title
             binding.tvAuthor.text = item.author
 
-
-            // =======================
-            // ⬇ 3) 현재 가격
-            // =======================
+            // 현재 가격
             binding.tvCurrentPrice.text = "₩ ${String.format("%,d", item.currentPrice)}"
 
 
-            // =======================
-            // ⬇ 4) 마감 시간
-            // 서버에서 "2025-12-03T12:40:00Z" 이런 형식이라 가정
-            // =======================
-            // deadline 포맷팅 (null 안전 처리)
-            // 날짜 포맷터: "yyyy.MM.dd HH:mm", 단말 설정 시간대 사용
+
+            // 마감 시간
             val dateFormat = SimpleDateFormat("yyyy.MM.dd HH:mm", Locale.getDefault()).apply {
                 timeZone = TimeZone.getDefault()      // 사용자가 설정한 시간대
             }
-            val deadlineText = item.deadline.let { date ->
-                if (date != null) {
-                    dateFormat.format(date)
-                }
-            }
+
+            val deadlineText: String = item.deadline?.let { dateFormat.format(it) } ?: "-"
+
             binding.tvPriceInfo.text = "입찰 최소 단위: ₩5,000  ·  마감: $deadlineText"
 
-
-            // =======================
-            // ⬇ 5) 설명
-            // =======================
+            // 설명
             binding.tvDescription.text = item.context
-
-
         }
 
         binding.btnPlaceBid.setOnClickListener {

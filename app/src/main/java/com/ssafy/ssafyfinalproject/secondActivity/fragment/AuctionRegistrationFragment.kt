@@ -147,7 +147,7 @@ class AuctionRegistrationFragment :
     private fun observeRegisterResult() {
         auctionViewModel.registerResult.observe(viewLifecycleOwner) { code ->
             when (code) {
-                HttpStatus.OK -> {
+                HttpStatus.CREATED -> {
                     Toast.makeText(requireContext(), "경매가 등록되었습니다.", Toast.LENGTH_SHORT).show()
                     
                     // Auction Fragment로 이동
