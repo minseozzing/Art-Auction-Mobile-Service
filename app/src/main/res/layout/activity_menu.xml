@@ -17,6 +17,8 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent"
         app:title="메인 화면"
+
+        app:menu="@menu/menu_toolbar_notice_and_nfc"
         android:elevation="0dp"
         app:elevation="0dp"
         android:stateListAnimator="@null" />
