@@ -38,7 +38,7 @@ class AuctionRegistrationFragment :
 
     private val pickMedia = registerForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
         if (uri != null) {
-            Log.d(TAG, "PhotoPicker, Selected URI $uri")
+            Log.d(TAG, "PhotoPicker, Selected URI Auction Item $uri")
 
             // 나중에 서버 전송/사용을 위해 문자열로 저장
             selectedImageUri = uri
@@ -86,7 +86,7 @@ class AuctionRegistrationFragment :
 
         // 이미지 없으면 파일 전송 자체가 불가능하니 이것만 최소로 체크
         if (imageUri == null) {
-            Toast.makeText(requireContext(), "이미지를 선택해주세요.", Toast.LENGTH_SHORT).show()
+            Toast.makeText(menuActivity, "이미지를 선택해주세요.", Toast.LENGTH_SHORT).show()
             return
         }
 
@@ -113,7 +113,11 @@ class AuctionRegistrationFragment :
             return
         }
 
+        // 그렇구만...
         // Uri → Multipart 로 변환
+        // Multipart를 이용해 JSON 형식으로 이미지를 서버에 전송할 수 있게 변환
+        // JSON은 String, Int, Double 같은 타입만 전송 가능
+        // 이미지 같은 타입은 전송 불가능
         val imagePart = createImagePartFromUri(imageUri)
 
         // ViewModel 통해 서버로 전송
@@ -128,15 +132,24 @@ class AuctionRegistrationFragment :
     }
     
     private fun createImagePartFromUri(uri: Uri): MultipartBody.Part {
+        // Uri로 된 데이터에 접근해서 읽게 해주는 접근 통로
         val resolver = menuActivity.contentResolver
 
-        val mimeType = resolver.getType(uri) ?: "image/jpeg"
+        // 이미지 가져오기
+        // 이미지가 png, jpg가 아니면 png로 가정
+        val mimeType = resolver.getType(uri) ?: "image/png"
+        
+        // openInputStream을 통해 해당 uri의 메모리  전부를 읽어옴
         val bytes = resolver.openInputStream(uri)?.use { it.readBytes() }
             ?: throw IllegalStateException("이미지 읽기 실패")
 
+        // 서버로 보내기 위해서 request Body 생성
         val requestBody = bytes.toRequestBody(mimeType.toMediaType())
+        
+        // 파일 형식을 png 혹은 jpg로 통일
         val ext = if (mimeType == "image/png") "png" else "jpg"
 
+        // 파일 파트 만들기
         return MultipartBody.Part.createFormData(
             name = "file",
             filename = "upload.$ext",

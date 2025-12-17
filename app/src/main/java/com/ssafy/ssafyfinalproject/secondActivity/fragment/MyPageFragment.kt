@@ -3,6 +3,7 @@ package com.ssafy.ssafyfinalproject.secondActivity.fragment
 import android.app.AlertDialog
 import android.content.Context
 import android.content.Intent
+import android.net.Uri
 import android.os.Bundle
 import android.util.Log
 import android.view.LayoutInflater
@@ -11,10 +12,14 @@ import android.widget.Button
 import android.widget.EditText
 import android.widget.RatingBar
 import android.widget.Toast
+import androidx.activity.result.PickVisualMediaRequest
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.lifecycle.ViewModelProvider
-import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.bumptech.glide.Glide
+import com.bumptech.glide.load.engine.DiskCacheStrategy
+import com.bumptech.glide.load.engine.cache.DiskCache
+import com.bumptech.glide.signature.ObjectKey
 import com.google.android.material.textfield.TextInputEditText
 import com.ssafy.ssafyfinalproject.ApplicationClass
 import com.ssafy.ssafyfinalproject.R
@@ -27,8 +32,12 @@ import com.ssafy.ssafyfinalproject.secondActivity.activity.MenuActivity
 import com.ssafy.ssafyfinalproject.secondActivity.adapter.RegistItemAdapter
 import com.ssafy.ssafyfinalproject.secondActivity.adapter.SuccessfulBidAdapter
 import com.ssafy.ssafyfinalproject.secondActivity.viewModel.MyPageViewModel
-import kotlinx.coroutines.launch
+import okhttp3.MediaType.Companion.toMediaType
+import okhttp3.MultipartBody
+import okhttp3.RequestBody.Companion.toRequestBody
 
+
+private const val TAG = "MyPageFragment_싸피"
 class MyPageFragment : BaseFragment<FragmentMyPageBinding>(FragmentMyPageBinding::bind, R.layout.fragment_my_page) {
 
     private lateinit var menuActivity: MenuActivity
@@ -37,6 +46,35 @@ class MyPageFragment : BaseFragment<FragmentMyPageBinding>(FragmentMyPageBinding
     private val successfulAdapter by lazy { SuccessfulBidAdapter(baseImageUrl = "${ApplicationClass.SERVER_URL}images/auction/") }
     private val registAdapter by lazy { RegistItemAdapter(baseImageUrl = "${ApplicationClass.SERVER_URL}images/auction/") }
 
+    private val pickMedia =
+        registerForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
+            if (uri == null) {
+                Log.d(TAG, "PhotoPicker, No media selected")
+                return@registerForActivityResult
+            }
+
+
+            // userId 가져오기 (키/파일명 일관되게 login_pref 사용)
+            val sharedPref = requireActivity().getSharedPreferences("login_pref", Context.MODE_PRIVATE)
+            val userId = sharedPref.getString("userId", null)
+
+            if (userId.isNullOrBlank()) {
+                Toast.makeText(menuActivity, "로그인 정보가 없습니다.", Toast.LENGTH_SHORT).show()
+                Log.e(TAG, "pickMedia: userId not found")
+                return@registerForActivityResult
+            }
+
+            // 업로드
+            val imagePart = createImagePartFromUri(uri)
+
+//            // 이미지 보이게 설정
+//            // 이미지를 변경하더라도 바로 변경된 이미지가 가시적으로 보이게 해줌
+//            binding.ivProfile.setImageURI(uri)
+
+            Log.d(TAG, "Uploading profile: userId=$userId, uri=$uri")
+
+            viewModel.postUserProfile(userId, imagePart)
+        }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
@@ -106,6 +144,7 @@ class MyPageFragment : BaseFragment<FragmentMyPageBinding>(FragmentMyPageBinding
                 .show()
         }
         binding.btnLogout.setOnClickListener {
+
             val sharedPref = requireActivity().getSharedPreferences("login_pref", Context.MODE_PRIVATE)
             with(sharedPref.edit()) {
                 clear()   // 특정 키만 삭제
@@ -116,6 +155,38 @@ class MyPageFragment : BaseFragment<FragmentMyPageBinding>(FragmentMyPageBinding
             startActivity(intent)
             requireActivity().finish()
         }
+
+        binding.ivProfile.setOnClickListener {
+            pickMedia.launch(
+                PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
+            )
+        }
+    }
+
+    private fun createImagePartFromUri(uri: Uri): MultipartBody.Part {
+        // Uri로 된 데이터에 접근해서 읽게 해주는 접근 통로
+        val resolver = menuActivity.contentResolver
+
+        // 이미지 가져오기
+        // 이미지가 png, jpg가 아니면 png로 가정
+        val mimeType = resolver.getType(uri) ?: "image/png"
+
+        // openInputStream을 통해 해당 uri의 메모리  전부를 읽어옴
+        val bytes = resolver.openInputStream(uri)?.use { it.readBytes() }
+            ?: throw IllegalStateException("이미지 읽기 실패")
+
+        // 서버로 보내기 위해서 request Body 생성
+        val requestBody = bytes.toRequestBody(mimeType.toMediaType())
+
+        // 파일 형식을 png 혹은 jpg로 통일
+        val ext = if (mimeType == "image/png") "png" else "jpg"
+
+        // 파일 파트 만들기
+        return MultipartBody.Part.createFormData(
+            name = "file",
+            filename = "upload.$ext",
+            body = requestBody
+        )
     }
 
     private fun initRecyclerViews() {
@@ -146,19 +217,41 @@ class MyPageFragment : BaseFragment<FragmentMyPageBinding>(FragmentMyPageBinding
     }
 
     private fun observeViewModel() {
+
+        // 이미지 버전 가져오기
+
         viewModel.myInfo.observe(viewLifecycleOwner) { info ->
             if (info == null) return@observe
+
+
             binding.tvName.text = info.nickname ?: "-"
             binding.tvRank.text = "등급: ${info.rank ?: "-"}"
             binding.tvCash.text = "보유 캐시: ${info.cash?.let { String.format("%,d원", it) } ?: "0원"}"
 
             // 프로필 이미지
-            val profileUrl = info.image?.let { "http://your.server/images/${it}" }
+            val profileUrl = info.image?.let { "${ApplicationClass.SERVER_URL.trimEnd('/')}$it" }
+
+            Log.d(TAG, "observeViewModel: profileUrl=$profileUrl, version=${info.imageVersion}")
+            
             if (!profileUrl.isNullOrBlank()) {
-                Glide.with(binding.root).load(profileUrl).centerCrop().into(binding.ivProfile)
+
+                // latestVersion 사용 이유
+                // 같은 이미지이면 -> 캐시 사용 => 이미지를 변경해도 같은 이미지로 보이게 됨
+                // 다른 이미지이면 -> 캐시 무시하고 새로 다운로드
+                
+                // => 버전으로 이미지 변경이 있을 경우 새로 이미지 가져오게 만듬
+                Glide.with(binding.ivProfile)
+                    .load(profileUrl)
+                    .signature(ObjectKey(info.imageVersion)) // 같은 URL이라도 매번 새로 받게 설정
+                    .placeholder(R.drawable.placeholder) 
+                    .error(R.drawable.error)
+                    .centerCrop()
+                    .into(binding.ivProfile)
             } else {
                 binding.ivProfile.setImageResource(R.drawable.error)
             }
+
+            Log.d("PROFILE", "image=${info.image}, url=$profileUrl")
         }
 
         // 금액 변동 반영

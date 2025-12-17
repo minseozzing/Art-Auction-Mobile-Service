@@ -12,6 +12,7 @@ import com.ssafy.ssafyfinalproject.secondActivity.service.MyInfoService
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import okhttp3.MultipartBody
 
 private const val TAG = "MyPageViewModel_싸피"
 
@@ -102,6 +103,28 @@ class MyPageViewModel : ViewModel() {
                 Log.d(TAG, "updateCash success : ${it}")
             }.onFailure {
                 Log.d(TAG, "updateCash error : ${it.message}")
+            }
+        }
+    }
+
+    private val _profileImageVersion = MutableLiveData<Long>(0L)
+    val profileImageVersion: LiveData<Long> = _profileImageVersion
+
+    fun postUserProfile(userId: String, imagePart: MultipartBody.Part) {
+        viewModelScope.launch {
+            runCatching {
+                repository.postUserProfile(userId, imagePart)
+            }.onSuccess { response ->
+                if(response.isSuccessful) {
+                    Log.d(TAG, "postUserProfile Success: ${response.code()}")
+                    _profileImageVersion.value = System.currentTimeMillis() // 업로드 성공 시에만 이미지 버전 변경
+                    fetchMyInfo(userId)
+                }
+                else {
+                    Log.d(TAG, "postUserProfile failed : ${response.code()}")
+                }
+            }.onFailure {
+                Log.d(TAG, "postUserProfile Error : ${it.message}")
             }
         }
     }

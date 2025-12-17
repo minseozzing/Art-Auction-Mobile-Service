@@ -1,9 +1,14 @@
 package com.ssafy.ssafyfinalproject.secondActivity.repository
+import android.util.Log
 import com.ssafy.ssafyfinalproject.dto.Cash
 import com.ssafy.ssafyfinalproject.dto.ItemReview
 import com.ssafy.ssafyfinalproject.dto.MyInfoDto
 import com.ssafy.ssafyfinalproject.secondActivity.service.MyInfoService
-
+import okhttp3.MediaType.Companion.toMediaType
+import okhttp3.MultipartBody
+import okhttp3.RequestBody.Companion.toRequestBody
+import retrofit2.Response
+private const val TAG = "MyPageRepository_싸피"
 class MyPageRepository(private val service: MyInfoService) {
     suspend fun getMyInfo(userId: String): MyInfoDto {
         return service.getMyInfo(userId)
@@ -12,6 +17,12 @@ class MyPageRepository(private val service: MyInfoService) {
     suspend fun updateCash(cash: Cash) : Long
     {
         return service.updateCash(cash);
+    }
+
+    suspend fun postUserProfile(userId : String, imagePart: MultipartBody.Part) : Response<Void> {
+        Log.d(TAG, "postUserProfile: 서비스 동작 유무 확인")
+        val userIdBody = userId.toRequestBody("text/plain".toMediaType())
+        return service.postUserProfile(userIdBody, imagePart)
     }
 
     suspend fun getReviewbyItemAndUser(itemId: Int, userId: String): ItemReview? {

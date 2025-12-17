@@ -8,9 +8,13 @@ import retrofit2.http.Body
 import retrofit2.http.GET
 import retrofit2.http.PUT
 import com.ssafy.ssafyfinalproject.dto.ItemReview
+import okhttp3.MultipartBody
 import retrofit2.Response
+import okhttp3.RequestBody
 import retrofit2.http.DELETE
+import retrofit2.http.Multipart
 import retrofit2.http.POST
+import retrofit2.http.Part
 import retrofit2.http.Path
 import retrofit2.http.Query
 
@@ -23,6 +27,10 @@ interface MyInfoService {
 
     @PUT("deltaCash")
     suspend fun updateCash(@Body cash : Cash) : Long
+
+    @Multipart
+    @POST("myInfo/profile")
+    suspend fun postUserProfile(@Part("userId") userId: RequestBody, @Part imagePart: MultipartBody.Part) : Response<Void>
 
     @GET("itemReview/{itemId}")
     suspend fun getReviewsByItem(
