@@ -1,8 +1,16 @@
 package com.ssafy.ssafyfinalproject.firstActivity.activity
 
+import android.content.Context
+import android.content.Intent
+import android.nfc.NdefMessage
+import android.nfc.NfcAdapter
+import android.nfc.Tag
+import android.nfc.tech.NfcA
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
+import android.util.Log
+import android.widget.Toast
 import com.ssafy.ssafyfinalproject.databinding.ActivityMainBinding
 import com.ssafy.ssafyfinalproject.firstActivity.fragment.LoginFragment
 import com.ssafy.ssafyfinalproject.firstActivity.fragment.SignUpFragment
@@ -11,6 +19,7 @@ import androidx.activity.addCallback
 import androidx.core.splashscreen.SplashScreen
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import com.ssafy.ssafyfinalproject.baseCode.base.BaseActivity
+import com.ssafy.ssafyfinalproject.secondActivity.activity.MenuActivity
 
 private const val TAG = "MainActivity_싸피"
 class MainActivity : BaseActivity<ActivityMainBinding>(ActivityMainBinding::inflate) {
@@ -30,7 +39,30 @@ class MainActivity : BaseActivity<ActivityMainBinding>(ActivityMainBinding::infl
             keepSplashOnScreen = false
         }, 2_000)
 
+        if(intent.action == NfcAdapter.ACTION_NDEF_DISCOVERED)
+        {
+            changeFragment(LOGIN_FRAGMENT)
+
+            val message = intent.getParcelableArrayExtra(NfcAdapter.EXTRA_NDEF_MESSAGES)
+
+            message?.forEach {
+                val message = it as NdefMessage
+                Log.d(TAG, "onCreate: ${message.records.size}")
+
+                message.records.forEachIndexed { index, record ->
+                    Log.d(TAG, "ndefRecord[$index] :  id : ${String(record.id)}")
+                    Log.d(TAG, "ndefRecord[$index] :  type : ${String(record.type)}")
+                    Log.d(TAG, "ndefRecord[$index] :  tnf : ${record.tnf}")
+                    Log.d(TAG, "ndefRecord[$index] :  payload : ${String(record.payload)}")
+                    Log.d(TAG, "ndefRecord[$index] :  payload : ${String(record.payload, 3, record.payload.size - 3)}")
+                }
+            }
+
+            return;
+        }
+
         changeFragment(START_FRAGMENT)
+
 
         // 뒤로 버튼을 누른 경우 현재 MainActivity에 붙어 있는 Fragment가
         // 로그인, 회원가입이면 시작 화면으로 이동하게 만들고

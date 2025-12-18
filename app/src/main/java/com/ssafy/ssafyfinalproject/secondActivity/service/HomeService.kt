@@ -9,6 +9,6 @@ interface HomeService {
     @GET("artists/ratings")
     suspend fun getAuthorRatings(): List<ArtistReview>
 
-    @GET("notifications/unreceived/{userId}")
+    @GET("unreceived/{userId}")
     suspend fun getUnreceivedItems(@Path("userId") userId: String): List<Item>
 }

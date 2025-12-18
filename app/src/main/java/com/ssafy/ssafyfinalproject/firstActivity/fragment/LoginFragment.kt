@@ -28,7 +28,7 @@ class LoginFragment :
         super.onViewCreated(view, savedInstanceState)
 
         mainActivity = requireActivity() as MainActivity
-        val sharedPref = requireActivity().getSharedPreferences("login_pref", Context.MODE_PRIVATE)
+        val sharedPref = mainActivity.getSharedPreferences("login_pref", Context.MODE_PRIVATE)
         val savedUserId = sharedPref.getString("userId", null)
         // 자동 아이디 채우기
         savedUserId?.let {
@@ -47,18 +47,22 @@ class LoginFragment :
         viewModel.loginResult.observe(viewLifecycleOwner) {
             when(viewModel.loginResult.value){
                 HttpStatus.OK ->{
-                    Toast.makeText(requireActivity(), "로그인 성공", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(mainActivity, "로그인 성공", Toast.LENGTH_SHORT).show()
 
                     // SharedPreferences에 userId 저장
-                    val sharedPref = requireActivity().getSharedPreferences("login_pref", Context.MODE_PRIVATE)
+                    val sharedPref = mainActivity.getSharedPreferences("login_pref", Context.MODE_PRIVATE)
                     with(sharedPref.edit()) {
                         putString("userId", viewModel.userId) // viewModel에 userId가 있다고 가정
                         apply()
                     }
 
 
-                    val intent = Intent(requireActivity(), MenuActivity::class.java)
+                    val intent = Intent(mainActivity, MenuActivity::class.java)
+
+
                     startActivity(intent)
+
+
                     requireActivity().finish()
                 }
                 HttpStatus.BAD_REQUEST ->{
