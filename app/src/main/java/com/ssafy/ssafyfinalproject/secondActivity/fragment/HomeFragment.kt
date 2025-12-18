@@ -1,6 +1,8 @@
 package com.ssafy.ssafyfinalproject.secondActivity.fragment
 
+import android.content.Context
 import android.os.Bundle
+import android.util.Log
 import android.view.View
 import androidx.fragment.app.viewModels
 import androidx.navigation.fragment.findNavController
@@ -20,6 +22,7 @@ import com.ssafy.ssafyfinalproject.secondActivity.service.HomeService
 private const val START_ID = "START_ID"
 private const val ACTION_FLAG = "ACTION_FLAG"
 
+private const val TAG = "HomeFragment_싸피"
 class HomeFragment :
     BaseFragment<FragmentHomeBinding>(FragmentHomeBinding::bind, R.layout.fragment_home) {
 
@@ -79,8 +82,13 @@ class HomeFragment :
             }
         }
 
-        val currentUserId = "user01"
-        viewModel.loadAll(currentUserId)
+        // userId 가져오기 (키/파일명 일관되게 login_pref 사용)
+        val sharedPref = requireActivity().getSharedPreferences("login_pref", Context.MODE_PRIVATE)
+        val userId = sharedPref.getString("userId", null).let {
+            Log.d(TAG, "onViewCreated: 로그인 userId를 찾을 수 없다.")
+            it.toString()
+        }
+        viewModel.loadAll(userId)
     }
 
     companion object {
