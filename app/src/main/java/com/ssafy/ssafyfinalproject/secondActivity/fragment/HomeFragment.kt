@@ -4,6 +4,7 @@ import android.content.Context
 import android.os.Bundle
 import android.util.Log
 import android.view.View
+import androidx.activity.OnBackPressedCallback
 import androidx.fragment.app.viewModels
 import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.LinearLayoutManager
@@ -14,6 +15,7 @@ import com.ssafy.ssafyfinalproject.databinding.FragmentHomeBinding
 import com.ssafy.ssafyfinalproject.firstActivity.fragment.LoginFragment
 import com.ssafy.ssafyfinalproject.makeCode.viewModel.HomeViewModel
 import com.ssafy.ssafyfinalproject.makeCode.viewModel.HomeViewModelFactory
+import com.ssafy.ssafyfinalproject.secondActivity.activity.MenuActivity
 import com.ssafy.ssafyfinalproject.secondActivity.adapter.ArtistAdapter
 import com.ssafy.ssafyfinalproject.secondActivity.adapter.UnreceivedAdapter
 import com.ssafy.ssafyfinalproject.secondActivity.repository.HomeRepository
@@ -36,8 +38,12 @@ class HomeFragment :
     private lateinit var authorAdapter: ArtistAdapter
     private lateinit var unreceivedAdapter: UnreceivedAdapter
 
+    private lateinit var menuActivity: MenuActivity
+
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+
+        menuActivity  = requireActivity() as MenuActivity
 
         // 어댑터 생성 + 클릭 시 다른 Fragment 로 이동
         authorAdapter = ArtistAdapter { artistReview ->

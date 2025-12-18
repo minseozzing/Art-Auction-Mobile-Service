@@ -68,7 +68,7 @@ class LoginFragment :
                 HttpStatus.BAD_REQUEST ->{
                     Toast.makeText(
                         requireActivity(),
-                        "로그인 실패(아이디패스워드를 확인)",
+                        "아이디, 패스워드를 확인해주세요",
                         Toast.LENGTH_SHORT
                     ).show()
                 }

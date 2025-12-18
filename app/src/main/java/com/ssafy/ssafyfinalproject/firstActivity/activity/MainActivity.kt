@@ -3,108 +3,171 @@ package com.ssafy.ssafyfinalproject.firstActivity.activity
 import android.content.Context
 import android.content.Intent
 import android.nfc.NdefMessage
+import android.nfc.NdefRecord
 import android.nfc.NfcAdapter
-import android.nfc.Tag
-import android.nfc.tech.NfcA
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.util.Log
-import android.widget.Toast
-import com.ssafy.ssafyfinalproject.databinding.ActivityMainBinding
-import com.ssafy.ssafyfinalproject.firstActivity.fragment.LoginFragment
-import com.ssafy.ssafyfinalproject.firstActivity.fragment.SignUpFragment
-import com.ssafy.ssafyfinalproject.firstActivity.fragment.StartFragment
 import androidx.activity.addCallback
 import androidx.core.splashscreen.SplashScreen
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import com.ssafy.ssafyfinalproject.baseCode.base.BaseActivity
+import com.ssafy.ssafyfinalproject.databinding.ActivityMainBinding
+import com.ssafy.ssafyfinalproject.firstActivity.fragment.LoginFragment
+import com.ssafy.ssafyfinalproject.firstActivity.fragment.SignUpFragment
+import com.ssafy.ssafyfinalproject.firstActivity.fragment.StartFragment
 import com.ssafy.ssafyfinalproject.secondActivity.activity.MenuActivity
 
 private const val TAG = "MainActivity_싸피"
-class MainActivity : BaseActivity<ActivityMainBinding>(ActivityMainBinding::inflate) {
 
-    private lateinit var  splashScreen: SplashScreen
+class MainActivity :
+    BaseActivity<ActivityMainBinding>(ActivityMainBinding::inflate) {
+
+    private lateinit var splashScreen: SplashScreen
     private var keepSplashOnScreen = true
 
-    override fun onCreate(savedInstanceState: Bundle?) {
+    // NFC 결과 저장
+    private var itemId: String? = null
+    private var userId: String? = null
 
+    override fun onCreate(savedInstanceState: Bundle?) {
         splashScreen = installSplashScreen()
         splashScreen.setKeepOnScreenCondition { keepSplashOnScreen }
-
         super.onCreate(savedInstanceState)
 
-        // 2초 후에 Splash 해제
         Handler(Looper.getMainLooper()).postDelayed({
             keepSplashOnScreen = false
-        }, 2_000)
-
-        if(intent.action == NfcAdapter.ACTION_NDEF_DISCOVERED)
-        {
-            changeFragment(LOGIN_FRAGMENT)
-
-            val message = intent.getParcelableArrayExtra(NfcAdapter.EXTRA_NDEF_MESSAGES)
-
-            message?.forEach {
-                val message = it as NdefMessage
-                Log.d(TAG, "onCreate: ${message.records.size}")
-
-                message.records.forEachIndexed { index, record ->
-                    Log.d(TAG, "ndefRecord[$index] :  id : ${String(record.id)}")
-                    Log.d(TAG, "ndefRecord[$index] :  type : ${String(record.type)}")
-                    Log.d(TAG, "ndefRecord[$index] :  tnf : ${record.tnf}")
-                    Log.d(TAG, "ndefRecord[$index] :  payload : ${String(record.payload)}")
-                    Log.d(TAG, "ndefRecord[$index] :  payload : ${String(record.payload, 3, record.payload.size - 3)}")
-                }
-            }
-
-            return;
-        }
+        }, 1500)
 
         changeFragment(START_FRAGMENT)
 
+        // NFC로 앱이 실행된 경우 처리
+        handleNfcIntent(intent)
 
-        // 뒤로 버튼을 누른 경우 현재 MainActivity에 붙어 있는 Fragment가
-        // 로그인, 회원가입이면 시작 화면으로 이동하게 만들고
-        // 시작 화면이면 뒤로 가기 버튼이 동작 됨
-        // (민서야 신기하네~~ 뒤로 버튼 동작도 조작할 수 있다 ㄷㄷ)
+        // 뒤로가기 처리
         onBackPressedDispatcher.addCallback(this) {
-            val current = supportFragmentManager.findFragmentById(binding.mainFragment.id)
+            val current =
+                supportFragmentManager.findFragmentById(binding.mainFragment.id)
 
-            when(current) {
-                is LoginFragment, is SignUpFragment -> {
+            when (current) {
+                is LoginFragment, is SignUpFragment ->
                     changeFragment(START_FRAGMENT)
-                }
-                is StartFragment -> {
-                    moveTaskToBack(true)
-                    onBackPressedDispatcher.onBackPressed()
-                }
-                else -> {
-                    onBackPressedDispatcher.onBackPressed()
-                }
 
+                is StartFragment ->
+                    moveTaskToBack(true)
+
+                else -> {
+                    isEnabled = false
+                    onBackPressedDispatcher.onBackPressed()
+                }
             }
         }
     }
 
-    fun changeFragment(fragment: Int, id : Int = -1, actionFlag : Int = -1) {
-        val transaction = supportFragmentManager.beginTransaction()
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        handleNfcIntent(intent)
+    }
 
-        // 선택된 넘버의 Fragment를 생성해 가져온다.
-        val newFragment = when(fragment) {
-            START_FRAGMENT -> StartFragment.newInstance(id, actionFlag)
-            SIGNUP_FRAGMENT -> SignUpFragment.newInstance(id, actionFlag)
-            LOGIN_FRAGMENT -> LoginFragment.newInstance(id, actionFlag)
+    private fun handleNfcIntent(intent: Intent?) {
+        if (intent == null) return
+
+        val action = intent.action ?: return
+        if (action != NfcAdapter.ACTION_NDEF_DISCOVERED &&
+            action != NfcAdapter.ACTION_TAG_DISCOVERED &&
+            action != NfcAdapter.ACTION_TECH_DISCOVERED
+        ) return
+
+        val (localItemId, localUserId) = parseFromIntent(intent)
+        Log.d(TAG, "NFC itemId=$localItemId userId=$localUserId")
+
+        afterParsed(localItemId, localUserId)
+    }
+
+    private fun afterParsed(localItemId: String?, localUserId: String?) {
+        if (localItemId.isNullOrBlank()) return
+
+        itemId = localItemId
+        userId = localUserId
+
+        val pref = getSharedPreferences("login_pref", Context.MODE_PRIVATE)
+        val savedUserId = pref.getString("userId", null)
+
+        // 로그인 안 돼 있으면 MenuActivity 이동 금지
+        if (savedUserId.isNullOrBlank()) {
+            changeFragment(LOGIN_FRAGMENT)
+            return
+        }
+
+        // 로그인 되어 있을 때만 MenuActivity 이동
+        startActivity(Intent(this, MenuActivity::class.java).apply {
+            putExtra("itemId", itemId)
+            putExtra("userId", userId)
+            addFlags(
+                Intent.FLAG_ACTIVITY_CLEAR_TOP or
+                        Intent.FLAG_ACTIVITY_SINGLE_TOP or
+                        Intent.FLAG_ACTIVITY_REORDER_TO_FRONT
+            )
+        })
+        finish()
+    }
+
+    private fun parseFromIntent(intent: Intent): Pair<String?, String?> {
+        val raw = intent.getParcelableArrayExtra(NfcAdapter.EXTRA_NDEF_MESSAGES)
+            ?: return null to null
+        val first = raw.firstOrNull() as? NdefMessage ?: return null to null
+        return parseFromMessage(first)
+    }
+
+    private fun parseFromMessage(msg: NdefMessage): Pair<String?, String?> {
+        var localItemId: String? = null
+        var localUserId: String? = null
+
+        msg.records.forEach { record ->
+            if (record.tnf == NdefRecord.TNF_WELL_KNOWN &&
+                record.type.contentEquals(NdefRecord.RTD_TEXT)
+            ) {
+                val text = readText(record.payload)
+                when {
+                    text.startsWith("itemId=", true) ->
+                        localItemId = text.substringAfter("=").trim()
+
+                    text.startsWith("userId=", true) ->
+                        localUserId =
+                            text.substringAfter("=").trim().ifBlank { null }
+                }
+            }
+        }
+        return localItemId to localUserId
+    }
+
+    // NFC Text Record 디코딩
+    private fun readText(payload: ByteArray): String {
+        if (payload.isEmpty()) return ""
+        val status = payload[0].toInt()
+        val langLen = status and 0x3F
+        val start = 1 + langLen
+        return String(payload, start, payload.size - start, Charsets.UTF_8).trim()
+    }
+
+    fun changeFragment(fragment: Int) {
+        val newFragment = when (fragment) {
+            START_FRAGMENT -> StartFragment()
+            LOGIN_FRAGMENT -> LoginFragment()
+            SIGNUP_FRAGMENT -> SignUpFragment()
             else -> return
         }
 
-        //newFragment로 traction이 교체되도록 구현
-        transaction.replace(binding.mainFragment.id, newFragment).commit()
+        supportFragmentManager.beginTransaction()
+            .replace(binding.mainFragment.id, newFragment)
+            .commit()
     }
 
-    companion object{
+    companion object {
         const val START_FRAGMENT = 1
-        const val SIGNUP_FRAGMENT = 2
-        const val LOGIN_FRAGMENT = 3
+        const val LOGIN_FRAGMENT = 2
+        const val SIGNUP_FRAGMENT = 3
     }
 }
