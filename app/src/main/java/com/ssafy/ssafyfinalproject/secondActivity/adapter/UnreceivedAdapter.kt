@@ -22,7 +22,7 @@ class UnreceivedAdapter(private val onClick: (Item) -> Unit) :
             binding.tvItemName.text = item.title ?: ""
             // 이미지 로드
             if (!item.image.isNullOrEmpty()) {
-                val imageUrl = ApplicationClass.SERVER_URL+"images/items/"+item.image
+                val imageUrl = "${ApplicationClass.SERVER_URL}images/auction/"+item.image
                 Glide.with(binding.ivItem.context)
                     .load(imageUrl)
                     .placeholder(R.drawable.placeholder)   // 로딩 중 표시할 이미지 (선택)
