@@ -310,7 +310,6 @@ class MyPageFragment : BaseFragment<FragmentMyPageBinding>(FragmentMyPageBinding
             Toast.makeText(requireContext(), "로그인이 필요합니다.", Toast.LENGTH_SHORT).show()
             return
         }
-
         // 서버에서 리뷰 로드 요청 (null이면 없음)
         viewModel.loadReviewByItemAndUser(itemId, userId)
 
@@ -326,6 +325,8 @@ class MyPageFragment : BaseFragment<FragmentMyPageBinding>(FragmentMyPageBinding
             .setCancelable(true)
             .create()
 
+        // 다이얼로그 표시
+        dialog.show()
         // fetchedReview를 한 번만 관찰해서 UI 초기화 (observer 제거)
         val fetchedObserver = object : androidx.lifecycle.Observer<ItemReview?> {
             override fun onChanged(fetched: ItemReview?) {
@@ -341,17 +342,13 @@ class MyPageFragment : BaseFragment<FragmentMyPageBinding>(FragmentMyPageBinding
                     btnDelete.visibility = View.VISIBLE
                     btnSubmit.text = "수정"
                 }
-
-                // 더 이상 관찰하지 않음
-                viewModel.fetchedReview.removeObserver(this)
-                // 다이얼로그 표시
-                dialog.show()
             }
         }
         viewModel.fetchedReview.observe(viewLifecycleOwner, fetchedObserver)
 
         // 취소는 단순히 닫기
-        btnCancel.setOnClickListener { dialog.dismiss() }
+        btnCancel.setOnClickListener {
+            dialog.dismiss() }
 
         // 등록/수정 버튼 클릭 처리
         btnSubmit.setOnClickListener {

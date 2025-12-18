@@ -98,6 +98,7 @@ class MenuActivity : BaseActivity<ActivityMenuBinding>(ActivityMenuBinding::infl
         val action = intent.action
         Log.d(TAG, "getNFCData: " + action)
         if (action == NfcAdapter.ACTION_NDEF_DISCOVERED || action == NfcAdapter.ACTION_TECH_DISCOVERED || action == NfcAdapter.ACTION_TAG_DISCOVERED) {
+
             //dialog로 리뷰작성할 수 있도록 하기
         }
 
