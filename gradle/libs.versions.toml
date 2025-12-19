@@ -15,6 +15,10 @@ lifecycleViewmodelKtx = "2.10.0"
 navigationFragmentKtx = "2.6.0"
 navigationUiKtx = "2.6.0"
 
+# TODO: 0-1. 라이브러리 불러오기
+# 추가된 외부 라이브러리 버전
+mediapipeTasks = "0.10.29"
+
 [libraries]
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
 junit = { group = "junit", name = "junit", version.ref = "junit" }
@@ -29,6 +33,12 @@ androidx-lifecycle-livedata-ktx = { group = "androidx.lifecycle", name = "lifecy
 androidx-lifecycle-viewmodel-ktx = { group = "androidx.lifecycle", name = "lifecycle-viewmodel-ktx", version.ref = "lifecycleViewmodelKtx" }
 androidx-navigation-fragment-ktx = { group = "androidx.navigation", name = "navigation-fragment-ktx", version.ref = "navigationFragmentKtx" }
 androidx-navigation-ui-ktx = { group = "androidx.navigation", name = "navigation-ui-ktx", version.ref = "navigationUiKtx" }
+
+# TODO: 0-1. 라이브러리 불러오기
+# 추가된 외부 라이브러리 경로
+mediapipe-tasks-genai = { group = "com.google.mediapipe", name = "tasks-genai", version.ref = "mediapipeTasks" }
+mediapipe-tasks-vision = { group = "com.google.mediapipe", name = "tasks-vision", version.ref = "mediapipeTasks" }
+
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }

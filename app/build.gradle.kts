@@ -96,5 +96,10 @@ dependencies {
 
     implementation("com.github.bumptech.glide:glide:4.16.0")
 
+    
+    // on-device AI 관련 의존성
+    implementation(libs.mediapipe.tasks.genai)
+    implementation(libs.mediapipe.tasks.vision)
+
 
 }

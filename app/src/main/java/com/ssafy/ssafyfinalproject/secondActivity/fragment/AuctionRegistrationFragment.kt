@@ -2,6 +2,8 @@ package com.ssafy.ssafyfinalproject.secondActivity.fragment
 
 import android.annotation.SuppressLint
 import android.content.Context
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
 import android.net.Uri
 import android.os.Bundle
 import android.util.Log
@@ -13,6 +15,7 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.fragment.app.viewModels
 import com.ssafy.ssafyfinalproject.R
+import com.ssafy.ssafyfinalproject.ai.Helper
 import com.ssafy.ssafyfinalproject.baseCode.base.BaseFragment
 import com.ssafy.ssafyfinalproject.databinding.FragmentAuctionRegistrationBinding
 import com.ssafy.ssafyfinalproject.dto.Item
@@ -45,6 +48,9 @@ class AuctionRegistrationFragment :
 
             // 이미지 버튼에 가져온 사진 표기
             binding.ibtnAuction.setImageURI(uri)
+
+            // 이미지가 선택된 즉시 AI 분석 시작
+            startArtworkAnalysis(uri)
         } else {
             Log.d(TAG, "PhotoPicker, No media selected")
         }
@@ -63,9 +69,7 @@ class AuctionRegistrationFragment :
         }
 
         // 키보드 안 보일 때는 스크롤 터치 막기
-        binding.scrollAuction.setOnTouchListener { _, _ ->
-            !imeVisible   // imeVisible == false 이면 true 리턴 → 터치 소비 → 스크롤 안 됨
-        }
+        binding.scrollAuction.setOnTouchListener { _, _ -> !imeVisible }
 
         binding.ibtnAuction.setOnClickListener {
             pickMedia.launch(
@@ -78,7 +82,42 @@ class AuctionRegistrationFragment :
         }
 
         // 서버 응답 코드 관찰
-        observeRegisterResult();
+        observeRegisterResult()
+
+        // AI 초기화: 엔진 초기화가 필요함
+        initializeAI()
+    }
+
+    private fun initializeAI() {
+        // Helper 클래스의 초기화 메서드 호출
+        Helper.initialize(requireContext()) { message ->
+            Log.d(TAG, "AI Initialization: $message")
+            if (message.contains("모델 파일이 존재하지 않습니다")) {
+                Toast.makeText(requireContext(), "AI 모델 파일이 존재하지 않습니다.", Toast.LENGTH_SHORT).show()
+            }
+        }
+    }
+
+    private fun startArtworkAnalysis(uri: Uri) {
+        // Uri에서 Bitmap으로 변환
+        val bitmap = uriToBitmap(uri)
+
+        // 이미지를 선택하고, 해당 이미지를 통해 바로 AI 분석 시작
+        Helper.analyzeArtwork("이 작품에 대한 분석을 시작합니다.", { partialResult, done ->
+            if (done) {
+                // 분석 완료 후 결과를 UI에 반영
+                Log.d(TAG, "분석 완료: $partialResult")  // 로그 찍기
+
+                // 분석된 가격을 `etAuctionStartPrice`에 반영
+                binding.etAuctionStartPrice.setText(partialResult)  // 예시로 분석 결과를 가격에 반영
+
+                // 분석된 설명을 `etAuctionDescription`에 반영
+                binding.etAuctionDescription.setText(partialResult)  // 예시로 분석 결과를 설명에 반영
+
+                // 분석 결과를 Toast로 표시
+                Toast.makeText(requireContext(), "분석 완료: $partialResult", Toast.LENGTH_SHORT).show()
+            }
+        }, null, bitmap)  // 여기에 bitmap을 넘겨줘야 이미지 분석이 시작됨
     }
 
     private fun registerAuction() {
@@ -98,26 +137,20 @@ class AuctionRegistrationFragment :
         val startPriceText = binding.etAuctionStartPrice.text.toString()
         val context = binding.etAuctionDescription.text.toString()
 
-        if (title.isBlank() || author.isBlank() || startPriceText.isBlank() || context.isBlank()
-        ) {
+        if (title.isBlank() || author.isBlank() || startPriceText.isBlank() || context.isBlank()) {
             Toast.makeText(requireContext(), "모든 정보를 입력해주세요.", Toast.LENGTH_SHORT).show()
             return
         }
-        
+
         // 가격을 숫자로 변환
         val startPrice = startPriceText.toLongOrNull() ?: 0L
 
-        if (startPrice == 0L || (startPriceText.length > 1 && startPriceText.startsWith("0"))
-        ) {
+        if (startPrice == 0L || (startPriceText.length > 1 && startPriceText.startsWith("0"))) {
             Toast.makeText(requireContext(), "가격 입력을 확인해주세요.", Toast.LENGTH_SHORT).show()
             return
         }
 
-        // 그렇구만...
         // Uri → Multipart 로 변환
-        // Multipart를 이용해 JSON 형식으로 이미지를 서버에 전송할 수 있게 변환
-        // JSON은 String, Int, Double 같은 타입만 전송 가능
-        // 이미지 같은 타입은 전송 불가능
         val imagePart = createImagePartFromUri(imageUri)
 
         // ViewModel 통해 서버로 전송
@@ -130,7 +163,7 @@ class AuctionRegistrationFragment :
             context = context
         )
     }
-    
+
     private fun createImagePartFromUri(uri: Uri): MultipartBody.Part {
         // Uri로 된 데이터에 접근해서 읽게 해주는 접근 통로
         val resolver = menuActivity.contentResolver
@@ -138,14 +171,14 @@ class AuctionRegistrationFragment :
         // 이미지 가져오기
         // 이미지가 png, jpg가 아니면 png로 가정
         val mimeType = resolver.getType(uri) ?: "image/png"
-        
-        // openInputStream을 통해 해당 uri의 메모리  전부를 읽어옴
+
+        // openInputStream을 통해 해당 uri의 메모리 전부를 읽어옴
         val bytes = resolver.openInputStream(uri)?.use { it.readBytes() }
             ?: throw IllegalStateException("이미지 읽기 실패")
 
         // 서버로 보내기 위해서 request Body 생성
         val requestBody = bytes.toRequestBody(mimeType.toMediaType())
-        
+
         // 파일 형식을 png 혹은 jpg로 통일
         val ext = if (mimeType == "image/png") "png" else "jpg"
 
@@ -162,7 +195,7 @@ class AuctionRegistrationFragment :
             when (code) {
                 HttpStatus.CREATED -> {
                     Toast.makeText(requireContext(), "경매가 등록되었습니다.", Toast.LENGTH_SHORT).show()
-                    
+
                     // Auction Fragment로 이동
                     parentFragmentManager.popBackStack()
                 }
@@ -176,6 +209,17 @@ class AuctionRegistrationFragment :
                     Toast.makeText(requireContext(), "네트워크 오류가 발생했습니다.", Toast.LENGTH_SHORT).show()
                 }
             }
+        }
+    }
+
+    private fun uriToBitmap(uri: Uri): Bitmap? {
+        return try {
+            val resolver = menuActivity.contentResolver
+            val inputStream = resolver.openInputStream(uri)
+            BitmapFactory.decodeStream(inputStream)
+        } catch (e: Exception) {
+            Log.e(TAG, "Error converting Uri to Bitmap: ${e.message}")
+            null
         }
     }
 }

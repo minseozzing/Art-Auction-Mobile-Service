@@ -1,8 +1,12 @@
 package com.ssafy.ssafyfinalproject
 
 import android.app.Application
+import android.util.Log
 import com.google.gson.Gson
 import com.google.gson.GsonBuilder
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 import okhttp3.OkHttpClient
 import retrofit2.Retrofit
 import retrofit2.converter.gson.GsonConverterFactory
@@ -15,10 +19,13 @@ class ApplicationClass : Application(){
     companion object {
 
         // 민서 주소
-//        val SERVER_URL = "http://192.168.137.1:8080/"
+//       val SERVER_URL = "http://192.168.137.1:8080/"
 
         // 윤세 주소
-        val SERVER_URL = "http://192.168.0.4:8080/"
+//       val SERVER_URL = "http://192.168.0.4:8080/"
+
+        // 윤세 삼성 사업장 ip 주소
+        val SERVER_URL = "http://192.168.32.87:8080/"
 
         // 전역변수 문법을 통해 Retrofit 인스턴스를 앱 실행 시 1번만 생성하여 사용
         lateinit var retrofit: Retrofit
