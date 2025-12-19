@@ -8,6 +8,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import okhttp3.OkHttpClient
+import okhttp3.logging.HttpLoggingInterceptor
 import retrofit2.Retrofit
 import retrofit2.converter.gson.GsonConverterFactory
 import java.util.concurrent.TimeUnit
@@ -25,7 +26,14 @@ class ApplicationClass : Application(){
 //       val SERVER_URL = "http://192.168.0.4:8080/"
 
         // 윤세 삼성 사업장 ip 주소
-        val SERVER_URL = "http://192.168.32.87:8080/"
+//        val SERVER_URL = "http://192.168.32.87:8080/"
+        
+        //싸피 민서자리
+        val SERVER_URL = "http://192.168.32.88:8080/"
+
+
+        // 윤세 주소
+        // val SERVER_URL = "http://192.168.0.4:8080/"
 
         // 전역변수 문법을 통해 Retrofit 인스턴스를 앱 실행 시 1번만 생성하여 사용
         lateinit var retrofit: Retrofit
@@ -35,10 +43,11 @@ class ApplicationClass : Application(){
         super.onCreate()
 
         val client: OkHttpClient = OkHttpClient.Builder()
-            .readTimeout(5000, TimeUnit.MILLISECONDS)
-            .connectTimeout(5000, TimeUnit.MILLISECONDS)
+            .connectTimeout(10, TimeUnit.SECONDS)
+            .readTimeout(30, TimeUnit.SECONDS)   // 🔥 중요
+            .writeTimeout(30, TimeUnit.SECONDS)
             // 로그캣에 okhttp.OkHttpClient로 검색하면 http 통신 내용을 보여줍니다.
-//            .addInterceptor(HttpLoggingInterceptor().setLevel(HttpLoggingInterceptor.Level.BODY))
+           .addInterceptor(HttpLoggingInterceptor().setLevel(HttpLoggingInterceptor.Level.BODY))
             .build()
 
         // 앱이 처음 생성되는 순간, retrofit 인스턴스를 생성

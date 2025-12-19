@@ -124,6 +124,11 @@ class MenuActivity :
         handleLaunchIntent(intent)
     }
 
+    override fun onSupportNavigateUp(): Boolean {
+        val navController = findNavController(R.id.nav_host_fragment_activity_menu)
+        return navController.navigateUp() || super.onSupportNavigateUp()
+    }
+
     /**
      * MainActivity에서 putExtra로 넘어온 NFC 데이터 처리
      * (백그라운드 → 태깅 → MenuActivity 재사용 케이스 포함)
