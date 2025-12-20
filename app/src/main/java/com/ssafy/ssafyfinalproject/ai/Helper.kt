@@ -120,8 +120,8 @@ object Helper {
                     onResult(finalResult)
                 }
 
-                session.close()
                 isProcessing = false
+                session.close()
             }
         }
     }
