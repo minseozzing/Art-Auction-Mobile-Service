@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "930442915280",
+    "project_id": "museauction",
+    "storage_bucket": "museauction.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:930442915280:android:355fc2d5ea11bd0532ddd5",
+        "android_client_info": {
+          "package_name": "com.ssafy.ssafyfinalproject"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDix3huEDym31XBJNPKPxncJiLUCEJrf4M"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

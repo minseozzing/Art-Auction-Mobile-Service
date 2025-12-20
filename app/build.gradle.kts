@@ -5,6 +5,8 @@ plugins {
     id ("org.jetbrains.kotlin.kapt")
     //kapt --> ksp
     id ("com.google.devtools.ksp")
+
+    id("com.google.gms.google-services")
 }
 
 android {
@@ -103,4 +105,11 @@ dependencies {
     implementation(libs.mediapipe.tasks.vision)
 
 
+    // 🔥 Firebase BOM (버전 기준점)
+    implementation(platform("com.google.firebase:firebase-bom:34.7.0"))
+
+    // 필요한 Firebase 모듈만 선택
+    implementation("com.google.firebase:firebase-database")   // Realtime DB
+    // implementation("com.google.firebase:firebase-auth")    // Auth (선택)
+    // implementation("com.google.firebase:firebase-messaging") // FCM (선택)
 }
