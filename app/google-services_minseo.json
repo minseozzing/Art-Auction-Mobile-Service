@@ -1,0 +1,159 @@
+{
+  "project_info": {
+    "project_number": "175338506092",
+    "firebase_url": "https://myfirebasechat-457dd-default-rtdb.firebaseio.com",
+    "project_id": "myfirebasechat-457dd",
+    "storage_bucket": "myfirebasechat-457dd.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:175338506092:android:45805df0a8674caf415549",
+        "android_client_info": {
+          "package_name": "com.ssafy.cleanstore"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "175338506092-vuk52gj0l9dhuf83hiv67nt2vcvd7ujn.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.ssafy.cleanstore",
+            "certificate_hash": "8bb5d609e7d53dddcc600d87f7fade8244e3ca48"
+          }
+        },
+        {
+          "client_id": "175338506092-4qm8n7u5h4f6rv6k4mdkilbk50nj7317.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyD6Nu_wT5YaENKuOJcpgNUKrPblhJhMj4M"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "175338506092-4qm8n7u5h4f6rv6k4mdkilbk50nj7317.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:175338506092:android:46ce8298d9a35616415549",
+        "android_client_info": {
+          "package_name": "com.ssafy.firebase_1"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "175338506092-1if8fupout54mkk2oq3g5oesfd3vg3j0.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.ssafy.firebase_1",
+            "certificate_hash": "8bb5d609e7d53dddcc600d87f7fade8244e3ca48"
+          }
+        },
+        {
+          "client_id": "175338506092-4qm8n7u5h4f6rv6k4mdkilbk50nj7317.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyD6Nu_wT5YaENKuOJcpgNUKrPblhJhMj4M"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "175338506092-4qm8n7u5h4f6rv6k4mdkilbk50nj7317.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:175338506092:android:7d18679b93c2a846415549",
+        "android_client_info": {
+          "package_name": "com.ssafy.firebase_2"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "175338506092-2dq8dtjreb8fllo9tsrn4s2cp6gmpeu1.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.ssafy.firebase_2",
+            "certificate_hash": "8bb5d609e7d53dddcc600d87f7fade8244e3ca48"
+          }
+        },
+        {
+          "client_id": "175338506092-4qm8n7u5h4f6rv6k4mdkilbk50nj7317.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyD6Nu_wT5YaENKuOJcpgNUKrPblhJhMj4M"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "175338506092-4qm8n7u5h4f6rv6k4mdkilbk50nj7317.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:175338506092:android:8b89bc7f6a0701c2415549",
+        "android_client_info": {
+          "package_name": "com.ssafy.ssafyfinalproject"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "175338506092-aimsgdgup7maoukdriu3hsn8t3q8cbje.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.ssafy.ssafyfinalproject",
+            "certificate_hash": "5f23bb711627618e6ad19d7b41528680c4ab8867"
+          }
+        },
+        {
+          "client_id": "175338506092-4qm8n7u5h4f6rv6k4mdkilbk50nj7317.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyD6Nu_wT5YaENKuOJcpgNUKrPblhJhMj4M"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "175338506092-4qm8n7u5h4f6rv6k4mdkilbk50nj7317.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

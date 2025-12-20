@@ -110,6 +110,6 @@ dependencies {
 
     // 필요한 Firebase 모듈만 선택
     implementation("com.google.firebase:firebase-database")   // Realtime DB
-    // implementation("com.google.firebase:firebase-auth")    // Auth (선택)
-    // implementation("com.google.firebase:firebase-messaging") // FCM (선택)
+     implementation("com.google.firebase:firebase-auth")    // Auth (선택)
+     implementation("com.google.firebase:firebase-messaging") // FCM (선택)
 }

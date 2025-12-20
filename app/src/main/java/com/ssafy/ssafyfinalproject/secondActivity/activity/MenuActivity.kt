@@ -1,5 +1,8 @@
 package com.ssafy.ssafyfinalproject.secondActivity.activity
 
+import android.Manifest
+import android.app.NotificationChannel
+import android.app.NotificationManager
 import android.content.Context
 import android.content.Intent
 import android.nfc.NdefMessage
@@ -7,6 +10,7 @@ import android.nfc.NdefRecord
 import android.nfc.NfcAdapter
 import android.nfc.Tag
 import android.nfc.tech.Ndef
+import android.os.Build
 import android.os.Bundle
 import android.util.Log
 import android.view.Menu
@@ -27,9 +31,11 @@ import androidx.navigation.ui.AppBarConfiguration
 import androidx.navigation.ui.setupActionBarWithNavController
 import androidx.navigation.ui.setupWithNavController
 import com.bumptech.glide.Glide
+import com.google.android.gms.tasks.OnCompleteListener
 import com.google.android.material.badge.BadgeDrawable
 import com.google.android.material.badge.BadgeUtils
 import com.google.android.material.badge.ExperimentalBadgeUtils
+import com.google.firebase.messaging.FirebaseMessaging
 import com.ssafy.ssafyfinalproject.ApplicationClass
 import com.ssafy.ssafyfinalproject.R
 import com.ssafy.ssafyfinalproject.ai.Helper
@@ -38,10 +44,17 @@ import com.ssafy.ssafyfinalproject.databinding.ActivityMenuBinding
 import com.ssafy.ssafyfinalproject.dto.ItemReview
 import com.ssafy.ssafyfinalproject.secondActivity.viewModel.AuctionViewModel
 import com.ssafy.ssafyfinalproject.secondActivity.viewModel.MyPageViewModel
+import com.ssafy.ssafyfinalproject.util.PermissionChecker
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import okhttp3.Dispatcher
+import java.io.BufferedReader
+import java.io.BufferedWriter
+import java.io.InputStreamReader
+import java.io.OutputStreamWriter
+import java.net.HttpURLConnection
+import java.net.URL
 
 private const val TAG = "MenuActivity_싸피"
 
@@ -86,6 +99,8 @@ class MenuActivity :
             finish()
             return
         }
+
+        checkPermission()
 
         // NFC Adapter 초기화
         nAdapter = NfcAdapter.getDefaultAdapter(this)
@@ -299,4 +314,127 @@ class MenuActivity :
 
         btnCancel.setOnClickListener { dialog.dismiss() }
     }
+
+    /** permission check **/
+    private val checker = PermissionChecker(this)
+    private val runtimePermissions = arrayOf(Manifest.permission.POST_NOTIFICATIONS)
+    /** permission check **/
+
+    private fun checkPermission() {
+        /** permission check **/
+        if (!checker.checkPermission(this, runtimePermissions)) {
+            checker.setOnGrantedListener{ //퍼미션 획득 성공일때
+                init()
+            }
+
+            checker.requestPermissionLauncher.launch(runtimePermissions) // 권한없으면 창 띄움
+        } else { //이미 전체 권한이 있는 경우
+            init()
+        }
+        /** permission check **/
+    }
+
+    private fun init(){
+        initFCM()
+        createNotificationChannel(channel_id, "ssafy")
+    }
+
+    private fun initFCM(){
+        // FCM 토큰 수신
+        FirebaseMessaging.getInstance().token.addOnCompleteListener(OnCompleteListener { task ->
+            if (!task.isSuccessful) {
+                Log.w(TAG, "FCM 토큰 얻기에 실패하였습니다.", task.exception)
+                return@OnCompleteListener
+            }
+            // token log 남기기
+            Log.d(TAG, "token: ${task.result?:"task.result is null"}")
+            if(task.result != null){
+                val pref = getSharedPreferences("login_pref", Context.MODE_PRIVATE)
+                uploadToken(pref.getString("userId", null)?:"-1", task.result!!)
+            }
+        })
+    }
+
+    // Notification 수신을 위한 체널 추가
+    private fun createNotificationChannel(id: String, name: String){
+        val importance = NotificationManager.IMPORTANCE_HIGH
+        val notificationManager: NotificationManager = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            notificationManager.createNotificationChannel(NotificationChannel(id, name, importance))
+        }
+    }
+
+    companion object {
+
+        const val channel_id = "ssafy_channel"
+
+        fun uploadToken(userId: String, token: String) {
+
+            val SERVER_URL =
+                ApplicationClass.SERVER_URL + "token/$userId"
+
+            Log.d(TAG, "uploadToken: userId=$userId, token=$token")
+
+            Thread {
+                val url = URL(SERVER_URL)
+                val connection = url.openConnection() as HttpURLConnection
+
+                runCatching {
+                    connection.requestMethod = "POST"
+                    connection.setRequestProperty(
+                        "Content-Type",
+                        "application/x-www-form-urlencoded"
+                    )
+                    connection.doOutput = true
+                    connection.doInput = true
+
+                    val out = BufferedWriter(
+                        OutputStreamWriter(connection.outputStream)
+                    )
+
+                    // ✅ 서버에서 @RequestParam 으로 받는 값들
+                    val body =
+                        "token=$token&deviceType=android"
+
+                    out.write(body)
+                    out.flush()
+                    out.close()
+
+                    val `in` = BufferedReader(
+                        InputStreamReader(connection.inputStream)
+                    )
+
+                    val response = StringBuilder()
+                    var line: String?
+
+                    while (`in`.readLine().also { line = it } != null) {
+                        response.append(line)
+                    }
+
+                    Log.d(TAG, "from Server : $response")
+
+                }.onFailure {
+                    it.printStackTrace()
+                    Log.e(TAG, "uploadToken: Token upload 실패")
+
+                    if (connection.responseCode >= 400) {
+                        val error = BufferedReader(
+                            InputStreamReader(connection.errorStream)
+                        )
+                        val errorMsg = StringBuilder()
+                        var line: String?
+
+                        while (error.readLine().also { line = it } != null) {
+                            errorMsg.append(line)
+                        }
+
+                        Log.e(TAG, "error response: $errorMsg")
+                    }
+                }
+
+            }.start()
+        }
+    }
+
 }

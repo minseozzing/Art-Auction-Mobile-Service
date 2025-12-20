@@ -20,10 +20,10 @@ class ApplicationClass : Application(){
     companion object {
 
         // 민서 주소
-//       val SERVER_URL = "http://192.168.137.1:8080/"
+       val SERVER_URL = "http://192.168.137.1:8080/"
 
         // 윤세 주소
-       val SERVER_URL = "http://192.168.0.4:8080/"
+//       val SERVER_URL = "http://192.168.0.4:8080/"
 
         // 윤세 삼성 사업장 ip 주소
 //        val SERVER_URL = "http://192.168.32.87:8080/"
