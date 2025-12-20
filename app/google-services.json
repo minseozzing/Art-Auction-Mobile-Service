@@ -2,6 +2,7 @@
   "project_info": {
     "project_number": "930442915280",
     "project_id": "museauction",
+    "firebase_url": "https://museauction-default-rtdb.firebaseio.com",
     "storage_bucket": "museauction.firebasestorage.app"
   },
   "client": [

@@ -37,6 +37,18 @@ class AuctionListAdapter(
         timeZone = TimeZone.getDefault()      // 사용자가 설정한 시간대
     }
 
+    // Firebase 실시간 현재가 갱신
+    fun updateCurrentPrice(itemId: Int, price: Long) {
+        // ListAdapter 내부 리스트는 불변 → 복사해서 수정
+        val newList = currentList.toMutableList()
+
+        val index = newList.indexOfFirst { it.itemId == itemId }
+        if (index == -1) return
+
+        newList[index] = newList[index].copy(currentPrice = price)
+        submitList(newList)
+    }
+
     inner class ItemViewHolder(
         private val binding: ListItemAuctionBinding
     ) : RecyclerView.ViewHolder(binding.root) {

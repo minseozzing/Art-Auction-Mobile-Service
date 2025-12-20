@@ -34,6 +34,7 @@ import com.ssafy.ssafyfinalproject.firstActivity.activity.MainActivity
 import com.ssafy.ssafyfinalproject.secondActivity.activity.MenuActivity
 import com.ssafy.ssafyfinalproject.secondActivity.adapter.RegistItemAdapter
 import com.ssafy.ssafyfinalproject.secondActivity.adapter.SuccessfulBidAdapter
+import com.ssafy.ssafyfinalproject.secondActivity.repository.AuctionPriceRepository
 import com.ssafy.ssafyfinalproject.secondActivity.viewModel.MyPageViewModel
 import com.ssafy.ssafyfinalproject.util.RankCalculator
 import com.ssafy.ssafyfinalproject.util.RankIconMapper
@@ -64,7 +65,8 @@ class MyPageFragment : BaseFragment<FragmentMyPageBinding>(FragmentMyPageBinding
 
 
             // userId 가져오기 (키/파일명 일관되게 login_pref 사용)
-            val sharedPref = requireActivity().getSharedPreferences("login_pref", Context.MODE_PRIVATE)
+            val sharedPref =
+                requireActivity().getSharedPreferences("login_pref", Context.MODE_PRIVATE)
             val userId = sharedPref.getString("userId", null)
 
             if (userId.isNullOrBlank()) {
@@ -154,7 +156,8 @@ class MyPageFragment : BaseFragment<FragmentMyPageBinding>(FragmentMyPageBinding
         }
         binding.btnLogout.setOnClickListener {
 
-            val sharedPref = requireActivity().getSharedPreferences("login_pref", Context.MODE_PRIVATE)
+            val sharedPref =
+                requireActivity().getSharedPreferences("login_pref", Context.MODE_PRIVATE)
             with(sharedPref.edit()) {
                 clear()   // 특정 키만 삭제
                 apply()
@@ -202,14 +205,16 @@ class MyPageFragment : BaseFragment<FragmentMyPageBinding>(FragmentMyPageBinding
         // 낙찰내역 - 가로 스크롤
         binding.rvBidList.apply {
             adapter = successfulAdapter
-            layoutManager = LinearLayoutManager(requireContext(), LinearLayoutManager.HORIZONTAL, false)
+            layoutManager =
+                LinearLayoutManager(requireContext(), LinearLayoutManager.HORIZONTAL, false)
             setHasFixedSize(true)
         }
 
         // 출품내역 - 가로 스크롤
         binding.rvSellList.apply {
             adapter = registAdapter
-            layoutManager = LinearLayoutManager(requireContext(), LinearLayoutManager.HORIZONTAL, false)
+            layoutManager =
+                LinearLayoutManager(requireContext(), LinearLayoutManager.HORIZONTAL, false)
             setHasFixedSize(true)
         }
 
@@ -240,10 +245,11 @@ class MyPageFragment : BaseFragment<FragmentMyPageBinding>(FragmentMyPageBinding
 
             Log.d(TAG, "observeViewModel: ${info.rank}")
 
-            val rank : UserRank = RankCalculator.calculate(info.rank);
+            val rank: UserRank = RankCalculator.calculate(info.rank);
 
             // 등급 텍스트 표기
-            binding.tvRank.text = "등급 : " + if(rank.tier == Tier.CHALLENGER) "CHALLENGER" else "${rank.tier.name} ${rank.division}"
+            binding.tvRank.text =
+                "등급 : " + if (rank.tier == Tier.CHALLENGER) "CHALLENGER" else "${rank.tier.name} ${rank.division}"
 
             // 등급 이미지 표기
             binding.ivTier.setImageResource(RankIconMapper.iconRes(rank))
@@ -252,18 +258,18 @@ class MyPageFragment : BaseFragment<FragmentMyPageBinding>(FragmentMyPageBinding
             val profileUrl = info.image?.let { "${ApplicationClass.SERVER_URL.trimEnd('/')}$it" }
 
             Log.d(TAG, "observeViewModel: profileUrl=$profileUrl, version=${info.imageVersion}")
-            
+
             if (!profileUrl.isNullOrBlank()) {
 
                 // latestVersion 사용 이유
                 // 같은 이미지이면 -> 캐시 사용 => 이미지를 변경해도 같은 이미지로 보이게 됨
                 // 다른 이미지이면 -> 캐시 무시하고 새로 다운로드
-                
+
                 // => 버전으로 이미지 변경이 있을 경우 새로 이미지 가져오게 만듬
                 Glide.with(binding.ivProfile)
                     .load(profileUrl)
                     .signature(ObjectKey(info.imageVersion)) // 같은 URL이라도 매번 새로 받게 설정
-                    .placeholder(R.drawable.placeholder) 
+                    .placeholder(R.drawable.placeholder)
                     .error(R.drawable.error)
                     .centerCrop()
                     .into(binding.ivProfile)
@@ -295,7 +301,7 @@ class MyPageFragment : BaseFragment<FragmentMyPageBinding>(FragmentMyPageBinding
     }
 
 
-
+    // 다이얼로그 띄우는 함수
     // 다이얼로그 띄우는 함수
     private fun showReviewDialog(itemId: Int?) {
         // 필수 체크
@@ -311,6 +317,7 @@ class MyPageFragment : BaseFragment<FragmentMyPageBinding>(FragmentMyPageBinding
             Toast.makeText(requireContext(), "로그인이 필요합니다.", Toast.LENGTH_SHORT).show()
             return
         }
+
         // 서버에서 리뷰 로드 요청 (null이면 없음)
         viewModel.loadReviewByItemAndUser(itemId, userId)
 
@@ -328,6 +335,7 @@ class MyPageFragment : BaseFragment<FragmentMyPageBinding>(FragmentMyPageBinding
 
         // 다이얼로그 표시
         dialog.show()
+
         // fetchedReview를 한 번만 관찰해서 UI 초기화 (observer 제거)
         val fetchedObserver = object : androidx.lifecycle.Observer<ItemReview?> {
             override fun onChanged(fetched: ItemReview?) {
@@ -343,13 +351,17 @@ class MyPageFragment : BaseFragment<FragmentMyPageBinding>(FragmentMyPageBinding
                     btnDelete.visibility = View.VISIBLE
                     btnSubmit.text = "수정"
                 }
+
+                // ⭐ 한 번 쓰고 즉시 observer 제거
+                viewModel.fetchedReview.removeObserver(this)
             }
         }
         viewModel.fetchedReview.observe(viewLifecycleOwner, fetchedObserver)
 
         // 취소는 단순히 닫기
         btnCancel.setOnClickListener {
-            dialog.dismiss() }
+            dialog.dismiss()
+        }
 
         // 등록/수정 버튼 클릭 처리
         btnSubmit.setOnClickListener {
@@ -392,42 +404,21 @@ class MyPageFragment : BaseFragment<FragmentMyPageBinding>(FragmentMyPageBinding
                             if (existing == null) "리뷰 등록 완료" else "리뷰 수정 완료",
                             Toast.LENGTH_SHORT
                         ).show()
-                        // 필요 시 리스트/뷰 갱신 호출 (viewModel.fetchMyInfo 등)
                     } else {
                         Toast.makeText(requireContext(), "작업 실패", Toast.LENGTH_SHORT).show()
                     }
-                    dialog.dismiss()
+
+                    // ⭐ observer 정리 후 닫기
                     viewModel.operationResult.removeObserver(this)
+                    dialog.dismiss()
                 }
             }
             viewModel.operationResult.observe(viewLifecycleOwner, opObserver)
         }
 
-        // 삭제 버튼 클릭 (existing이 null이면 이미 숨겨져 있음)
-        btnDelete.setOnClickListener {
-            // 안전 체크: itemId, userId 필요
-            val existing = viewModel.fetchedReview.value
-            if (existing == null) {
-                Toast.makeText(requireContext(), "삭제할 리뷰가 없습니다.", Toast.LENGTH_SHORT).show()
-                return@setOnClickListener
-            }
-
-            // 삭제 요청
-            viewModel.deleteReview(itemId, userId)
-
-            // 결과 한 번만 관찰
-            val delObserver = object : androidx.lifecycle.Observer<Boolean> {
-                override fun onChanged(value: Boolean) {
-                    if (value == true) {
-                        Toast.makeText(requireContext(), "리뷰 삭제 완료", Toast.LENGTH_SHORT).show()
-                    } else {
-                        Toast.makeText(requireContext(), "삭제 실패", Toast.LENGTH_SHORT).show()
-                    }
-                    dialog.dismiss()
-                    viewModel.operationResult.removeObserver(this)
-                }
-            }
-            viewModel.operationResult.observe(viewLifecycleOwner, delObserver)
+        // 다이얼로그가 어떤 방식으로든 닫힐 때 observer 안전 정리
+        dialog.setOnDismissListener {
+            viewModel.fetchedReview.removeObserver(fetchedObserver)
         }
     }
 
@@ -476,71 +467,76 @@ class MyPageFragment : BaseFragment<FragmentMyPageBinding>(FragmentMyPageBinding
 
         tvStartPrice.text = "시작가: ${String.format("%,d원", item.startPrice)}"
 
-        tvCurrentPrice.text =
-            item.currentPrice?.let { "현재가: ${String.format("%,d원", it)}" }
-                ?: "현재가: 없음"
+//        tvCurrentPrice.text =
+//            item.currentPrice?.let { "현재가: ${String.format("%,d원", it)}" }
+//                ?: "현재가: 없음"
 
-        val now = Date()
+        val priceLiveData = AuctionPriceRepository.observePrice(itemId)
 
-        tvBidStatus.text = when {
-            item.deadline != null && item.deadline.before(now) ->
-                "입찰 상태: 입찰 완료"
+        priceLiveData.observe(viewLifecycleOwner) { price ->
+            tvCurrentPrice.text = "현재가: ${String.format("%,d원", price)}"
 
-            item.currentPrice == null ->
-                "입찰 상태: 입찰 없음"
+            val now = Date()
 
-            else ->
-                "입찰 상태: 입찰 진행 중"
-        }
+            tvBidStatus.text = when {
+                item.deadline != null && item.deadline.before(now) ->
+                    "입찰 상태: 입찰 완료"
 
-        val dateFormat = java.text.SimpleDateFormat("yyyy.MM.dd HH:mm", Locale.getDefault())
-        tvDeadline.text =
-            item.deadline?.let { "마감일: ${dateFormat.format(it)}" } ?: "마감일: -"
+                item.currentPrice == null ->
+                    "입찰 상태: 입찰 없음"
 
-        // ===== 다이얼로그 생성 =====
-        val dialog = AlertDialog.Builder(requireContext())
-            .setView(dialogView)
-            .setCancelable(true)
-            .create()
-
-        dialog.show()
-
-        // 취소
-        btnCancel.setOnClickListener { dialog.dismiss() }
-
-        // 수정
-        btnSubmit.setOnClickListener {
-            val newTitle = etTitle.text.toString().trim()
-            val newAuthor = etAuthor.text.toString().trim()
-            val newContext = etContext.text.toString().trim()
-
-            if (newTitle.isBlank() || newAuthor.isBlank() || newContext.isBlank()) {
-                Toast.makeText(requireContext(), "모든 항목을 입력해주세요.", Toast.LENGTH_SHORT).show()
-                return@setOnClickListener
+                else ->
+                    "입찰 상태: 입찰 진행 중"
             }
 
-            viewModel.updateItemInfo(
-                itemId = itemId,
-                title = newTitle,
-                author = newAuthor,
-                context = newContext
-            )
+            val dateFormat = java.text.SimpleDateFormat("yyyy.MM.dd HH:mm", Locale.getDefault())
+            tvDeadline.text =
+                item.deadline?.let { "마감일: ${dateFormat.format(it)}" } ?: "마감일: -"
 
-            // 결과 한 번만 관찰
-            val observer = object : androidx.lifecycle.Observer<Boolean> {
-                override fun onChanged(success: Boolean) {
-                    if (success) {
-                        Toast.makeText(requireContext(), "수정 완료", Toast.LENGTH_SHORT).show()
-                        viewModel.fetchMyInfo(userId) // ⭐ 리스트 즉시 갱신
-                    } else {
-                        Toast.makeText(requireContext(), "수정 실패", Toast.LENGTH_SHORT).show()
-                    }
-                    dialog.dismiss()
-                    viewModel.operationResult.removeObserver(this)
+            // ===== 다이얼로그 생성 =====
+            val dialog = AlertDialog.Builder(requireContext())
+                .setView(dialogView)
+                .setCancelable(true)
+                .create()
+
+            dialog.show()
+
+            // 취소
+            btnCancel.setOnClickListener { dialog.dismiss() }
+
+            // 수정
+            btnSubmit.setOnClickListener {
+                val newTitle = etTitle.text.toString().trim()
+                val newAuthor = etAuthor.text.toString().trim()
+                val newContext = etContext.text.toString().trim()
+
+                if (newTitle.isBlank() || newAuthor.isBlank() || newContext.isBlank()) {
+                    Toast.makeText(requireContext(), "모든 항목을 입력해주세요.", Toast.LENGTH_SHORT).show()
+                    return@setOnClickListener
                 }
+
+                viewModel.updateItemInfo(
+                    itemId = itemId,
+                    title = newTitle,
+                    author = newAuthor,
+                    context = newContext
+                )
+
+                // 결과 한 번만 관찰
+                val observer = object : androidx.lifecycle.Observer<Boolean> {
+                    override fun onChanged(success: Boolean) {
+                        if (success) {
+                            Toast.makeText(requireContext(), "수정 완료", Toast.LENGTH_SHORT).show()
+                            viewModel.fetchMyInfo(userId) // ⭐ 리스트 즉시 갱신
+                        } else {
+                            Toast.makeText(requireContext(), "수정 실패", Toast.LENGTH_SHORT).show()
+                        }
+                        dialog.dismiss()
+                        viewModel.operationResult.removeObserver(this)
+                    }
+                }
+                viewModel.operationResult.observe(viewLifecycleOwner, observer)
             }
-            viewModel.operationResult.observe(viewLifecycleOwner, observer)
         }
     }
 }
-

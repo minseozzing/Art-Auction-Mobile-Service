@@ -43,7 +43,7 @@ class AuctionFragment
         binding.auctionRecyclerView.apply {
             adapter = auctionListAdapter
             layoutManager = LinearLayoutManager(menuActivity)
-            setHasFixedSize(true)
+            setHasFixedSize(false)
         }
 
         // LiveData 관찰
@@ -63,7 +63,19 @@ class AuctionFragment
 
     private fun registerObserve() {
         auctionViewModel.itemList.observe(viewLifecycleOwner) { list ->
-            auctionListAdapter.submitList(list)
+
+            // 서버에서 전달 받은 경매 목록 먼저 세팅
+            auctionListAdapter.submitList(list.toList())
+
+            // 그 다음 각 아이템에 대해서 FireBase 가격 구독(실시간 가격 변동 반영)
+            list.forEach { item ->
+                auctionViewModel.observeCurrentPrice(item.itemId!!)
+            }
+        }
+
+        // FireBase 실시간 가격 반영
+        auctionViewModel.currentPrice.observe(viewLifecycleOwner) { (itemId, price) ->
+            auctionListAdapter.updateCurrentPrice(itemId, price)
         }
     }
 }

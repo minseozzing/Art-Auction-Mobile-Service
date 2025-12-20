@@ -7,6 +7,7 @@ import com.ssafy.ssafyfinalproject.dto.Cash
 import com.ssafy.ssafyfinalproject.dto.Item
 import com.ssafy.ssafyfinalproject.dto.ItemReview
 import com.ssafy.ssafyfinalproject.dto.MyInfoDto
+import com.ssafy.ssafyfinalproject.secondActivity.repository.AuctionPriceRepository
 import com.ssafy.ssafyfinalproject.secondActivity.repository.MyPageRepository
 import com.ssafy.ssafyfinalproject.secondActivity.service.MyInfoService
 import kotlinx.coroutines.Dispatchers
@@ -22,6 +23,9 @@ class MyPageViewModel : ViewModel() {
         val service = ApplicationClass.retrofit.create(MyInfoService::class.java)
         MyPageRepository(service)
     }
+
+    // 중복 구독 방지
+    private val observedRegistItemIds = mutableSetOf<Int>()
 
     private val _myInfo = MutableLiveData<MyInfoDto?>()
     val myInfo: LiveData<MyInfoDto?> = _myInfo
@@ -79,6 +83,12 @@ class MyPageViewModel : ViewModel() {
                         buyUserId = dto.buyUserId
                     )
                 }
+
+                // FireBase에 가격 정보 실시간 구독하기
+                _registList.value?.forEach { item ->
+                    observeRegistItemPrice(item.itemId!!)
+                }
+
                 _error.value = null
                 Log.d(TAG, "fetchMyInfo success: $response")
             }.onFailure { t ->
@@ -90,6 +100,37 @@ class MyPageViewModel : ViewModel() {
             }
         }
     }
+
+    /**
+     * 등록한 경매 아이템의 currentPrice만 실시간 반영
+     */
+    fun observeRegistItemPrice(itemId: Int) {
+
+        // 🔥 이미 구독 중이면 다시 붙이지 않음
+        if (observedRegistItemIds.contains(itemId)) return
+        observedRegistItemIds.add(itemId)
+
+        // itemId에 따른 FireBase RealTime을 통한 실시간 가격 변동 사항을 가져온다.
+        AuctionPriceRepository
+            .observePrice(itemId)
+            .observeForever { price ->
+
+                // 본인이 등록한 경매 물품 가져오기
+                val currentList = _registList.value ?: return@observeForever
+
+                // 거기서 해당 아이템의 가격만 변경
+                val updatedList = currentList.map { item ->
+                    if (item.itemId == itemId) {
+                        item.copy(currentPrice = price)
+                    } else {
+                        item
+                    }
+                }
+
+                _registList.postValue(updatedList)
+            }
+    }
+
     fun updateItemInfo(itemId: Int, title: String, author: String, context: String) {
         viewModelScope.launch {
             val ok = withContext(Dispatchers.IO) {
@@ -230,5 +271,12 @@ class MyPageViewModel : ViewModel() {
             _operationResult.value = ok
             _fetchedReview.value = null
         }
+    }
+
+    override fun onCleared() {
+        super.onCleared()
+
+        observedRegistItemIds.clear()
+        AuctionPriceRepository.clearAll()
     }
 }
