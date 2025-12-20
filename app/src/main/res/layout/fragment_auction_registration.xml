@@ -1,42 +1,38 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+<androidx.core.widget.NestedScrollView
+    xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
-    xmlns:tools="http://schemas.android.com/tools"
-    android:id="@+id/scrollAuction"
+    android:id="@+id/scrollRoot"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/purple_50"
     android:fillViewport="true"
-    android:overScrollMode="never"
-    android:scrollbars="none"
-    tools:context=".secondActivity.fragment.AuctionRegistrationFragment">
+    android:scrollbars="none">
 
     <androidx.constraintlayout.widget.ConstraintLayout
+        android:id="@+id/rootAuction"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:padding="16dp">
+        android:background="@color/purple_50">
 
-        <!-- 판매 물건 / 사진 등록 영역 (비율: 16:9) -->
+        <!-- 판매 물건 / 사진 등록 영역 -->
         <ImageButton
             android:id="@+id/ibtn_auction"
             android:layout_width="0dp"
-            android:layout_height="0dp"
-            android:layout_marginTop="16dp"
+            android:layout_height="200dp"
             android:background="@android:color/darker_gray"
             android:contentDescription="판매 물건 이미지"
-            android:scaleType="centerCrop"
+            android:scaleType="fitXY"
             android:src="@drawable/placeholder"
             app:layout_constraintTop_toTopOf="parent"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintDimensionRatio="16:9" />
+            app:layout_constraintEnd_toEndOf="parent" />
 
         <!-- 제목 -->
         <EditText
             android:id="@+id/et_auction_title"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
+            android:layout_marginTop="8dp"
             android:hint="제목"
             app:layout_constraintTop_toBottomOf="@id/ibtn_auction"
             app:layout_constraintStart_toStartOf="parent"
@@ -47,7 +43,7 @@
             android:id="@+id/et_auction_author"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
+            android:layout_marginTop="4dp"
             android:hint="저자"
             app:layout_constraintTop_toBottomOf="@id/et_auction_title"
             app:layout_constraintStart_toStartOf="parent"
@@ -58,7 +54,7 @@
             android:id="@+id/et_auction_start_price"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
+            android:layout_marginTop="4dp"
             android:hint="가격"
             android:inputType="number"
             app:layout_constraintTop_toBottomOf="@id/et_auction_author"
@@ -69,12 +65,15 @@
         <EditText
             android:id="@+id/et_auction_description"
             android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
+            android:layout_height="112dp"
+            android:layout_marginTop="6dp"
             android:hint="설명"
             android:gravity="top"
-            android:minLines="3"
             android:inputType="textMultiLine"
+            android:maxLines="6"
+            android:scrollbars="vertical"
+            android:isScrollContainer="true"
+            android:overScrollMode="always"
             app:layout_constraintTop_toBottomOf="@id/et_auction_start_price"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintEnd_toEndOf="parent" />
@@ -83,15 +82,12 @@
         <Button
             android:id="@+id/btn_auction_register"
             android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            android:layout_marginBottom="16dp"
+            android:layout_height="48dp"
+            android:layout_marginTop="10dp"
             android:text="등록하기"
             app:layout_constraintTop_toBottomOf="@id/et_auction_description"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintBottom_toBottomOf="parent" />
+            app:layout_constraintEnd_toEndOf="parent" />
 
     </androidx.constraintlayout.widget.ConstraintLayout>
-
 </androidx.core.widget.NestedScrollView>

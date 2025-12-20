@@ -7,21 +7,21 @@ import android.graphics.BitmapFactory
 import android.net.Uri
 import android.os.Bundle
 import android.util.Log
+import android.view.MotionEvent
 import android.view.View
 import android.widget.Toast
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.core.view.ViewCompat
-import androidx.core.view.WindowInsetsCompat
 import androidx.fragment.app.viewModels
+import androidx.lifecycle.lifecycleScope
 import com.ssafy.ssafyfinalproject.R
 import com.ssafy.ssafyfinalproject.ai.Helper
 import com.ssafy.ssafyfinalproject.baseCode.base.BaseFragment
 import com.ssafy.ssafyfinalproject.databinding.FragmentAuctionRegistrationBinding
-import com.ssafy.ssafyfinalproject.dto.Item
 import com.ssafy.ssafyfinalproject.secondActivity.activity.MenuActivity
 import com.ssafy.ssafyfinalproject.secondActivity.viewModel.AuctionViewModel
 import com.ssafy.ssafyfinalproject.util.HttpStatus
+import kotlinx.coroutines.launch
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.MultipartBody
 import okhttp3.RequestBody.Companion.toRequestBody
@@ -36,25 +36,24 @@ class AuctionRegistrationFragment :
 
     private lateinit var menuActivity: MenuActivity
     private val auctionViewModel: AuctionViewModel by viewModels()
-    private var imeVisible = false
     private var selectedImageUri: Uri? = null
 
-    private val pickMedia = registerForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
-        if (uri != null) {
-            Log.d(TAG, "PhotoPicker, Selected URI Auction Item $uri")
+    private val pickMedia =
+        registerForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
+            if (uri != null) {
+                Log.d(TAG, "PhotoPicker, Selected URI Auction Item $uri")
 
-            // 나중에 서버 전송/사용을 위해 문자열로 저장
-            selectedImageUri = uri
+                selectedImageUri = uri
 
-            // 이미지 버튼에 가져온 사진 표기
-            binding.ibtnAuction.setImageURI(uri)
+                // 이미지 버튼에 가져온 사진 표기
+                binding.ibtnAuction.setImageURI(uri)
 
-            // 이미지가 선택된 즉시 AI 분석 시작
-            startArtworkAnalysis(uri)
-        } else {
-            Log.d(TAG, "PhotoPicker, No media selected")
+                // 이미지가 선택된 즉시 AI 분석 시작
+                startArtworkAnalysis(uri)
+            } else {
+                Log.d(TAG, "PhotoPicker, No media selected")
+            }
         }
-    }
 
     @SuppressLint("ClickableViewAccessibility")
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
@@ -62,14 +61,16 @@ class AuctionRegistrationFragment :
 
         menuActivity = requireActivity() as MenuActivity
 
-        // IME(키보드) 보이는지 감지
-        ViewCompat.setOnApplyWindowInsetsListener(binding.scrollAuction) { v, insets ->
-            imeVisible = insets.isVisible(WindowInsetsCompat.Type.ime())
-            insets
-        }
+        binding.etAuctionDescription.setOnTouchListener { v, event ->
+            // EditText 스크롤 중에는 부모(NestedScrollView)가 터치 가로채지 못하게
+            v.parent.requestDisallowInterceptTouchEvent(true)
 
-        // 키보드 안 보일 때는 스크롤 터치 막기
-        binding.scrollAuction.setOnTouchListener { _, _ -> !imeVisible }
+            // 손을 떼면 다시 부모에게 터치 허용
+            if (event.action == MotionEvent.ACTION_UP) {
+                v.parent.requestDisallowInterceptTouchEvent(false)
+            }
+            false
+        }
 
         binding.ibtnAuction.setOnClickListener {
             pickMedia.launch(
@@ -83,41 +84,39 @@ class AuctionRegistrationFragment :
 
         // 서버 응답 코드 관찰
         observeRegisterResult()
-
-        // AI 초기화: 엔진 초기화가 필요함
-        initializeAI()
-    }
-
-    private fun initializeAI() {
-        // Helper 클래스의 초기화 메서드 호출
-        Helper.initialize(requireContext()) { message ->
-            Log.d(TAG, "AI Initialization: $message")
-            if (message.contains("모델 파일이 존재하지 않습니다")) {
-                Toast.makeText(requireContext(), "AI 모델 파일이 존재하지 않습니다.", Toast.LENGTH_SHORT).show()
-            }
-        }
     }
 
     private fun startArtworkAnalysis(uri: Uri) {
-        // Uri에서 Bitmap으로 변환
-        val bitmap = uriToBitmap(uri)
+        val bitmap = uriToBitmap(uri) ?: return
 
-        // 이미지를 선택하고, 해당 이미지를 통해 바로 AI 분석 시작
-        Helper.analyzeArtwork("이 작품에 대한 분석을 시작합니다.", { partialResult, done ->
-            if (done) {
-                // 분석 완료 후 결과를 UI에 반영
-                Log.d(TAG, "분석 완료: $partialResult")  // 로그 찍기
+        Helper.analyzeArtwork(
+            "이 작품을 분석해줘",
+            bitmap
+        ) { result ->
 
-                // 분석된 가격을 `etAuctionStartPrice`에 반영
-                binding.etAuctionStartPrice.setText(partialResult)  // 예시로 분석 결과를 가격에 반영
+            viewLifecycleOwner.lifecycleScope.launch {
+                val trimmed = result.trim()
 
-                // 분석된 설명을 `etAuctionDescription`에 반영
-                binding.etAuctionDescription.setText(partialResult)  // 예시로 분석 결과를 설명에 반영
+                // 🔥 문자열 맨 끝에 붙은 숫자 덩어리 = 가격
+                val priceMatch = Regex("(\\d+)$").find(trimmed)
 
-                // 분석 결과를 Toast로 표시
-                Toast.makeText(requireContext(), "분석 완료: $partialResult", Toast.LENGTH_SHORT).show()
+                if (priceMatch != null) {
+                    val price = priceMatch.value
+                    val descriptionText = trimmed
+                        .removeSuffix(price)
+                        .trim()
+
+                    binding.etAuctionDescription.setText(descriptionText)
+                    binding.etAuctionStartPrice.setText(price)
+                } else {
+                    // 숫자를 못 찾으면 전부 설명으로 처리
+                    binding.etAuctionDescription.setText(trimmed)
+                    Log.w(TAG, "가격 파싱 실패: $trimmed")
+                }
+
+                Toast.makeText(requireContext(), "AI 분석 완료", Toast.LENGTH_SHORT).show()
             }
-        }, null, bitmap)  // 여기에 bitmap을 넘겨줘야 이미지 분석이 시작됨
+        }
     }
 
     private fun registerAuction() {

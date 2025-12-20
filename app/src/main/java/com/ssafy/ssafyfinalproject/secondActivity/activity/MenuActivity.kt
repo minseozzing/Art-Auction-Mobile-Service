@@ -21,6 +21,7 @@ import androidx.activity.OnBackPressedCallback
 import androidx.activity.viewModels
 import androidx.annotation.OptIn
 import androidx.lifecycle.Observer
+import androidx.lifecycle.lifecycleScope
 import androidx.navigation.findNavController
 import androidx.navigation.ui.AppBarConfiguration
 import androidx.navigation.ui.setupActionBarWithNavController
@@ -31,11 +32,16 @@ import com.google.android.material.badge.BadgeUtils
 import com.google.android.material.badge.ExperimentalBadgeUtils
 import com.ssafy.ssafyfinalproject.ApplicationClass
 import com.ssafy.ssafyfinalproject.R
+import com.ssafy.ssafyfinalproject.ai.Helper
 import com.ssafy.ssafyfinalproject.baseCode.base.BaseActivity
 import com.ssafy.ssafyfinalproject.databinding.ActivityMenuBinding
 import com.ssafy.ssafyfinalproject.dto.ItemReview
 import com.ssafy.ssafyfinalproject.secondActivity.viewModel.AuctionViewModel
 import com.ssafy.ssafyfinalproject.secondActivity.viewModel.MyPageViewModel
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import okhttp3.Dispatcher
 
 private const val TAG = "MenuActivity_싸피"
 
@@ -45,18 +51,36 @@ class MenuActivity :
     private val viewModel: MyPageViewModel by viewModels()
     private val auctionViewModel: AuctionViewModel by viewModels()
 
-    private var notificationBadge: BadgeDrawable? = null
-
     // 포그라운드 NFC 태깅용 Adapter
     private var nAdapter: NfcAdapter? = null
 
     // 리뷰 다이얼로그 떠 있는 동안 연속 태깅 방지용
     private var currentDialog: androidx.appcompat.app.AlertDialog? = null
 
+    override fun onResume() {
+        super.onResume()
+
+        val adapter = nAdapter ?: return
+
+        // 앱이 켜진 상태에서 NFC 태깅 처리
+        adapter.enableReaderMode(
+            this,
+            { tag -> handleTag(tag) },
+            NfcAdapter.FLAG_READER_NFC_A or
+                    NfcAdapter.FLAG_READER_NFC_B or
+                    NfcAdapter.FLAG_READER_NFC_F or
+                    NfcAdapter.FLAG_READER_NFC_V,
+            null
+        )
+    }
+    
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        // 🔒 로그인 정보 없으면 MenuActivity 진입 자체를 막는다
+        // 온 디바이스 AI 모델 초기화 작업
+        initOnDeviceAI()
+
+        // 로그인 정보 없으면 MenuActivity 진입 자체를 막는다
         val pref = getSharedPreferences("login_pref", Context.MODE_PRIVATE)
         if (pref.getString("userId", null).isNullOrBlank()) {
             finish()
@@ -95,22 +119,21 @@ class MenuActivity :
         // MainActivity / LoginFragment에서 전달된 NFC 데이터 처리
         handleLaunchIntent(intent)
     }
+    
+    private fun initOnDeviceAI() {
+        lifecycleScope.launch(Dispatchers.Default) {
+            try {
+                Helper.initialize(applicationContext)
 
-    override fun onResume() {
-        super.onResume()
+                Log.d(TAG, "On-device AI initialized")
+            } catch (e : Exception) {
+                Log.e(TAG, "AI init failed", e)
 
-        val adapter = nAdapter ?: return
-
-        // 앱이 켜진 상태에서 NFC 태깅 처리
-        adapter.enableReaderMode(
-            this,
-            { tag -> handleTag(tag) },
-            NfcAdapter.FLAG_READER_NFC_A or
-                    NfcAdapter.FLAG_READER_NFC_B or
-                    NfcAdapter.FLAG_READER_NFC_F or
-                    NfcAdapter.FLAG_READER_NFC_V,
-            null
-        )
+                withContext(Dispatchers.Main) {
+                    Toast.makeText(this@MenuActivity, "AI 모델 초기화 실패", Toast.LENGTH_LONG).show()
+                }
+            }
+        }
     }
 
     override fun onPause() {
@@ -177,13 +200,13 @@ class MenuActivity :
             return
         }
 
-        // ✅ userId가 같이 오면 → 리뷰 X / 수령 처리
+        // userId가 같이 오면 → 리뷰 X / 수령 처리
         if (!userId.isNullOrBlank()) {
             handleItemWithUser(itemIdInt, userId)
             return
         }
 
-        // ✅ itemId만 오면 → 리뷰 다이얼로그
+        // itemId만 오면 → 리뷰 다이얼로그
         showReviewDialog(itemIdInt)
     }
 
