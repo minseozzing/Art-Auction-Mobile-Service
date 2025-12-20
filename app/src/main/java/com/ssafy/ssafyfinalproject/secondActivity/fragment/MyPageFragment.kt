@@ -42,6 +42,7 @@ import com.ssafy.ssafyfinalproject.util.UserRank
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.MultipartBody
 import okhttp3.RequestBody.Companion.toRequestBody
+import java.util.Date
 import java.util.Locale
 
 
@@ -479,9 +480,18 @@ class MyPageFragment : BaseFragment<FragmentMyPageBinding>(FragmentMyPageBinding
             item.currentPrice?.let { "현재가: ${String.format("%,d원", it)}" }
                 ?: "현재가: 없음"
 
-        tvBidStatus.text =
-            if (item.currentPrice == null) "입찰 상태: 입찰 없음"
-            else "입찰 상태: 입찰 진행 중"
+        val now = Date()
+
+        tvBidStatus.text = when {
+            item.deadline != null && item.deadline.before(now) ->
+                "입찰 상태: 입찰 완료"
+
+            item.currentPrice == null ->
+                "입찰 상태: 입찰 없음"
+
+            else ->
+                "입찰 상태: 입찰 진행 중"
+        }
 
         val dateFormat = java.text.SimpleDateFormat("yyyy.MM.dd HH:mm", Locale.getDefault())
         tvDeadline.text =
