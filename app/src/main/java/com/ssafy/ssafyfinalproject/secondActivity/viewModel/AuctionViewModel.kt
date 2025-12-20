@@ -10,6 +10,7 @@ import kotlinx.coroutines.launch
 import okhttp3.MultipartBody
 import retrofit2.HttpException
 import retrofit2.Response
+import com.ssafy.ssafyfinalproject.secondActivity.repository.AuctionPriceRepository
 
 private const val TAG = "AuctionViewModel_싸피"
 
@@ -134,5 +135,52 @@ class AuctionViewModel : ViewModel() {
                 _bidStatusCode.value = -1
             }
         }
+    }
+
+    // 중복 구독 방지
+    private val observingItemIds = mutableSetOf<Int>()
+
+    // FireBase로 관리 되게 한
+    // 경매 물품 조회에서 사용
+    // itemId에 대한 가격
+    private val _currentPrice = MutableLiveData<Pair<Int, Long>>()
+
+    // LiveData를 읽기 전용 LiveData로 변환
+    val currentPrice: LiveData<Pair<Int, Long>>
+        get() = _currentPrice
+
+    // FireBase를 이용한 실시간 가격 구독 설정
+    fun observeCurrentPrice(itemId: Int) {
+
+        if (observingItemIds.contains(itemId)) return
+        observingItemIds.add(itemId)
+
+        AuctionPriceRepository
+            .observePrice(itemId)
+            .observeForever { price ->
+                // itemId에 따른 price로 설정
+                // key : itemId, value : price
+                _currentPrice.value = itemId to price
+            }
+    }
+
+    // 상세 화면 전용 Firebase 현재가
+    private val _detailCurrentPrice = MutableLiveData<Long>()
+    val detailCurrentPrice: LiveData<Long> get() = _detailCurrentPrice
+
+    //  상세 화면에서 사용하는 Firebase 실시간 가격 구독
+    fun observeDetailCurrentPrice(itemId: Int) {
+        AuctionPriceRepository
+            .observePrice(itemId)
+            .observeForever { price ->
+                _detailCurrentPrice.value = price
+            }
+    }
+
+    override fun onCleared() {
+        super.onCleared()
+
+        // Firebase 리스너 전체 정리
+        AuctionPriceRepository.clearAll()
     }
 }

@@ -43,6 +43,10 @@ class AuctionBiddingFragment :
         // 서버에서 item 불러오기
         auctionViewModel.getSelectedItem(itemId)
 
+        // Firebase 실시간 가격 구독
+        auctionViewModel.observeDetailCurrentPrice(itemId)
+
+
         // UI 업데이트
         auctionViewModel.selectedItem.observe(viewLifecycleOwner) { item ->
 
@@ -58,15 +62,13 @@ class AuctionBiddingFragment :
             // 오버레이 제목
             binding.tvImageTitleOverlay.text = item.title
 
+            // 제일 처음 초기값만 사용
+            binding.tvCurrentPrice.text =
+                "₩ ${String.format("%,d", item.currentPrice)}"
 
             // 제목 / 작가
             binding.tvTitle.text = item.title
             binding.tvAuthor.text = item.author
-
-            // 현재 가격
-            binding.tvCurrentPrice.text = "₩ ${String.format("%,d", item.currentPrice)}"
-
-
 
             // 마감 시간
             val dateFormat = SimpleDateFormat("yyyy.MM.dd HH:mm", Locale.getDefault()).apply {
@@ -79,6 +81,12 @@ class AuctionBiddingFragment :
 
             // 설명
             binding.tvDescription.text = item.context
+        }
+
+        // 실시간 가격 변동 반영
+        auctionViewModel.detailCurrentPrice.observe(viewLifecycleOwner) { price ->
+            binding.tvCurrentPrice.text =
+                "₩ ${String.format("%,d", price)}"
         }
 
         binding.btnPlaceBid.setOnClickListener {

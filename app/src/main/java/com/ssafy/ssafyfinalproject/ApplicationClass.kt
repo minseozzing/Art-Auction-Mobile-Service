@@ -2,6 +2,8 @@ package com.ssafy.ssafyfinalproject
 
 import android.app.Application
 import android.util.Log
+import com.google.firebase.FirebaseApp
+import com.google.firebase.database.FirebaseDatabase
 import com.google.gson.Gson
 import com.google.gson.GsonBuilder
 import kotlinx.coroutines.CoroutineScope
@@ -13,6 +15,7 @@ import retrofit2.Retrofit
 import retrofit2.converter.gson.GsonConverterFactory
 import java.util.concurrent.TimeUnit
 
+private const val TAG = "ApplicationClass_싸피"
 class ApplicationClass : Application(){
 
 
@@ -37,6 +40,11 @@ class ApplicationClass : Application(){
 
     override fun onCreate() {
         super.onCreate()
+
+        FirebaseApp.initializeApp(this)
+
+        val dbUrl = FirebaseDatabase.getInstance().reference.toString()
+        Log.d(TAG, "DB URL = $dbUrl")
 
         val client: OkHttpClient = OkHttpClient.Builder()
             .connectTimeout(10, TimeUnit.SECONDS)
