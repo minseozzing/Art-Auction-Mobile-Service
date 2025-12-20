@@ -5,6 +5,7 @@ import android.graphics.Bitmap
 import android.os.Handler
 import android.os.Looper
 import android.util.Log
+import android.widget.Toast
 import com.google.mediapipe.framework.image.BitmapImageBuilder
 import com.google.mediapipe.tasks.genai.llminference.LlmInference
 import com.google.mediapipe.tasks.genai.llminference.LlmInferenceSession
@@ -20,10 +21,15 @@ private const val TAG = "Helper_싸피"
 
 object Helper {
     private var engine: LlmInference? = null
+    private lateinit var appContext: Context
+
+    private var isProcessing = false
 
     // 초기화
     fun initialize(context: Context) {
         if (engine != null) return
+
+        appContext = context.applicationContext
 
         val modelFile = File(context.filesDir, MODEL_FILE_NAME)
         require(modelFile.exists()) { "모델 파일 없음" }
@@ -46,10 +52,39 @@ object Helper {
         image: Bitmap?,
         onResult: (String) -> Unit
     ) {
-        val engine = engine ?: run {
-            Log.e(TAG, "Engine not initialized")
+        // AI가 작업 중 다른 작업 오지 못 하게 막기
+        if (isProcessing) {
+            Handler(Looper.getMainLooper()).post {
+                Toast.makeText(
+                    appContext,
+                    "이전 분석이 진행 중입니다. 잠시만 기다려주세요.",
+                    Toast.LENGTH_SHORT
+                ).show()
+            }
             return
         }
+
+        val engine = engine ?: run {
+            Log.w(TAG, "AI engine not ready")
+
+            Handler(Looper.getMainLooper()).post {
+                Toast.makeText(
+                    appContext,
+                    "온 디바이스 AI가 준비 중입니다.잠시 후 다시 이미지를 선택해주세요.",
+                    Toast.LENGTH_SHORT
+                ).show()
+            }
+            return
+        }
+
+        // AI가 작업 중 다른 작업 오지 못 하게 막기
+        isProcessing = true
+
+        Toast.makeText(
+            appContext,
+            "온 디바이스 AI가 분석 중 입니다. 잠시만 기다려주세요.",
+            Toast.LENGTH_SHORT
+        ).show()
 
         val session = LlmInferenceSession.createFromOptions(
             engine,
@@ -66,7 +101,10 @@ object Helper {
         )
 
         session.addQueryChunk(buildArtworkPrompt(prompt))
-        session.addImage(BitmapImageBuilder(image).build())
+
+        if (image != null) {
+            session.addImage(BitmapImageBuilder(image).build())
+        }
 
         val buffer = StringBuilder()
 
@@ -83,6 +121,7 @@ object Helper {
                 }
 
                 session.close()
+                isProcessing = false
             }
         }
     }
