@@ -11,12 +11,15 @@ import com.ssafy.ssafyfinalproject.dto.Login
 import com.ssafy.ssafyfinalproject.dto.SignUp
 import com.ssafy.ssafyfinalproject.firstActivity.repository.UserRepository
 import com.ssafy.ssafyfinalproject.firstActivity.service.UserService
+import com.ssafy.ssafyfinalproject.util.AuthManager
 import com.ssafy.ssafyfinalproject.util.HttpStatus
 import kotlinx.coroutines.launch
 
 private const val TAG = "UserViewModel_싸피"
 
 class UserViewModel : ViewModel() {
+
+    private val authManager = ApplicationClass.authManager // 전역 객체 참조
 
     private val repository: UserRepository by lazy {
         val service = ApplicationClass.retrofit.create(UserService::class.java)
@@ -34,19 +37,27 @@ class UserViewModel : ViewModel() {
     val signUpResult: LiveData<Int?> get() = _signUpResult
 
 
+    // 일반 로그인
+    // UserViewModel.kt 내 로그인 로직 예시
     fun login(login: Login) {
         viewModelScope.launch {
             runCatching {
                 repository.login(login)
-            }.onSuccess { isSuccess ->
-                _loginResult.value = if(isSuccess) {
-                    userId = login.userId  // 로그인 성공 시 ViewModel에 userId 저장
-                    HttpStatus.OK
-                } else HttpStatus.BAD_REQUEST
-                Log.d(TAG, "login success = $isSuccess")
-            }.onFailure { e ->
-                _loginResult.value = HttpStatus.BAD_REQUEST
-                Log.d(TAG, "login error = ${e.message}")
+            }.onSuccess { response ->
+                if (response.isSuccessful) {
+                    // 서버 응답 body에서 "accessToken" 키값 추출
+                    val token = response.body()?.get("accessToken")
+                    token?.let {
+                        // 기기에 토큰 저장 (이 시점부터 Interceptor가 동작함)
+                        authManager.saveAccessToken(it)
+                        this@UserViewModel.userId = login.userId // 여기서 입력한 ID를 저장!
+                        _loginResult.value = HttpStatus.OK
+                    }
+                } else {
+                    _loginResult.value = HttpStatus.UNAUTHORIZED
+                }
+            }.onFailure {
+                _loginResult.value = HttpStatus.NETWORK_ERROR
             }
         }
     }

@@ -52,17 +52,15 @@ class LoginFragment :
                     // SharedPreferences에 userId 저장
                     val sharedPref = mainActivity.getSharedPreferences("login_pref", Context.MODE_PRIVATE)
                     with(sharedPref.edit()) {
-                        putString("userId", viewModel.userId) // viewModel에 userId가 있다고 가정
+                        // 만약 viewModel.userId가 null이라면 입력했던 ID를 대신 넣습니다.
+                        val idToSave = viewModel.userId ?: binding.etId.text.toString()
+                        putString("userId", idToSave)
                         apply()
                     }
 
 
                     val intent = Intent(mainActivity, MenuActivity::class.java)
-
-
                     startActivity(intent)
-
-
                     requireActivity().finish()
                 }
                 HttpStatus.BAD_REQUEST ->{

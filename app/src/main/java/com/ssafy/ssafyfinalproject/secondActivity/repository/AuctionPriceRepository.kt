@@ -15,6 +15,7 @@ object AuctionPriceRepository {
     private val auctionRef: DatabaseReference =
         FirebaseDatabase
             .getInstance("https://museauction-default-rtdb.firebaseio.com")
+//            .getInstance("https://myfirebasechat-457dd-default-rtdb.firebaseio.com")
             .getReference("items")
 
     // itemId → LiveData<현재가>
@@ -41,12 +42,16 @@ object AuctionPriceRepository {
                                 ?.toLong()
                             ?: 0L
 
+
                     Log.d(
                         TAG,
                         "itemId=$itemId snapshot=${snapshot.value} price=$price"
                     )
 
-                    liveData.postValue(price)
+                    // ❗ price가 null이면 postValue 하지 않음
+                    if (price != 0L) {
+                        liveData.postValue(price)
+                    }
                 }
 
                 override fun onCancelled(error: DatabaseError) {

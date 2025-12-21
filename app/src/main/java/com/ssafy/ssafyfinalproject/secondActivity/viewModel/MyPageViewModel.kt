@@ -56,13 +56,14 @@ class MyPageViewModel : ViewModel() {
                 _myInfo.value = response
                 // DTO -> Adapter용 모델 매핑
                 _successfulList.value = response.successfulBidList.map { dto ->
+                    val old = _registList.value?.find { it.itemId == dto.itemId }
                    Item(
                         itemId = dto.itemId,
                         registerUserId = dto.registerUserId ?: "",
                         image = dto.image,
                         title = dto.title,
                         startPrice = dto.startPrice,
-                        currentPrice = dto.currentPrice,
+                       currentPrice = old?.currentPrice ?: dto.currentPrice,
                         author = dto.author,
                         context = dto.context,
                         deadline = dto.deadline,

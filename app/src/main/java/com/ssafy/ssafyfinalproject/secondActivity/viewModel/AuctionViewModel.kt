@@ -48,6 +48,14 @@ class AuctionViewModel : ViewModel() {
             }
         }
     }
+    fun updatePrice(itemId: Int, price: Long) {
+        val list = _itemList.value?.toMutableList() ?: return
+        val index = list.indexOfFirst { it.itemId == itemId }
+        if (index == -1) return
+
+        list[index] = list[index].copy(currentPrice = price)
+        _itemList.value = list
+    }
 
     fun getSelectedItem(itemId: Int) {
         viewModelScope.launch {
