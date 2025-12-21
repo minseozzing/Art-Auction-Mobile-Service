@@ -15,7 +15,7 @@ object AuctionPriceRepository {
     private val auctionRef: DatabaseReference =
         FirebaseDatabase
             .getInstance("https://museauction-default-rtdb.firebaseio.com")
-            .getReference("auction")
+            .getReference("items")
 
     // itemId → LiveData<현재가>
     private val priceLiveDataMap =
