@@ -156,12 +156,16 @@ class MyPageFragment : BaseFragment<FragmentMyPageBinding>(FragmentMyPageBinding
         }
         binding.btnLogout.setOnClickListener {
 
+            // 1. 토큰 삭제
+            ApplicationClass.authManager.clearToken()
+
             val sharedPref =
                 requireActivity().getSharedPreferences("login_pref", Context.MODE_PRIVATE)
             with(sharedPref.edit()) {
                 clear()   // 특정 키만 삭제
                 apply()
             }
+
             Toast.makeText(menuActivity, "로그아웃 완료", Toast.LENGTH_SHORT).show()
             val intent = Intent(requireActivity(), MainActivity::class.java)
             startActivity(intent)
@@ -353,11 +357,15 @@ class MyPageFragment : BaseFragment<FragmentMyPageBinding>(FragmentMyPageBinding
                 }
 
                 // ⭐ 한 번 쓰고 즉시 observer 제거
-                viewModel.fetchedReview.removeObserver(this)
+//                viewModel.fetchedReview.removeObserver(this)
             }
         }
         viewModel.fetchedReview.observe(viewLifecycleOwner, fetchedObserver)
 
+        btnDelete.setOnClickListener {
+            viewModel.deleteReview(itemId, userId)
+            dialog.dismiss()
+        }
         // 취소는 단순히 닫기
         btnCancel.setOnClickListener {
             dialog.dismiss()
@@ -418,6 +426,7 @@ class MyPageFragment : BaseFragment<FragmentMyPageBinding>(FragmentMyPageBinding
 
         // 다이얼로그가 어떤 방식으로든 닫힐 때 observer 안전 정리
         dialog.setOnDismissListener {
+            viewModel.clearReview()
             viewModel.fetchedReview.removeObserver(fetchedObserver)
         }
     }
