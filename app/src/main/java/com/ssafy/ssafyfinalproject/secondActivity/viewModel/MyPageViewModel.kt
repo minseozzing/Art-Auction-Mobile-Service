@@ -225,6 +225,7 @@ class MyPageViewModel : ViewModel() {
                     null
                 }
             }
+            Log.d(TAG, "loadReviewByItemAndUser: ${result}")
             _fetchedReview.value = result
         }
     }
@@ -272,6 +273,11 @@ class MyPageViewModel : ViewModel() {
             _operationResult.value = ok
             _fetchedReview.value = null
         }
+    }
+
+    fun clearReview() {
+        _fetchedReview.value = null
+        _operationResult.value = false // 결과값도 초기화
     }
 
     override fun onCleared() {

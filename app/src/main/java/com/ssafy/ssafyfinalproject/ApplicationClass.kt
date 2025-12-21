@@ -55,7 +55,7 @@ class ApplicationClass : Application() {
 
         // 3. OkHttpClient 설정
         val client: OkHttpClient = OkHttpClient.Builder()
-            .addInterceptor(AuthInterceptor(authManager)) // JWT 자동 첨부 인터셉터
+            .addInterceptor(AuthInterceptor(authManager, this)) // JWT 자동 첨부 인터셉터
             .connectTimeout(10, TimeUnit.SECONDS)
             .readTimeout(30, TimeUnit.SECONDS)
             .writeTimeout(30, TimeUnit.SECONDS)
