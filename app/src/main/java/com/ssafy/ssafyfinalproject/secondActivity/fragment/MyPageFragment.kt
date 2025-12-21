@@ -473,6 +473,56 @@ class MyPageFragment : BaseFragment<FragmentMyPageBinding>(FragmentMyPageBinding
 
         val priceLiveData = AuctionPriceRepository.observePrice(itemId)
 
+        // ===== 다이얼로그 생성 =====
+        val dialog = AlertDialog.Builder(requireContext())
+            .setView(dialogView)
+            .setCancelable(true)
+            .create()
+
+        dialog.show()
+
+        dialog.setOnDismissListener {
+            priceLiveData.removeObservers(viewLifecycleOwner)
+        }
+
+
+        // 취소
+        btnCancel.setOnClickListener { dialog.dismiss() }
+
+        // 수정
+        btnSubmit.setOnClickListener {
+            val newTitle = etTitle.text.toString().trim()
+            val newAuthor = etAuthor.text.toString().trim()
+            val newContext = etContext.text.toString().trim()
+
+            if (newTitle.isBlank() || newAuthor.isBlank() || newContext.isBlank()) {
+                Toast.makeText(requireContext(), "모든 항목을 입력해주세요.", Toast.LENGTH_SHORT).show()
+                return@setOnClickListener
+            }
+
+            viewModel.updateItemInfo(
+                itemId = itemId,
+                title = newTitle,
+                author = newAuthor,
+                context = newContext
+            )
+
+            // 결과 한 번만 관찰
+            val observer = object : androidx.lifecycle.Observer<Boolean> {
+                override fun onChanged(success: Boolean) {
+                    if (success) {
+                        Toast.makeText(requireContext(), "수정 완료", Toast.LENGTH_SHORT).show()
+                        viewModel.fetchMyInfo(userId) // ⭐ 리스트 즉시 갱신
+                    } else {
+                        Toast.makeText(requireContext(), "수정 실패", Toast.LENGTH_SHORT).show()
+                    }
+                    dialog.dismiss()
+                    viewModel.operationResult.removeObserver(this)
+                }
+            }
+            viewModel.operationResult.observe(viewLifecycleOwner, observer)
+        }
+
         priceLiveData.observe(viewLifecycleOwner) { price ->
             tvCurrentPrice.text = "현재가: ${String.format("%,d원", price)}"
 
@@ -493,50 +543,6 @@ class MyPageFragment : BaseFragment<FragmentMyPageBinding>(FragmentMyPageBinding
             tvDeadline.text =
                 item.deadline?.let { "마감일: ${dateFormat.format(it)}" } ?: "마감일: -"
 
-            // ===== 다이얼로그 생성 =====
-            val dialog = AlertDialog.Builder(requireContext())
-                .setView(dialogView)
-                .setCancelable(true)
-                .create()
-
-            dialog.show()
-
-            // 취소
-            btnCancel.setOnClickListener { dialog.dismiss() }
-
-            // 수정
-            btnSubmit.setOnClickListener {
-                val newTitle = etTitle.text.toString().trim()
-                val newAuthor = etAuthor.text.toString().trim()
-                val newContext = etContext.text.toString().trim()
-
-                if (newTitle.isBlank() || newAuthor.isBlank() || newContext.isBlank()) {
-                    Toast.makeText(requireContext(), "모든 항목을 입력해주세요.", Toast.LENGTH_SHORT).show()
-                    return@setOnClickListener
-                }
-
-                viewModel.updateItemInfo(
-                    itemId = itemId,
-                    title = newTitle,
-                    author = newAuthor,
-                    context = newContext
-                )
-
-                // 결과 한 번만 관찰
-                val observer = object : androidx.lifecycle.Observer<Boolean> {
-                    override fun onChanged(success: Boolean) {
-                        if (success) {
-                            Toast.makeText(requireContext(), "수정 완료", Toast.LENGTH_SHORT).show()
-                            viewModel.fetchMyInfo(userId) // ⭐ 리스트 즉시 갱신
-                        } else {
-                            Toast.makeText(requireContext(), "수정 실패", Toast.LENGTH_SHORT).show()
-                        }
-                        dialog.dismiss()
-                        viewModel.operationResult.removeObserver(this)
-                    }
-                }
-                viewModel.operationResult.observe(viewLifecycleOwner, observer)
-            }
         }
     }
 }

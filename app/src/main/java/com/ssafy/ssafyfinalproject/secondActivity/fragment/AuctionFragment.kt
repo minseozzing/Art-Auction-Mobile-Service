@@ -75,7 +75,7 @@ class AuctionFragment
 
         // FireBase 실시간 가격 반영
         auctionViewModel.currentPrice.observe(viewLifecycleOwner) { (itemId, price) ->
-            auctionListAdapter.updateCurrentPrice(itemId, price)
+            auctionViewModel.updatePrice(itemId, price)
         }
     }
 }

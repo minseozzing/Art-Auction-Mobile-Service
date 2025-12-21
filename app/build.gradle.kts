@@ -69,6 +69,8 @@ dependencies {
     androidTestImplementation(libs.androidx.junit)
     androidTestImplementation(libs.androidx.espresso.core)
 
+    // OkHttp Logging (디버깅용)
+    implementation("com.squareup.okhttp3:logging-interceptor:4.10.0")
 
     // 레트로핏
     // https://github.com/square/retrofit
