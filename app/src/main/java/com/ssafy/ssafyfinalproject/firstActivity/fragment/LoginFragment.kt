@@ -63,7 +63,7 @@ class LoginFragment :
                     startActivity(intent)
                     requireActivity().finish()
                 }
-                HttpStatus.BAD_REQUEST ->{
+                HttpStatus.UNAUTHORIZED ->{
                     Toast.makeText(
                         requireActivity(),
                         "아이디, 패스워드를 확인해주세요",
