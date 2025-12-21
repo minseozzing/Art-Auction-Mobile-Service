@@ -21,10 +21,10 @@ class ApplicationClass : Application() {
     companion object {
 
         // 우분투 서버 주소
-//        val SERVER_URL = "http://3.34.136.212:8080/"
+        val SERVER_URL = "http://3.34.136.212:8080/"
 
         // 민서 주소
-       val SERVER_URL = "http://192.168.137.1:8080/"
+//       val SERVER_URL = "http://192.168.137.1:8080/"
 
         // 윤세 주소
 //       val SERVER_URL = "http://192.168.0.4:8080/"

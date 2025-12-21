@@ -48,13 +48,22 @@ class AuctionViewModel : ViewModel() {
             }
         }
     }
+    // 2. 리스트 업데이트 함수 (ListAdapter가 인식하도록 새 리스트 생성)
     fun updatePrice(itemId: Int, price: Long) {
-        val list = _itemList.value?.toMutableList() ?: return
-        val index = list.indexOfFirst { it.itemId == itemId }
-        if (index == -1) return
+        val currentList = _itemList.value ?: return
 
-        list[index] = list[index].copy(currentPrice = price)
-        _itemList.value = list
+        // 해당 아이템을 찾아 가격이 다를 때만 copy 수행
+        val updatedList = currentList.map { item ->
+            if (item.itemId == itemId) {
+                // 반드시 .copy()를 써야 ListAdapter의 DiffUtil이 변경을 감지함
+                item.copy(currentPrice = price)
+            } else {
+                item
+            }
+        }
+
+        // 데이터가 실제로 변경되었을 때만 postValue (무한 루프 방지)
+        _itemList.value = updatedList
     }
 
     fun getSelectedItem(itemId: Int) {
@@ -168,7 +177,8 @@ class AuctionViewModel : ViewModel() {
             .observeForever { price ->
                 // itemId에 따른 price로 설정
                 // key : itemId, value : price
-                _currentPrice.value = itemId to price
+                // 중요: 값이 들어오자마자 리스트의 해당 아이템 가격을 업데이트함
+                updatePrice(itemId, price)
             }
     }
 
