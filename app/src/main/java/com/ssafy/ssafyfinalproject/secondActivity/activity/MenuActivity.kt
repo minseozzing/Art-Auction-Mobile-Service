@@ -23,6 +23,7 @@ import com.ssafy.ssafyfinalproject.databinding.ActivityMenuBinding
 import com.ssafy.ssafyfinalproject.dto.ItemReview
 import com.ssafy.ssafyfinalproject.secondActivity.viewModel.AuctionViewModel
 import com.ssafy.ssafyfinalproject.secondActivity.viewModel.MyPageViewModel
+import com.ssafy.ssafyfinalproject.util.HttpStatus
 import java.io.BufferedReader
 import java.io.BufferedWriter
 import java.io.InputStreamReader
@@ -274,6 +275,20 @@ class MenuActivity :
             if (success) {
                 Toast.makeText(this, "처리 완료", Toast.LENGTH_SHORT).show()
                 currentDialog?.dismiss()
+            }
+        }
+
+        myPageViewModel.receiveStatusCode.observe(this) { code ->
+            when(code) {
+                HttpStatus.OK -> {
+                    Toast.makeText(this, "수령 완료", Toast.LENGTH_SHORT).show()
+
+                    // 미수령 목록 갱신 요청
+                    myPageViewModel.notifyUnreceivedChanged()
+                }
+                HttpStatus.BAD_REQUEST -> {
+                    Toast.makeText(this, "이미 수령된 상품 입니다.", Toast.LENGTH_SHORT).show()
+                }
             }
         }
     }

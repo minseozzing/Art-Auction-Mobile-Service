@@ -292,6 +292,14 @@ class MyPageViewModel : ViewModel() {
         }
     }
 
+    // ===== 미수령 목록 갱신 이벤트 =====
+    private val _unreceivedChanged = MutableLiveData<Unit>()
+    val unreceivedChanged: LiveData<Unit> get() = _unreceivedChanged
+
+    fun notifyUnreceivedChanged() {
+        _unreceivedChanged.value = Unit
+    }
+
     fun clearReview() {
         _fetchedReview.value = null
         _operationResult.value = false // 결과값도 초기화
