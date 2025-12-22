@@ -1,3 +1,7 @@
 package com.ssafy.ssafyfinalproject.dto
 
-data class CurrentPriceNotification()
+data class CurrentPriceNotification(
+    val itemId : Int,
+    val userId : String,
+    val enable : Boolean
+)

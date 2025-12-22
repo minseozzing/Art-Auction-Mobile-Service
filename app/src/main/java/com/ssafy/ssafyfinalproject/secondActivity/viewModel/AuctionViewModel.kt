@@ -11,6 +11,9 @@ import okhttp3.MultipartBody
 import retrofit2.HttpException
 import retrofit2.Response
 import com.ssafy.ssafyfinalproject.secondActivity.repository.AuctionPriceRepository
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.update
 
 private const val TAG = "AuctionViewModel_싸피"
 
@@ -121,7 +124,6 @@ class AuctionViewModel : ViewModel() {
         }
     }
 
-
     // 새 함수: 입찰
     fun placeBid(itemId: Int, userId: String, biddingPrice: Long) {
         viewModelScope.launch {
@@ -196,6 +198,46 @@ class AuctionViewModel : ViewModel() {
                 _detailCurrentPrice.value = price
             }
     }
+
+    private val _currentPriceNotificationMap =
+        MutableStateFlow<Map<Int, Boolean>>(emptyMap())
+
+    val currentPriceNotificationMap: StateFlow<Map<Int, Boolean>> =
+        _currentPriceNotificationMap
+
+
+    // 서버에서 알림 상태 가져오기
+    fun fetchNotificationStateFromServer(itemId: Int, userId: String) {
+        viewModelScope.launch {
+            runCatching {
+                repository.getNotificationState(itemId, userId)
+            }.onSuccess { dto ->
+                _currentPriceNotificationMap.update { it + (dto.itemId to dto.enable) }
+            }.onFailure {
+                Log.e(TAG, "알림 상태 가져오기 실패: ${it.message}")
+            }
+        }
+    }
+
+    fun currentPriceNotificationONOFF(itemId : Int, userId : String, isOn: Boolean)
+    {
+        // UI 에 ON/OFF 반영
+        _currentPriceNotificationMap.update { it + (itemId to isOn) }
+
+        // 서버로 전송
+        viewModelScope.launch {
+            runCatching {
+                repository.updateCurrentPriceNotification(itemId, userId, isOn)
+            }.onFailure {
+
+                // 실패할 경우 롤백
+                _currentPriceNotificationMap.update {
+                    it + (itemId to !isOn)
+                }
+            }
+        }
+    }
+
 
     override fun onCleared() {
         super.onCleared()
