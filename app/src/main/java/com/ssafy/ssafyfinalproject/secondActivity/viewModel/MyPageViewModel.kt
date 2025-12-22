@@ -275,6 +275,23 @@ class MyPageViewModel : ViewModel() {
         }
     }
 
+    private val _receiveStateCode = MutableLiveData<Int>();
+    val receiveStatusCode: LiveData<Int> = _receiveStateCode
+
+
+    fun confirmReceive(itemId: Int, userId: String)
+    {
+        viewModelScope.launch {
+            runCatching {
+                repository.confirmReceive(itemId, userId)
+            }.onSuccess { response->
+                _receiveStateCode.value = response.code()
+            }.onFailure {
+                _receiveStateCode.value = -1
+            }
+        }
+    }
+
     fun clearReview() {
         _fetchedReview.value = null
         _operationResult.value = false // 결과값도 초기화

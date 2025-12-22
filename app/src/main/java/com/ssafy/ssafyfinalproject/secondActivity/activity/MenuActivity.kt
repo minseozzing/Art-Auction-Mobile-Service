@@ -40,10 +40,12 @@ import com.ssafy.ssafyfinalproject.ApplicationClass
 import com.ssafy.ssafyfinalproject.R
 import com.ssafy.ssafyfinalproject.ai.Helper
 import com.ssafy.ssafyfinalproject.baseCode.base.BaseActivity
+import com.ssafy.ssafyfinalproject.baseCode.data.local.SharedPreferencesUtil
 import com.ssafy.ssafyfinalproject.databinding.ActivityMenuBinding
 import com.ssafy.ssafyfinalproject.dto.ItemReview
 import com.ssafy.ssafyfinalproject.secondActivity.viewModel.AuctionViewModel
 import com.ssafy.ssafyfinalproject.secondActivity.viewModel.MyPageViewModel
+import com.ssafy.ssafyfinalproject.util.HttpStatus
 import com.ssafy.ssafyfinalproject.util.PermissionChecker
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -133,6 +135,11 @@ class MenuActivity :
 
         // MainActivity / LoginFragment에서 전달된 NFC 데이터 처리
         handleLaunchIntent(intent)
+
+
+
+        // 변경 사항 관찰
+        registerObserve();
     }
     
     private fun initOnDeviceAI() {
@@ -229,14 +236,37 @@ class MenuActivity :
      * itemId + userId NFC → 경매 물품 수령 처리
      */
     private fun handleItemWithUser(itemId: Int, userId: String) {
-        Toast.makeText(
-            this,
-            "경매 수령 처리 itemId = $itemId userId = $userId",
-            Toast.LENGTH_SHORT
-        ).show()
 
-        // TODO 실제 수령 API 연결
-        // viewModel.confirmReceive(itemId, userId)
+        val pref = getSharedPreferences("login_pref", Context.MODE_PRIVATE)
+        val sharedUserId = pref.getString("userId", null) ?: return
+
+        if(userId != sharedUserId) {
+            Toast.makeText(
+                this,
+                "수령 대상자가 아닙니다.",
+                Toast.LENGTH_SHORT
+            ).show()
+            return;
+        }
+
+        viewModel.confirmReceive(itemId, userId)
+        
+        // registerObserve에 수령 여부와 관련된 코드 존재
+    }
+    
+    private fun registerObserve() {
+
+        // NFC 기반 미수령 물품 수령에 따른 Toast 메시지
+        viewModel.receiveStatusCode.observe(this) { code ->
+            when (code) {
+                HttpStatus.OK ->
+                    Toast.makeText(this, "수령이 완료되었습니다.", Toast.LENGTH_SHORT).show()
+                HttpStatus.BAD_REQUEST ->
+                    Toast.makeText(this, "이미 수령한 상품입니다.", Toast.LENGTH_SHORT).show()
+                HttpStatus.NETWORK_ERROR ->
+                    Toast.makeText(this, "네트워크 오류가 발생했습니다.", Toast.LENGTH_SHORT).show()
+            }
+        }
     }
 
     private fun parseFromMessage(msg: NdefMessage): Pair<String?, String?> {
@@ -393,7 +423,7 @@ class MenuActivity :
                         OutputStreamWriter(connection.outputStream)
                     )
 
-                    // ✅ 서버에서 @RequestParam 으로 받는 값들
+                    // 서버에서 @RequestParam 으로 받는 값들
                     val body =
                         "token=$token&deviceType=android"
 
