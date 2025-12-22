@@ -306,7 +306,6 @@ class MyPageFragment : BaseFragment<FragmentMyPageBinding>(FragmentMyPageBinding
 
 
     // 다이얼로그 띄우는 함수
-    // 다이얼로그 띄우는 함수
     private fun showReviewDialog(itemId: Int?) {
         // 필수 체크
         if (itemId == null) {
@@ -390,7 +389,6 @@ class MyPageFragment : BaseFragment<FragmentMyPageBinding>(FragmentMyPageBinding
             val dto = ItemReview(
                 itemId = itemId,
                 userId = userId,
-                author = author,
                 starRating = star,
                 review = reviewText
             )
