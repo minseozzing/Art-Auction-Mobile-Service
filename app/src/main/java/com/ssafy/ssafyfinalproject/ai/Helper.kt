@@ -7,9 +7,9 @@ import android.os.Looper
 import android.util.Log
 import android.widget.Toast
 import com.google.mediapipe.framework.image.BitmapImageBuilder
+import com.google.mediapipe.tasks.genai.llminference.GraphOptions
 import com.google.mediapipe.tasks.genai.llminference.LlmInference
 import com.google.mediapipe.tasks.genai.llminference.LlmInferenceSession
-import com.google.mediapipe.tasks.genai.llminference.GraphOptions
 import java.io.File
 
 private const val MODEL_FILE_NAME = "gemma-3n-E4B-it-int4.litertlm"
@@ -20,39 +20,78 @@ private const val DEFAULT_TEMPERATURE = 1.0f
 private const val TAG = "Helper_싸피"
 
 object Helper {
+
     private var engine: LlmInference? = null
     private lateinit var appContext: Context
 
+    // 변수는 모든 스레드가 항상 “최신 값”을 읽기 위한 어노테이션
+    @Volatile
+    private var isInitializing = false
+
+    @Volatile
+    private var isInitialized = false
+
+    @Volatile
     private var isProcessing = false
 
-    // 초기화
-    fun initialize(context: Context) {
-        if (engine != null) return
+    /* =========================
+     * 비동기 초기화
+     * ========================= */
+    fun initializeAsync(context: Context) {
+        if (isInitialized || isInitializing) return
 
+        isInitializing = true
         appContext = context.applicationContext
 
-        val modelFile = File(context.filesDir, MODEL_FILE_NAME)
-        require(modelFile.exists()) { "모델 파일 없음" }
+        Thread {
+            try {
+                val modelFile = File(appContext.filesDir, MODEL_FILE_NAME)
+                require(modelFile.exists()) { "모델 파일 없음" }
 
-        val options = LlmInference.LlmInferenceOptions.builder()
-            .setModelPath(modelFile.path)
-            .setMaxTokens(DEFAULT_MAX_TOKEN)
-            .setPreferredBackend(LlmInference.Backend.GPU)
-            .setMaxNumImages(1)
-            .build()
+                val options = LlmInference.LlmInferenceOptions.builder()
+                    .setModelPath(modelFile.path)
+                    .setMaxTokens(DEFAULT_MAX_TOKEN)
+                    .setPreferredBackend(LlmInference.Backend.GPU)
+                    .setMaxNumImages(1)
+                    .build()
 
-        engine = LlmInference.createFromOptions(context, options)
+                engine = LlmInference.createFromOptions(appContext, options)
+                isInitialized = true
 
-        Log.d(TAG, "LlmInference engine initialized")
+                Log.d(TAG, "LlmInference async initialized")
+
+            } catch (e: Exception) {
+                Log.e(TAG, "AI 초기화 실패", e)
+            } finally {
+                isInitializing = false
+            }
+        }.start()
     }
 
-    // 예술품 1개 분석
+    /* =========================
+     * 예술품 분석
+     * ========================= */
     fun analyzeArtwork(
         prompt: String,
         image: Bitmap?,
         onResult: (String) -> Unit
     ) {
-        // AI가 작업 중 다른 작업 오지 못 하게 막기
+        // 초기화 안 됐으면 즉시 차단
+        if (!isInitialized || engine == null) {
+            if (::appContext.isInitialized) {
+                Handler(Looper.getMainLooper()).post {
+                    Toast.makeText(
+                        appContext,
+                        "온 디바이스 AI가 준비 중입니다. 잠시 후 다시 시도하세요.",
+                        Toast.LENGTH_SHORT
+                    ).show()
+                }
+            }
+            Log.w(TAG, "analyzeArtwork called before initialization")
+            return
+        }
+
+        // 중복 실행 방지
         if (isProcessing) {
             Handler(Looper.getMainLooper()).post {
                 Toast.makeText(
@@ -64,27 +103,16 @@ object Helper {
             return
         }
 
-        val engine = engine ?: run {
-            Log.w(TAG, "AI engine not ready")
-
-            Handler(Looper.getMainLooper()).post {
-                Toast.makeText(
-                    appContext,
-                    "온 디바이스 AI가 준비 중입니다.잠시 후 다시 이미지를 선택해주세요.",
-                    Toast.LENGTH_SHORT
-                ).show()
-            }
-            return
-        }
-
-        // AI가 작업 중 다른 작업 오지 못 하게 막기
+        val engine = engine ?: return
         isProcessing = true
 
-        Toast.makeText(
-            appContext,
-            "온 디바이스 AI가 분석 중 입니다. 잠시만 기다려주세요.",
-            Toast.LENGTH_SHORT
-        ).show()
+        Handler(Looper.getMainLooper()).post {
+            Toast.makeText(
+                appContext,
+                "온 디바이스 AI가 분석 중입니다. 잠시만 기다려주세요.",
+                Toast.LENGTH_SHORT
+            ).show()
+        }
 
         val session = LlmInferenceSession.createFromOptions(
             engine,
@@ -102,8 +130,8 @@ object Helper {
 
         session.addQueryChunk(buildArtworkPrompt(prompt))
 
-        if (image != null) {
-            session.addImage(BitmapImageBuilder(image).build())
+        image?.let {
+            session.addImage(BitmapImageBuilder(it).build())
         }
 
         val buffer = StringBuilder()
