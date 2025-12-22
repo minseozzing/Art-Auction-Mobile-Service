@@ -27,6 +27,8 @@ class AuctionViewModel : ViewModel() {
     private val _registerResult = MutableLiveData<Int>()
     val registerResult: LiveData<Int> get() = _registerResult
 
+    
+    // NFC 기반 사용자가 작성한 리뷰 가져오기
     private val _selectedItem = MutableLiveData<Item>()
     val selectedItem: LiveData<Item> get() = _selectedItem
 

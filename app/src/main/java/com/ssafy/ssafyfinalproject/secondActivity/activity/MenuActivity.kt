@@ -13,18 +13,16 @@ import android.nfc.tech.Ndef
 import android.os.Build
 import android.os.Bundle
 import android.util.Log
-import android.view.Menu
-import android.view.MenuItem
 import android.view.View
 import android.widget.Button
 import android.widget.EditText
+import android.widget.ImageView
 import android.widget.RatingBar
 import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.viewModels
-import androidx.annotation.OptIn
-import androidx.lifecycle.Observer
+import androidx.appcompat.app.AlertDialog
 import androidx.lifecycle.lifecycleScope
 import androidx.navigation.findNavController
 import androidx.navigation.ui.AppBarConfiguration
@@ -32,17 +30,12 @@ import androidx.navigation.ui.setupActionBarWithNavController
 import androidx.navigation.ui.setupWithNavController
 import com.bumptech.glide.Glide
 import com.google.android.gms.tasks.OnCompleteListener
-import com.google.android.material.badge.BadgeDrawable
-import com.google.android.material.badge.BadgeUtils
-import com.google.android.material.badge.ExperimentalBadgeUtils
 import com.google.firebase.messaging.FirebaseMessaging
 import com.ssafy.ssafyfinalproject.ApplicationClass
 import com.ssafy.ssafyfinalproject.R
 import com.ssafy.ssafyfinalproject.ai.Helper
 import com.ssafy.ssafyfinalproject.baseCode.base.BaseActivity
-import com.ssafy.ssafyfinalproject.baseCode.data.local.SharedPreferencesUtil
 import com.ssafy.ssafyfinalproject.databinding.ActivityMenuBinding
-import com.ssafy.ssafyfinalproject.dto.ItemReview
 import com.ssafy.ssafyfinalproject.secondActivity.viewModel.AuctionViewModel
 import com.ssafy.ssafyfinalproject.secondActivity.viewModel.MyPageViewModel
 import com.ssafy.ssafyfinalproject.util.HttpStatus
@@ -50,14 +43,12 @@ import com.ssafy.ssafyfinalproject.util.PermissionChecker
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import okhttp3.Dispatcher
 import java.io.BufferedReader
 import java.io.BufferedWriter
 import java.io.InputStreamReader
 import java.io.OutputStreamWriter
 import java.net.HttpURLConnection
 import java.net.URL
-
 private const val TAG = "MenuActivity_싸피"
 
 class MenuActivity :
@@ -70,7 +61,19 @@ class MenuActivity :
     private var nAdapter: NfcAdapter? = null
 
     // 리뷰 다이얼로그 떠 있는 동안 연속 태깅 방지용
-    private var currentDialog: androidx.appcompat.app.AlertDialog? = null
+    private var currentDialog: AlertDialog? = null
+
+
+    // NFC 기반 사용자가 작성한 리뷰 띄우기
+    private var dialogView: View? = null
+    private var ivItemImage: ImageView? = null
+    private var tvTitle: TextView? = null
+    private var tvAuthor: TextView? = null
+    private var tvContext: TextView? = null
+    private var ratingBar: RatingBar? = null
+    private var etReview: EditText? = null
+    private var btnDelete: Button? = null
+    private var btnSubmit: Button? = null
 
     override fun onResume() {
         super.onResume()
@@ -88,7 +91,7 @@ class MenuActivity :
             null
         )
     }
-    
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
@@ -141,7 +144,7 @@ class MenuActivity :
         // 변경 사항 관찰
         registerObserve();
     }
-    
+
     private fun initOnDeviceAI() {
         lifecycleScope.launch(Dispatchers.Default) {
             try {
@@ -250,10 +253,10 @@ class MenuActivity :
         }
 
         viewModel.confirmReceive(itemId, userId)
-        
+
         // registerObserve에 수령 여부와 관련된 코드 존재
     }
-    
+
     private fun registerObserve() {
 
         // NFC 기반 미수령 물품 수령에 따른 Toast 메시지
@@ -266,6 +269,29 @@ class MenuActivity :
                 HttpStatus.NETWORK_ERROR ->
                     Toast.makeText(this, "네트워크 오류가 발생했습니다.", Toast.LENGTH_SHORT).show()
             }
+        }
+
+        auctionViewModel.selectedItem.observe(this) { item ->
+
+            Log.d("IMAGE_DEBUG", "item = $item")
+
+
+            if (currentDialog == null || dialogView == null) return@observe
+            if (item == null) return@observe
+
+            tvTitle?.text = item.title
+            tvAuthor?.text = item.author ?: ""
+            tvContext?.text = item.context ?: ""
+
+            val imageUrl = "${ApplicationClass.SERVER_URL}images/auction/${item.image}"
+
+            Log.d("IMAGE_DEBUG", "imageUrl = $imageUrl")
+
+            Glide.with(ivItemImage!!)
+                .load(imageUrl)
+                .placeholder(R.drawable.placeholder)
+                .error(R.drawable.error)
+                .into(ivItemImage!!)
         }
     }
 
@@ -321,18 +347,26 @@ class MenuActivity :
         val sharedPref = getSharedPreferences("login_pref", Context.MODE_PRIVATE)
         val userId = sharedPref.getString("userId", null) ?: return
 
+        // 서버 요청 먼저
         viewModel.loadReviewByItemAndUser(itemId, userId)
         auctionViewModel.getSelectedItem(itemId)
 
-        val dialogView = layoutInflater.inflate(R.layout.dialog_review_nfc, null)
-        val ratingBar = dialogView.findViewById<RatingBar>(R.id.ratingBar)
-        val etReview = dialogView.findViewById<EditText>(R.id.etReview)
-        val btnCancel = dialogView.findViewById<Button>(R.id.btnCancel)
-        val btnDelete = dialogView.findViewById<Button>(R.id.btnDelete)
-        val btnSubmit = dialogView.findViewById<Button>(R.id.btnSubmit)
+        dialogView = layoutInflater.inflate(R.layout.dialog_review_nfc, null)
 
-        val dialog = androidx.appcompat.app.AlertDialog.Builder(this)
+        ivItemImage = dialogView!!.findViewById(R.id.iv_item_image)
+        tvTitle = dialogView!!.findViewById(R.id.tv_item_title)
+        tvAuthor = dialogView!!.findViewById(R.id.tv_author_name)
+        tvContext = dialogView!!.findViewById(R.id.tv_item_context)
+        ratingBar = dialogView!!.findViewById(R.id.ratingBar)
+        etReview = dialogView!!.findViewById(R.id.etReview)
+        btnDelete = dialogView!!.findViewById(R.id.btnDelete)
+        btnSubmit = dialogView!!.findViewById(R.id.btnSubmit)
+
+        val btnCancel = dialogView!!.findViewById<Button>(R.id.btnCancel)
+
+        val dialog = AlertDialog.Builder(this)
             .setView(dialogView)
+            .setCancelable(false)
             .create()
 
         currentDialog = dialog
@@ -340,6 +374,7 @@ class MenuActivity :
 
         dialog.setOnDismissListener {
             currentDialog = null
+            dialogView = null
         }
 
         btnCancel.setOnClickListener { dialog.dismiss() }
@@ -462,9 +497,7 @@ class MenuActivity :
                         Log.e(TAG, "error response: $errorMsg")
                     }
                 }
-
             }.start()
         }
     }
-
 }
