@@ -1,6 +1,7 @@
 package com.ssafy.ssafyfinalproject.secondActivity.service
 
 import com.ssafy.ssafyfinalproject.dto.BidRequest
+import com.ssafy.ssafyfinalproject.dto.CurrentPriceNotification
 import com.ssafy.ssafyfinalproject.dto.Item
 import okhttp3.MultipartBody
 import retrofit2.Response
@@ -8,8 +9,10 @@ import retrofit2.http.Body
 import retrofit2.http.GET
 import retrofit2.http.Multipart
 import retrofit2.http.POST
+import retrofit2.http.PUT
 import retrofit2.http.Part
 import retrofit2.http.Path
+import retrofit2.http.Query
 
 interface AuctionService {
     @GET("auctionList")
@@ -41,4 +44,12 @@ interface AuctionService {
     @POST("auctionBidding/{itemId}")
     suspend fun placeBid(@Path("itemId") itemId: Int, @Body bidRequest: BidRequest): Response<Item>
 
+    @PUT("/notification/currentPrice")
+    suspend fun updateCurrentPriceNotification(@Body currentPriceNotification: CurrentPriceNotification)
+
+    @GET("notification/currentPrice")
+    suspend fun getNotificationState(
+        @Query("itemId") itemId: Int,
+        @Query("userId") userId: String
+    ): CurrentPriceNotification
 }

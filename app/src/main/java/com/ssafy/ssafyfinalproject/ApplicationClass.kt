@@ -17,10 +17,6 @@ import retrofit2.converter.gson.GsonConverterFactory
 import java.util.concurrent.TimeUnit
 import android.util.Base64
 import java.security.MessageDigest
-import android.app.NotificationChannel
-import android.app.NotificationManager
-import android.os.Build
-import android.content.Context
 
 private const val TAG = "ApplicationClass_싸피"
 
@@ -33,8 +29,7 @@ class ApplicationClass : Application() {
         // val SERVER_URL = "http://3.34.136.212:8080/"
 
         // 민서 주소
-//      val SERVER_URL = "http://192.168.32.88:8080/"
-        val SERVER_URL = "http://192.168.137.1:8080/"
+      val SERVER_URL = "http://192.168.32.88:8080/"
 
 
         // 윤세 주소
@@ -52,9 +47,6 @@ class ApplicationClass : Application() {
 
     override fun onCreate() {
         super.onCreate()
-
-        // 🔔 알림 채널 생성 (딱 1번)
-        createNotificationChannels()
 
         printKeyHash()
 
@@ -123,33 +115,6 @@ class ApplicationClass : Application() {
             Log.e("KAKAO_KEY_HASH", "Error", e)
         }
     }
-    private fun createNotificationChannels() {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-
-            val fcmChannel = NotificationChannel(
-                "FCM_CHANNEL",
-                "FCM 알림",
-                NotificationManager.IMPORTANCE_HIGH
-            ).apply {
-                description = "Firebase 푸시 알림"
-            }
-
-            val beaconChannel = NotificationChannel(
-                "BEACON_CHANNEL",
-                "비콘 알림",
-                NotificationManager.IMPORTANCE_HIGH
-            ).apply {
-                description = "비콘 감지 알림"
-            }
-
-            val manager =
-                getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
-
-            manager.createNotificationChannel(fcmChannel)
-            manager.createNotificationChannel(beaconChannel)
-        }
-    }
-
     // GSon 설정: 날짜 포맷 및 유연한 파싱(Lenient) 설정
     private val gson : Gson = GsonBuilder()
         .setDateFormat("yyyy-MM-dd'T'HH:mm:ss")

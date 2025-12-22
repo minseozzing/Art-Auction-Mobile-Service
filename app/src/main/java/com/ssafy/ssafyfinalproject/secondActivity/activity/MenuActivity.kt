@@ -48,7 +48,6 @@ import org.altbeacon.beacon.RangeNotifier
 import org.altbeacon.beacon.Region
 import java.io.BufferedReader
 import java.io.BufferedWriter
-import java.io.InputStreamReader
 import java.io.OutputStreamWriter
 import java.net.HttpURLConnection
 import java.net.URL
@@ -160,7 +159,10 @@ class MenuActivity : BaseActivity<ActivityMenuBinding>(ActivityMenuBinding::infl
         }
 
         // ===== Navigation 유지 =====
-        val navHostFragment = supportFragmentManager.findFragmentById(R.id.nav_host_fragment_activity_menu) as NavHostFragment
+        val navHostFragment =
+            supportFragmentManager.findFragmentById(
+                R.id.nav_host_fragment_activity_menu
+            ) as NavHostFragment
         val navController = navHostFragment.navController
         binding.navView.setupWithNavController(navController)
 
@@ -203,14 +205,9 @@ class MenuActivity : BaseActivity<ActivityMenuBinding>(ActivityMenuBinding::infl
     override fun onResume() {
         super.onResume()
 
-        // 앱이 화면에 보이는 상태가 될 때 NFC 읽기 모드를 활성화한다.
         nfcAdapter?.enableReaderMode(
             this,
-
-            // NFC 태그가 인식되면 호출되는 콜백
             { tag -> handleTag(tag) },
-
-            // 지원할 NFC 태그 타입들
             NfcAdapter.FLAG_READER_NFC_A or
                     NfcAdapter.FLAG_READER_NFC_B or
                     NfcAdapter.FLAG_READER_NFC_F or
@@ -221,12 +218,10 @@ class MenuActivity : BaseActivity<ActivityMenuBinding>(ActivityMenuBinding::infl
 
     override fun onPause() {
         super.onPause()
-
-        // 앱이 화면에서 사라질 때 NFC 읽기 모드를 비활성화한다.
         nfcAdapter?.disableReaderMode(this)
     }
 
-    // ===== NFC 처리 핵심 =====
+    // ===== NFC 처리 (이동 없음) =====
     private fun handleTag(tag: Tag) {
         try {
             val ndef = Ndef.get(tag) ?: return
@@ -239,11 +234,14 @@ class MenuActivity : BaseActivity<ActivityMenuBinding>(ActivityMenuBinding::infl
 
             for (record in message.records) {
                 val payload = String(record.payload, Charsets.UTF_8)
-                val text = payload.drop(3) // 언어코드 제거
+                val text = payload.drop(3)
 
                 when {
-                    text.startsWith("itemId=") -> itemId = text.substringAfter("itemId=").toIntOrNull()
-                    text.startsWith("userId=") -> userId = text.substringAfter("userId=")
+                    text.startsWith("itemId=") ->
+                        itemId = text.substringAfter("itemId=").toIntOrNull()
+
+                    text.startsWith("userId=") ->
+                        userId = text.substringAfter("userId=")
                 }
             }
 
@@ -254,7 +252,7 @@ class MenuActivity : BaseActivity<ActivityMenuBinding>(ActivityMenuBinding::infl
                 if (!userId.isNullOrBlank()) {
                     handleItemWithUser(itemId!!, userId!!)
                 } else {
-                    // 없으면 → 리뷰 다이얼로그
+                    // 없으면 → 리뷰
                     val pref = getSharedPreferences("login_pref", MODE_PRIVATE)
                     val myUserId = pref.getString("userId", null) ?: return@runOnUiThread
                     showReviewDialog(itemId!!, myUserId)
