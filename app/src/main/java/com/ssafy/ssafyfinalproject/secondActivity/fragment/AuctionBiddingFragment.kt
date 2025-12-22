@@ -143,6 +143,7 @@ class AuctionBiddingFragment :
                 return@setOnClickListener
             }
 
+            val sharedPref = requireActivity().getSharedPreferences("login_pref", Context.MODE_PRIVATE)
             val userId = userId
 
             auctionViewModel.placeBid(itemId, userId, bidAmount)

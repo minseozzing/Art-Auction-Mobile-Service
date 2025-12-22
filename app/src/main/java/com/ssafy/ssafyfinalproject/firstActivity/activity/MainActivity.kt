@@ -1,10 +1,14 @@
 package com.ssafy.ssafyfinalproject.firstActivity.activity
 
+import android.content.Context
 import android.content.Intent
+import android.nfc.NdefMessage
+import android.nfc.NdefRecord
 import android.nfc.NfcAdapter
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
+import android.util.Log
 import androidx.activity.addCallback
 import androidx.core.splashscreen.SplashScreen
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
@@ -13,12 +17,19 @@ import com.ssafy.ssafyfinalproject.databinding.ActivityMainBinding
 import com.ssafy.ssafyfinalproject.firstActivity.fragment.LoginFragment
 import com.ssafy.ssafyfinalproject.firstActivity.fragment.SignUpFragment
 import com.ssafy.ssafyfinalproject.firstActivity.fragment.StartFragment
+import com.ssafy.ssafyfinalproject.secondActivity.activity.MenuActivity
+
+private const val TAG = "MainActivity_싸피"
 
 class MainActivity :
     BaseActivity<ActivityMainBinding>(ActivityMainBinding::inflate) {
 
     private lateinit var splashScreen: SplashScreen
     private var keepSplashOnScreen = true
+
+    // NFC 결과 저장
+    private var itemId: String? = null
+    private var userId: String? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         splashScreen = installSplashScreen()
@@ -39,8 +50,10 @@ class MainActivity :
             when (current) {
                 is LoginFragment, is SignUpFragment ->
                     changeFragment(START_FRAGMENT)
+
                 is StartFragment ->
                     moveTaskToBack(true)
+
                 else -> {
                     isEnabled = false
                     onBackPressedDispatcher.onBackPressed()
