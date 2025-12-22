@@ -1,11 +1,13 @@
 package com.ssafy.ssafyfinalproject
 
 import android.app.Application
+import android.content.pm.PackageManager
 import android.util.Log
 import com.google.firebase.FirebaseApp
 import com.google.firebase.database.FirebaseDatabase
 import com.google.gson.Gson
 import com.google.gson.GsonBuilder
+import com.kakao.sdk.common.KakaoSdk
 import com.ssafy.ssafyfinalproject.util.AuthInterceptor
 import com.ssafy.ssafyfinalproject.util.AuthManager
 import okhttp3.OkHttpClient
@@ -13,6 +15,8 @@ import okhttp3.logging.HttpLoggingInterceptor
 import retrofit2.Retrofit
 import retrofit2.converter.gson.GsonConverterFactory
 import java.util.concurrent.TimeUnit
+import android.util.Base64
+import java.security.MessageDigest
 
 private const val TAG = "ApplicationClass_싸피"
 
@@ -21,10 +25,11 @@ class ApplicationClass : Application() {
     companion object {
 
         // 우분투 서버 주소
-        val SERVER_URL = "http://3.34.136.212:8080/"
+        // val SERVER_URL = "http://3.34.136.212:8080/"
 
         // 민서 주소
-//       val SERVER_URL = "http://192.168.137.1:8080/"
+      val SERVER_URL = "http://192.168.32.88:8080/"
+
 
         // 윤세 주소
 //       val SERVER_URL = "http://192.168.0.4:8080/"
@@ -45,6 +50,9 @@ class ApplicationClass : Application() {
     override fun onCreate() {
         super.onCreate()
 
+        printKeyHash()
+
+        KakaoSdk.init(this, BuildConfig.KAKAO_NATIVE_APP_KEY)
         // Context로 this(Application)를 넘겨서 싱글톤처럼 관리
         authManager = AuthManager(this)
         // 1. Firebase 초기화
@@ -77,6 +85,38 @@ class ApplicationClass : Application() {
             .build()
     }
 
+    //Kakao Key hash등록하기위해 찍어보기
+    fun printKeyHash() {
+        try {
+            val packageInfo = if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.P) {
+                packageManager.getPackageInfo(
+                        packageName,
+                        PackageManager.GET_SIGNING_CERTIFICATES
+                )
+            } else {
+                packageManager.getPackageInfo(
+                        packageName,
+                        PackageManager.GET_SIGNATURES
+                )
+            }
+
+            val signatures = if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.P) {
+                packageInfo.signingInfo?.apkContentsSigners
+            } else {
+                packageInfo.signatures
+            }
+
+            signatures?.forEach { signature ->
+                val md = MessageDigest.getInstance("SHA")
+                md.update(signature.toByteArray())
+                val keyHash = Base64.encodeToString(md.digest(), Base64.NO_WRAP)
+                Log.d("KAKAO_KEY_HASH", keyHash)
+            }
+
+        } catch (e: Exception) {
+            Log.e("KAKAO_KEY_HASH", "Error", e)
+        }
+    }
     // GSon 설정: 날짜 포맷 및 유연한 파싱(Lenient) 설정
     private val gson : Gson = GsonBuilder()
         .setDateFormat("yyyy-MM-dd'T'HH:mm:ss")

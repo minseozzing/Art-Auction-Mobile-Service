@@ -1,3 +1,13 @@
+import java.util.Properties
+import java.io.FileInputStream
+
+// 1. Properties 객체 생성 및 파일 로드
+val localProperties = Properties()
+val localPropertiesFile = rootProject.file("local.properties")
+
+if (localPropertiesFile.exists()) {
+    localProperties.load(FileInputStream(localPropertiesFile))
+}
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.android)
@@ -12,6 +22,9 @@ plugins {
 android {
     namespace = "com.ssafy.ssafyfinalproject"
     compileSdk = 36
+    buildFeatures {
+        buildConfig = true // 이 줄이 있어야 BuildConfig 파일이 생성됩니다.
+    }
 
     defaultConfig {
         applicationId = "com.ssafy.ssafyfinalproject"
@@ -19,6 +32,13 @@ android {
         targetSdk = 36
         versionCode = 1
         versionName = "1.0"
+
+        val kakaoKey = localProperties.getProperty("kakao_native_app_key") ?: ""
+
+        manifestPlaceholders["KAKAO_NATIVE_APP_KEY"] = kakaoKey
+
+        // 2. 코드용 (이 줄을 추가해야 BuildConfig.KAKAO_NATIVE_APP_KEY를 쓸 수 있습니다)
+        buildConfigField("String", "KAKAO_NATIVE_APP_KEY", "\"$kakaoKey\"")
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
@@ -123,4 +143,7 @@ dependencies {
     implementation("androidx.credentials:credentials-play-services-auth:1.3.0")
     implementation("com.google.android.libraries.identity.googleid:googleid:1.1.1")
 
+    implementation("com.kakao.sdk:v2-user:2.20.1")
+    implementation("com.kakao.sdk:v2-auth:2.20.1")
+// 카카오 로그인 API 모듈
 }

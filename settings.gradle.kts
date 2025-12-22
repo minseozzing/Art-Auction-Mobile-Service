@@ -19,6 +19,8 @@ dependencyResolutionManagement {
         mavenCentral()
         // JitPack
         maven(url = "https://jitpack.io")
+        // kakao
+        maven{ url = java.net.URI("https://devrepo.kakao.com/nexus/content/groups/public/") }
     }
 }
 

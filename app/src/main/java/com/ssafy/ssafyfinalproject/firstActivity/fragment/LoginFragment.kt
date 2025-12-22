@@ -22,6 +22,9 @@ import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.auth.FirebaseUser
 import com.google.firebase.auth.GoogleAuthProvider
 import com.google.firebase.auth.auth
+import com.kakao.sdk.auth.model.OAuthToken
+import com.kakao.sdk.common.model.ClientError
+import com.kakao.sdk.user.UserApiClient
 import com.ssafy.ssafyfinalproject.R
 import com.ssafy.ssafyfinalproject.baseCode.base.BaseFragment
 import com.ssafy.ssafyfinalproject.firstActivity.activity.MainActivity
@@ -116,6 +119,10 @@ class LoginFragment :
 
         binding.btnSignIn.setOnClickListener {
             mainActivity.changeFragment(MainActivity.SIGNUP_FRAGMENT)
+        }
+
+        binding.btnKakaoLogin.setOnClickListener {
+            kakaoLogin()
         }
     }
 
@@ -215,6 +222,49 @@ class LoginFragment :
     }
     // [END auth_with_google]
 
+
+
+    private fun sendKakaoTokenToServer(accessToken: String) {
+        viewModel.socialLogin("kakao", accessToken)
+    }
+
+
+    private fun kakaoLogin() {
+
+        // 카카오계정 로그인 fallback callback
+        val callback: (OAuthToken?, Throwable?) -> Unit = { token, error ->
+            if (error != null) {
+                Log.e(TAG, "카카오계정 로그인 실패", error)
+            } else if (token != null) {
+                Log.d(TAG, "카카오 로그인 성공: ${token.accessToken}")
+                sendKakaoTokenToServer(token.accessToken)
+            }
+        }
+
+        if (UserApiClient.instance.isKakaoTalkLoginAvailable(requireContext())) {
+            // 카카오톡 로그인
+            UserApiClient.instance.loginWithKakaoTalk(requireContext()) { token, error ->
+                if (error != null) {
+                    Log.e(TAG, "카카오톡 로그인 실패", error)
+
+                    // ❗ 그냥 카카오계정 로그인으로 fallback
+                    UserApiClient.instance.loginWithKakaoAccount(
+                            requireContext(),
+                            callback = callback
+                    )
+                } else if (token != null) {
+                    Log.d(TAG, "카카오톡 로그인 성공: ${token.accessToken}")
+                    sendKakaoTokenToServer(token.accessToken)
+                }
+            }
+        } else {
+            // 카카오톡 미설치 → 카카오계정 로그인
+            UserApiClient.instance.loginWithKakaoAccount(
+                    requireContext(),
+                    callback = callback
+            )
+        }
+    }
 
 
     companion object {
