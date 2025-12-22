@@ -1,6 +1,7 @@
 package com.ssafy.ssafyfinalproject.secondActivity.activity
 
 import android.content.Context
+import android.content.Intent
 import android.nfc.NfcAdapter
 import android.nfc.Tag
 import android.nfc.tech.Ndef
@@ -17,7 +18,6 @@ import androidx.navigation.ui.setupWithNavController
 import com.bumptech.glide.Glide
 import com.ssafy.ssafyfinalproject.ApplicationClass
 import com.ssafy.ssafyfinalproject.R
-import com.ssafy.ssafyfinalproject.ai.Helper
 import com.ssafy.ssafyfinalproject.baseCode.base.BaseActivity
 import com.ssafy.ssafyfinalproject.databinding.ActivityMenuBinding
 import com.ssafy.ssafyfinalproject.dto.ItemReview
@@ -33,8 +33,7 @@ import java.net.URL
 
 private const val TAG = "MenuActivity_싸피"
 
-class MenuActivity :
-    BaseActivity<ActivityMenuBinding>(ActivityMenuBinding::inflate) {
+class MenuActivity : BaseActivity<ActivityMenuBinding>(ActivityMenuBinding::inflate) {
 
     private val auctionViewModel: AuctionViewModel by viewModels()
     private val myPageViewModel: MyPageViewModel by viewModels()
@@ -57,20 +56,14 @@ class MenuActivity :
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        // ===== On Device AI 세팅 =====
-        Helper.initializeAsync(this)
-        
         // ===== Navigation 유지 =====
-        val navHostFragment =
-            supportFragmentManager.findFragmentById(
-                R.id.nav_host_fragment_activity_menu
-            ) as NavHostFragment
-
+        val navHostFragment = supportFragmentManager.findFragmentById(R.id.nav_host_fragment_activity_menu) as NavHostFragment
         val navController = navHostFragment.navController
         binding.navView.setupWithNavController(navController)
+
         handleBackPress(navController)
 
-        // NFC
+        // NFC 어댑터 초기화
         nfcAdapter = NfcAdapter.getDefaultAdapter(this)
 
         observeViewModels()
@@ -92,17 +85,13 @@ class MenuActivity :
         super.onResume()
 
         // 앱이 화면에 보이는 상태가 될 때 NFC 읽기 모드를 활성화한다.
-        // - 사용자가 앱을 보고 있을 때만 NFC 태그를 읽도록 하기 위함
-        // - 불필요한 백그라운드 NFC 처리 방지
         nfcAdapter?.enableReaderMode(
             this,
 
             // NFC 태그가 인식되면 호출되는 콜백
-            // 콜백은 "백그라운드 스레드"에서 호출됨
             { tag -> handleTag(tag) },
 
             // 지원할 NFC 태그 타입들
-            // A/B/F/V 대부분의 실물 NFC 태그 커버
             NfcAdapter.FLAG_READER_NFC_A or
                     NfcAdapter.FLAG_READER_NFC_B or
                     NfcAdapter.FLAG_READER_NFC_F or
@@ -115,8 +104,6 @@ class MenuActivity :
         super.onPause()
 
         // 앱이 화면에서 사라질 때 NFC 읽기 모드를 비활성화한다.
-        // - 다른 앱(NFC 결제, 교통카드 등)이 NFC를 사용할 수 있도록 하기 위함
-        // - 백그라운드에서 의도치 않은 NFC 태깅 방지
         nfcAdapter?.disableReaderMode(this)
     }
 
@@ -136,18 +123,13 @@ class MenuActivity :
                 val text = payload.drop(3) // 언어코드 제거
 
                 when {
-                    text.startsWith("itemId=") ->
-                        itemId = text.substringAfter("itemId=").toIntOrNull()
-
-                    text.startsWith("userId=") ->
-                        userId = text.substringAfter("userId=")
+                    text.startsWith("itemId=") -> itemId = text.substringAfter("itemId=").toIntOrNull()
+                    text.startsWith("userId=") -> userId = text.substringAfter("userId=")
                 }
             }
 
             runOnUiThread {
                 if (itemId == null) return@runOnUiThread
-
-                Log.d(TAG, "NFC itemId=$itemId userId=$userId")
 
                 // userId 있으면 → 수령
                 if (!userId.isNullOrBlank()) {
@@ -166,7 +148,6 @@ class MenuActivity :
 
     // ===== 수령 처리 =====
     private fun handleItemWithUser(itemId: Int, userId: String) {
-
         val pref = getSharedPreferences("login_pref", Context.MODE_PRIVATE)
         val myUserId = pref.getString("userId", null) ?: return
 
@@ -180,7 +161,6 @@ class MenuActivity :
 
     // ===== 리뷰 다이얼로그 =====
     private fun showReviewDialog(itemId: Int, userId: String) {
-
         auctionViewModel.getSelectedItem(itemId)
         myPageViewModel.loadReviewByItemAndUser(itemId, userId)
 
@@ -282,8 +262,6 @@ class MenuActivity :
             when(code) {
                 HttpStatus.OK -> {
                     Toast.makeText(this, "수령 완료", Toast.LENGTH_SHORT).show()
-
-                    // 미수령 목록 갱신 요청
                     myPageViewModel.notifyUnreceivedChanged()
                 }
                 HttpStatus.BAD_REQUEST -> {
@@ -293,7 +271,7 @@ class MenuActivity :
         }
     }
 
-    /* ===== FCM 토큰 업로드 (기존 유지) ===== */
+    /* ===== FCM 토큰 업로드 ===== */
     companion object {
 
         fun uploadToken(userId: String, token: String) {
