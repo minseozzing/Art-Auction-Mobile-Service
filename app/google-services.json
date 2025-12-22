@@ -23,6 +23,14 @@
           }
         },
         {
+          "client_id": "930442915280-msktfpfcp4amil1ti9npdodq02jp569h.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.ssafy.ssafyfinalproject",
+            "certificate_hash": "2ea117aaea17fef310ceda785f7d46160845f797"
+          }
+        },
+        {
           "client_id": "930442915280-r7lprj1iljsipqopjjqtgpp1382688kd.apps.googleusercontent.com",
           "client_type": 1,
           "android_info": {

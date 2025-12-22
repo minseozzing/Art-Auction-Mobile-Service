@@ -1,15 +1,18 @@
 package com.ssafy.ssafyfinalproject.util
 
 
+import android.Manifest
 import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
 import android.util.Log
+import androidx.annotation.RequiresPermission
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import com.google.firebase.messaging.FirebaseMessagingService
 import com.google.firebase.messaging.RemoteMessage
+import com.ssafy.ssafyfinalproject.R
 import com.ssafy.ssafyfinalproject.secondActivity.activity.MenuActivity
 
 private const val TAG = "MyFirebaseMsgSvc_싸피"
@@ -24,6 +27,7 @@ class MyFirebaseMessageService : FirebaseMessagingService() {
         MenuActivity.uploadToken(pref.getString("userId", null)?:"-1",token)
     }
 
+    @RequiresPermission(Manifest.permission.POST_NOTIFICATIONS)
     override fun onMessageReceived(remoteMessage: RemoteMessage) {
 
         remoteMessage.notification?.let { message ->
@@ -53,5 +57,55 @@ class MyFirebaseMessageService : FirebaseMessagingService() {
 
             // 사용자 알림 없이 20초 이내에 다양한 background작업을 수행할 수 있다.
         }
+        val title = remoteMessage.notification?.title
+            ?: remoteMessage.data["title"]
+
+        val body = remoteMessage.notification?.body
+            ?: remoteMessage.data["body"]
+
+        Log.d(TAG, "FCM 수신 title=$title body=$body")
+
+        // 🔥 포그라운드에서도 직접 알림 띄우기
+        showFcmNotification(this, title, body)
+
+        // 필요하면 내부 브로드캐스트
+        val intent = Intent("incoming_firebase_message")
+        intent.putExtra("firebase_message_title", title)
+        intent.putExtra("firebase_message_body", body)
+        sendBroadcast(intent)
     }
+    @RequiresPermission(Manifest.permission.POST_NOTIFICATIONS)
+    private fun showFcmNotification(
+        context: Context,
+        title: String?,
+        body: String?
+    ) {
+        val intent = Intent(context, MenuActivity::class.java).apply {
+            flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
+        }
+
+        val pendingIntent = PendingIntent.getActivity(
+            context,
+            0,
+            intent,
+            PendingIntent.FLAG_IMMUTABLE
+        )
+
+        val builder = NotificationCompat.Builder(context, "FCM_CHANNEL")
+            .setSmallIcon(R.drawable.ic_home_black_24dp)
+            .setContentTitle(title ?: "알림")
+            .setContentText(body ?: "")
+            .setPriority(NotificationCompat.PRIORITY_HIGH)
+            .setAutoCancel(true)
+            .setContentIntent(pendingIntent)
+            .setDefaults(NotificationCompat.DEFAULT_ALL)
+
+        NotificationManagerCompat.from(context).notify(
+            System.currentTimeMillis().toInt(),
+            builder.build()
+        )
+    }
+
+
+
 }

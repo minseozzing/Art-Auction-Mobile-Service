@@ -143,7 +143,11 @@ dependencies {
     implementation("androidx.credentials:credentials-play-services-auth:1.3.0")
     implementation("com.google.android.libraries.identity.googleid:googleid:1.1.1")
 
+    // 카카오 로그인 API 모듈
     implementation("com.kakao.sdk:v2-user:2.20.1")
     implementation("com.kakao.sdk:v2-auth:2.20.1")
-// 카카오 로그인 API 모듈
+
+
+    //Android beacon Library. https://github.com/AltBeacon/android-beacon-library
+    implementation ("org.altbeacon:android-beacon-library:2.19")
 }

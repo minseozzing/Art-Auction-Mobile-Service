@@ -34,9 +34,6 @@ abstract class BaseFragment<B : ViewBinding>(
     ): View? {
 
         _binding = bind(super.onCreateView(inflater, container, savedInstanceState)!!)
-        // 시스템 inset 처리
-        applySystemBarInsets(binding.root)
-
         return binding.root
     }
 
