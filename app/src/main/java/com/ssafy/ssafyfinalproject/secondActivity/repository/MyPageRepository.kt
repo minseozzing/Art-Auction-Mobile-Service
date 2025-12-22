@@ -40,5 +40,6 @@ class MyPageRepository(private val service: MyInfoService) {
     suspend fun updateReview(itemId: Int, dto: ItemReview) = service.updateReview(itemId, dto)
     suspend fun deleteReview(itemId: Int, userId: String) = service.deleteReview(itemId, userId)
 
+    suspend fun confirmReceive(itemId: Int, userId: String) = service.confirmReceive(itemId, userId)
 
 }

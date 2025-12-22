@@ -61,4 +61,10 @@ interface MyInfoService {
         @Path("itemId") itemId: Int,
         @Query("userId") userId: String
     ): Response<Void>
+
+    @PUT("itemReceive")
+    suspend fun confirmReceive(
+        @Query("itemId") itemId: Int,
+        @Query("userId") userId: String
+    ) : Response<Void>
 }

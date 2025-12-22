@@ -13,7 +13,7 @@ import com.ssafy.ssafyfinalproject.secondActivity.repository.AiChatRepository
 import kotlinx.coroutines.launch
 class AiChatViewModel : ViewModel() {
 
-    // ✅ ViewModel 내부에서 Repository 생성
+    // ViewModel 내부에서 Repository 생성
     private val repository = AiChatRepository()
 
     private val _messages = MutableLiveData<List<AiChatMessage>>(emptyList())
