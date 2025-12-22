@@ -19,6 +19,7 @@ viewbinding = "8.13.2"
 # TODO: 0-1. 라이브러리 불러오기
 # 추가된 외부 라이브러리 버전
 mediapipeTasks = "0.10.29"
+googleid = "1.1.1"
 
 [libraries]
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
@@ -40,6 +41,7 @@ androidx-viewbinding = { group = "androidx.databinding", name = "viewbinding", v
 # 추가된 외부 라이브러리 경로
 mediapipe-tasks-genai = { group = "com.google.mediapipe", name = "tasks-genai", version.ref = "mediapipeTasks" }
 mediapipe-tasks-vision = { group = "com.google.mediapipe", name = "tasks-vision", version.ref = "mediapipeTasks" }
+#googleid = { group = "com.google.android.libraries.identity.googleid", name = "googleid", version.ref = "googleid" }
 
 
 [plugins]

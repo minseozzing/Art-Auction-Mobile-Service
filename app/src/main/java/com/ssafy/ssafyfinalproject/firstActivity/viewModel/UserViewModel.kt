@@ -76,6 +76,36 @@ class UserViewModel : ViewModel() {
         }
     }
 
+    //google소셜 로그인 함수
+    fun socialLogin(type: String, firebaseIdToken: String) {
+        viewModelScope.launch {
+            runCatching {
+                repository.socialLogin(
+                        type,
+                        mapOf("token" to firebaseIdToken)
+                )
+            }.onSuccess { response ->
+                if (response.isSuccessful) {
+                    val jwt = response.body()?.get("accessToken")
+                    Log.d(TAG, "socialLogin_JWT_token: ${jwt}")
+                    jwt?.let {
+
+                        authManager.saveAccessToken(it)
+                        // 🔥 JWT에서 userId(sub) 추출
+                        this@UserViewModel.userId =
+                            authManager.getUserIdFromToken()
+                        Log.d(TAG, "socialLogin: ${userId}")
+
+                        _loginResult.value = HttpStatus.OK
+                    }
+                } else {
+                    _loginResult.value = HttpStatus.UNAUTHORIZED
+                }
+            }.onFailure {
+                _loginResult.value = HttpStatus.NETWORK_ERROR
+            }
+        }
+    }
     // 결과 초기화용 함수
     fun clearSignUpResult() {
         _signUpResult.value = null

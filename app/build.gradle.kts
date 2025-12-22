@@ -65,6 +65,7 @@ dependencies {
     implementation(libs.androidx.navigation.fragment.ktx)
     implementation(libs.androidx.navigation.ui.ktx)
     implementation(libs.androidx.viewbinding)
+    // implementation(libs.googleid)
     testImplementation(libs.junit)
     androidTestImplementation(libs.androidx.junit)
     androidTestImplementation(libs.androidx.espresso.core)
@@ -114,4 +115,12 @@ dependencies {
     implementation("com.google.firebase:firebase-database")   // Realtime DB
      implementation("com.google.firebase:firebase-auth")    // Auth (선택)
      implementation("com.google.firebase:firebase-messaging") // FCM (선택)
+
+    implementation("com.firebaseui:firebase-ui-auth:9.0.0")
+
+// Also add the dependencies for the Credential Manager libraries and specify their versions
+    implementation("androidx.credentials:credentials:1.3.0")
+    implementation("androidx.credentials:credentials-play-services-auth:1.3.0")
+    implementation("com.google.android.libraries.identity.googleid:googleid:1.1.1")
+
 }

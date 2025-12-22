@@ -1,8 +1,8 @@
 {
   "project_info": {
     "project_number": "930442915280",
-    "project_id": "museauction",
     "firebase_url": "https://museauction-default-rtdb.firebaseio.com",
+    "project_id": "museauction",
     "storage_bucket": "museauction.firebasestorage.app"
   },
   "client": [
@@ -13,7 +13,20 @@
           "package_name": "com.ssafy.ssafyfinalproject"
         }
       },
-      "oauth_client": [],
+      "oauth_client": [
+        {
+          "client_id": "930442915280-r7lprj1iljsipqopjjqtgpp1382688kd.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.ssafy.ssafyfinalproject",
+            "certificate_hash": "8bb5d609e7d53dddcc600d87f7fade8244e3ca48"
+          }
+        },
+        {
+          "client_id": "930442915280-60i8lq6j6uvqe21khk53jrmbef6lc3c0.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
       "api_key": [
         {
           "current_key": "AIzaSyDix3huEDym31XBJNPKPxncJiLUCEJrf4M"
@@ -21,7 +34,12 @@
       ],
       "services": {
         "appinvite_service": {
-          "other_platform_oauth_client": []
+          "other_platform_oauth_client": [
+            {
+              "client_id": "930442915280-60i8lq6j6uvqe21khk53jrmbef6lc3c0.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
         }
       }
     }
