@@ -15,6 +15,14 @@
       },
       "oauth_client": [
         {
+          "client_id": "930442915280-l1ae8qnmqpf45nkkbh9ligvd01cs01rd.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.ssafy.ssafyfinalproject",
+            "certificate_hash": "a732b029ff6869c20adcc5c9d4f37429d8cf33c5"
+          }
+        },
+        {
           "client_id": "930442915280-r7lprj1iljsipqopjjqtgpp1382688kd.apps.googleusercontent.com",
           "client_type": 1,
           "android_info": {
