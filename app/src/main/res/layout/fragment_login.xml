@@ -83,18 +83,15 @@
         app:layout_constraintEnd_toEndOf="parent" />
 
     <!-- 카카오 로그인 버튼 -->
-    <com.google.android.material.button.MaterialButton
+    <ImageButton
         android:id="@+id/btn_kakao_login"
-        style="@style/Widget.Material3.Button.Icon"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:text="카카오 로그인"
         android:layout_marginTop="8dp"
-        android:backgroundTint="#FEE500"
-        android:textColor="#191919"
-        app:icon="@drawable/kakao_login_medium_wide"
-        app:iconGravity="textStart"
-        app:iconPadding="8dp"
+        android:background="@null"
+        android:src="@drawable/kakao_login_medium_wide"
+        android:adjustViewBounds="true"
+        android:scaleType="fitCenter"
         app:layout_constraintTop_toBottomOf="@id/btn_google_login"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent" />
