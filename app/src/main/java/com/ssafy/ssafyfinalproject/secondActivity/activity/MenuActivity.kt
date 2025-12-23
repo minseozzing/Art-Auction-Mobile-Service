@@ -1,10 +1,12 @@
 package com.ssafy.ssafyfinalproject.secondActivity.activity
 
+import android.Manifest
 import android.content.Context
 import android.content.Intent
 import android.nfc.NfcAdapter
 import android.nfc.Tag
 import android.nfc.tech.Ndef
+import android.os.Build
 import android.os.Bundle
 import android.util.Log
 import android.view.View
@@ -25,6 +27,7 @@ import com.ssafy.ssafyfinalproject.dto.ItemReview
 import com.ssafy.ssafyfinalproject.secondActivity.viewModel.AuctionViewModel
 import com.ssafy.ssafyfinalproject.secondActivity.viewModel.MyPageViewModel
 import com.ssafy.ssafyfinalproject.util.HttpStatus
+import com.ssafy.ssafyfinalproject.util.PermissionChecker
 import java.io.BufferedReader
 import java.io.BufferedWriter
 import java.io.InputStreamReader
@@ -53,15 +56,21 @@ class MenuActivity : BaseActivity<ActivityMenuBinding>(ActivityMenuBinding::infl
     private var etReview: EditText? = null
     private var btnSubmit: Button? = null
     private var btnDelete: Button? = null
-
     private lateinit var sharedUserId : String
+    private lateinit var permissionChecker: PermissionChecker
+
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        //
+
         val pref = getSharedPreferences("login_pref", MODE_PRIVATE)
         sharedUserId = pref.getString("userId", null) ?: ""
+
+        // PermissionChecker 초기화
+        permissionChecker = PermissionChecker(this)
+
+        checkNotificationPermission()
 
         Helper.initializeAsync(this)
 
@@ -77,6 +86,26 @@ class MenuActivity : BaseActivity<ActivityMenuBinding>(ActivityMenuBinding::infl
 
         observeViewModels()
     }
+    private fun checkNotificationPermission() {
+
+        // Android 12 이하 → 런타임 권한 필요 없음
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
+            Log.d(TAG, "알림 권한 체크 불필요 (Android 12 이하)")
+            return
+        }
+
+        val permissions = arrayOf(Manifest.permission.POST_NOTIFICATIONS)
+
+        if (permissionChecker.checkPermission(this, permissions)) {
+            Log.d(TAG, "알림 권한 이미 허용됨")
+        } else {
+            permissionChecker.setOnGrantedListener {
+                Log.d(TAG, "알림 권한 허용됨")
+            }
+            permissionChecker.requestPermissionLauncher.launch(permissions)
+        }
+    }
+
 
     // ===== 뒤로가기 처리 =====
     private fun handleBackPress(navController: NavController) {

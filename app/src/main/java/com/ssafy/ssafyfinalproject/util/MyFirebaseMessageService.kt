@@ -25,7 +25,11 @@ class MyFirebaseMessageService : FirebaseMessagingService() {
         Log.d(TAG, "onNewToken: $token")
         // 새로운 토큰 수신 시 서버로 전송
         val pref = getSharedPreferences("login_pref", Context.MODE_PRIVATE)
-        MenuActivity.uploadToken(pref.getString("userId", null)?:"-1",token)
+        pref.getString("userId", null)?.let { user ->
+            MenuActivity.uploadToken(user,token)
+            Log.d(TAG, "onNewToken: 서버로 fcm토큰 전송함")
+        }
+
     }
 
     @RequiresPermission(Manifest.permission.POST_NOTIFICATIONS)

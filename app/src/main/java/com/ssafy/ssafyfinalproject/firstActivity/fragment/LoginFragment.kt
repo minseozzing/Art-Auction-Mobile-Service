@@ -22,6 +22,7 @@ import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.auth.FirebaseUser
 import com.google.firebase.auth.GoogleAuthProvider
 import com.google.firebase.auth.auth
+import com.google.firebase.messaging.FirebaseMessaging
 import com.kakao.sdk.auth.model.OAuthToken
 import com.kakao.sdk.user.UserApiClient
 import com.ssafy.ssafyfinalproject.R
@@ -99,6 +100,16 @@ class LoginFragment :
                         putString("userId", idToSave)
                         apply()
                     }
+
+                    // 🔥🔥🔥 FCM 토큰 강제 재발급
+                    FirebaseMessaging.getInstance().deleteToken()
+                        .addOnCompleteListener {
+                            FirebaseMessaging.getInstance().token
+                                .addOnSuccessListener { token ->
+                                    Log.d(TAG, "강제 발급 토큰: $token")
+                                    // 여기서 서버 전송도 가능
+                                }
+                        }
 
 
                     val intent = Intent(mainActivity, MenuActivity::class.java)
