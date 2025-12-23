@@ -7,7 +7,7 @@
     android:layout_marginBottom="16dp"
     app:cardBackgroundColor="@color/auction_charcoal"
     app:cardCornerRadius="20dp"
-    app:cardElevation="0dp"
+    app:cardElevation="1dp"
     app:strokeColor="@color/auction_gray"
     app:strokeWidth="1dp">
 

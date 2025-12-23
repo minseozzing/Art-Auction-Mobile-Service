@@ -35,7 +35,7 @@
                 style="?attr/materialCardViewElevatedStyle"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                app:cardElevation="0dp"
+                app:cardElevation="2dp"
                 app:cardBackgroundColor="?attr/colorSurfaceVariant"
                 app:strokeColor="?attr/colorOutline"
                 app:strokeWidth="1dp">
@@ -75,7 +75,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="16dp"
-                app:cardElevation="0dp"
+                app:cardElevation="2dp"
                 app:cardBackgroundColor="?attr/colorSurfaceVariant"
                 app:strokeColor="?attr/colorOutline"
                 app:strokeWidth="1dp">
@@ -188,7 +188,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="16dp"
-                app:cardElevation="0dp"
+                app:cardElevation="2dp"
                 app:cardBackgroundColor="?attr/colorSurfaceVariant"
                 app:strokeColor="?attr/colorOutline"
                 app:strokeWidth="1dp">

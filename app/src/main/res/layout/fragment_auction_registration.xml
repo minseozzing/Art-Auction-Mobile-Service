@@ -21,7 +21,7 @@
             style="?attr/materialCardViewOutlinedStyle"
             android:layout_width="0dp"
             android:layout_height="200dp"
-            app:cardElevation="0dp"
+            app:cardElevation="2dp"
             app:cardBackgroundColor="?attr/colorSurfaceVariant"
             app:strokeColor="?attr/colorOutline"
             app:strokeWidth="1dp"
