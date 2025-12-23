@@ -6,6 +6,7 @@ import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
 import com.bumptech.glide.Glide
+import com.bumptech.glide.load.engine.DiskCacheStrategy
 import com.bumptech.glide.signature.ObjectKey
 import com.ssafy.ssafyfinalproject.ApplicationClass
 import com.ssafy.ssafyfinalproject.R
@@ -46,6 +47,8 @@ class ArtistAdapter(
                 .load(imageUrl)
                 .placeholder(R.drawable.placeholder)
                 .error(R.drawable.error)
+                .diskCacheStrategy(DiskCacheStrategy.NONE)
+                .skipMemoryCache(true)
 
             item.authorImageVersion?.let { version ->
                 requestBuilder = requestBuilder.signature(ObjectKey(version))

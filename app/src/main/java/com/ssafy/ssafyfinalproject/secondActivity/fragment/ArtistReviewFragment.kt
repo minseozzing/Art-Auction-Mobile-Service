@@ -5,6 +5,7 @@ import android.view.View
 import androidx.fragment.app.viewModels
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.bumptech.glide.Glide
+import com.bumptech.glide.load.engine.DiskCacheStrategy
 import com.bumptech.glide.signature.ObjectKey
 import com.ssafy.ssafyfinalproject.ApplicationClass
 import com.ssafy.ssafyfinalproject.R
@@ -75,6 +76,8 @@ class ArtistReviewFragment :
             .load(profileUrl)
             .placeholder(R.drawable.placeholder)
             .error(R.drawable.error)
+            .diskCacheStrategy(DiskCacheStrategy.NONE)
+            .skipMemoryCache(true)
 
         artistReview.authorImageVersion?.let { version ->
             requestBuilder = requestBuilder.signature(ObjectKey(version))
