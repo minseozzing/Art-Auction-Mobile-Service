@@ -172,6 +172,7 @@ class AuctionBiddingFragment :
                 }
                 400 -> Toast.makeText(requireContext(), "cash보다 높은 금액은 입찰이 불가합니다.", Toast.LENGTH_SHORT).show()
                 409 -> Toast.makeText(requireContext(), "입찰 금액이 너무 낮습니다.", Toast.LENGTH_SHORT).show()
+                406 -> Toast.makeText(requireContext(), "최소 입찰단위 이하힙니다.", Toast.LENGTH_SHORT).show()
                 410 -> Toast.makeText(requireContext(), "경매가 종료되었습니다.", Toast.LENGTH_SHORT).show()
                 404 -> Toast.makeText(requireContext(), "아이템을 찾을 수 없습니다.", Toast.LENGTH_SHORT).show()
                 -1  -> Toast.makeText(requireContext(), "네트워크 오류 발생", Toast.LENGTH_SHORT).show()
