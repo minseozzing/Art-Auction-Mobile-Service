@@ -6,6 +6,7 @@ import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
 import com.bumptech.glide.Glide
+import com.bumptech.glide.signature.ObjectKey
 import com.ssafy.ssafyfinalproject.ApplicationClass
 import com.ssafy.ssafyfinalproject.R
 import com.ssafy.ssafyfinalproject.databinding.ListItemAuthorBinding
@@ -41,11 +42,16 @@ class ArtistAdapter(
                 ?.takeIf { it.isNotBlank() }
                 ?.let { "${ApplicationClass.SERVER_URL}images/${it.trimStart('/')}" }
 
-            Glide.with(binding.ivAuthor.context)
+            var requestBuilder = Glide.with(binding.ivAuthor.context)
                 .load(imageUrl)
                 .placeholder(R.drawable.placeholder)
                 .error(R.drawable.error)
-                .into(binding.ivAuthor)
+
+            item.authorImageVersion?.let { version ->
+                requestBuilder = requestBuilder.signature(ObjectKey(version))
+            }
+
+            requestBuilder.into(binding.ivAuthor)
 
             binding.root.setOnClickListener { onClick(item) }
         }

@@ -46,6 +46,7 @@ class HomeFragment :
 
     private lateinit var menuActivity: MenuActivity
 
+
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
@@ -126,6 +127,7 @@ class HomeFragment :
     /* =========================
      * Util
      * ========================= */
+
 
     private fun getUserId(): String? {
         return requireActivity()

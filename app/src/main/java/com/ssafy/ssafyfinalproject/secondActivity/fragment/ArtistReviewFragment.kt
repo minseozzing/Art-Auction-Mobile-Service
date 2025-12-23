@@ -5,6 +5,7 @@ import android.view.View
 import androidx.fragment.app.viewModels
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.bumptech.glide.Glide
+import com.bumptech.glide.signature.ObjectKey
 import com.ssafy.ssafyfinalproject.ApplicationClass
 import com.ssafy.ssafyfinalproject.R
 import com.ssafy.ssafyfinalproject.baseCode.base.BaseFragment
@@ -24,6 +25,7 @@ class ArtistReviewFragment :
     private lateinit var reviewAdapter: ArtistReviewAdapter
 
     private val viewModel: ArtistReviewViewModel by viewModels()
+
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
@@ -51,6 +53,7 @@ class ArtistReviewFragment :
         viewModel.getArtistList(authorName)
     }
 
+
     private fun observeViewModel() {
         viewModel.artistReviewList.observe(viewLifecycleOwner) { artistReview ->
             artistReview?.let { bindArtistReview(it) }
@@ -68,11 +71,16 @@ class ArtistReviewFragment :
             "${ApplicationClass.SERVER_URL}images/$it"
         }
 
-        Glide.with(binding.ivAuthorProfile.context)
+        var requestBuilder = Glide.with(binding.ivAuthorProfile.context)
             .load(profileUrl)
             .placeholder(R.drawable.placeholder)
             .error(R.drawable.error)
-            .into(binding.ivAuthorProfile)
+
+        artistReview.authorImageVersion?.let { version ->
+            requestBuilder = requestBuilder.signature(ObjectKey(version))
+        }
+
+        requestBuilder.into(binding.ivAuthorProfile)
 
         workAdapter.submitList(artistReview.itemList)
         reviewAdapter.submitList(artistReview.itemReviewList)
