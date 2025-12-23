@@ -4,21 +4,26 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:layout_marginBottom="8dp">
+    android:layout_marginBottom="16dp"
+    app:cardBackgroundColor="@color/auction_charcoal"
+    app:cardCornerRadius="20dp"
+    app:cardElevation="0dp"
+    app:strokeColor="@color/auction_gray"
+    app:strokeWidth="1dp">
 
     <LinearLayout
         android:orientation="horizontal"
-        android:padding="16dp"
+        android:padding="22dp"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="?attr/colorSurface">
+        android:gravity="center_vertical">
 
         <com.google.android.material.imageview.ShapeableImageView
             android:id="@+id/iv_author"
-            android:layout_width="56dp"
-            android:layout_height="56dp"
+            android:layout_width="64dp"
+            android:layout_height="64dp"
             android:scaleType="centerCrop"
-            android:background="?attr/colorSecondaryContainer"
+            android:background="@color/auction_black"
             app:shapeAppearanceOverlay="@style/ShapeAppearance.Material3.Corner.Full"
             tools:src="@mipmap/ic_launcher_round"
             android:contentDescription="작가 이미지"/>
@@ -36,7 +41,10 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:textAppearance="@style/TextAppearance.Material3.TitleMedium"
-                android:textColor="?attr/colorOnSurface"
+                android:textColor="@color/auction_gold"
+                android:textStyle="bold"
+                android:letterSpacing="0.03"
+                android:fontFamily="serif"
                 tools:text="작가이름" />
 
             <LinearLayout
@@ -44,7 +52,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:gravity="center_vertical"
-                android:layout_marginTop="4dp">
+                android:layout_marginTop="6dp">
 
                 <RatingBar
                     android:id="@+id/rating_bar"
@@ -52,8 +60,8 @@
                     android:numStars="5"
                     android:stepSize="0.5"
                     android:rating="4.5"
-                    android:progressTint="?attr/colorPrimary"
-                    android:progressBackgroundTint="?attr/colorOutline"
+                    android:progressTint="@color/auction_gold"
+                    android:progressBackgroundTint="@color/auction_gray"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"/>
 
@@ -62,8 +70,9 @@
                     android:layout_marginStart="8dp"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:textAppearance="@style/TextAppearance.Material3.LabelSmall"
-                    android:textColor="?attr/colorOnSurfaceVariant"
+                    android:textAppearance="@style/TextAppearance.Material3.BodySmall"
+                    android:textColor="@color/auction_gold_soft"
+                    android:letterSpacing="0.01"
                     tools:text="(10)"/>
             </LinearLayout>
         </LinearLayout>

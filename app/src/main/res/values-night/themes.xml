@@ -2,19 +2,28 @@
     <!-- Base application theme. -->
     <style name="Base.Theme.SsafyFInalProject" parent="Theme.Material3.DayNight.NoActionBar">
         <!-- Customize your dark theme here. -->
-        <item name="colorPrimary">@color/white_surface</item>
+        <item name="colorPrimary">@color/auction_gold</item>
 
-        <item name="colorPrimaryContainer">@color/dark_gray_variant</item>
+        <item name="colorOnPrimary">@color/auction_black</item>
 
-        <item name="colorSecondary">@color/dark_gray_variant</item>
+        <item name="colorPrimaryContainer">@color/auction_charcoal</item>
+        <item name="colorOnPrimaryContainer">@color/auction_gold_soft</item>
 
-        <item name="colorSecondaryContainer">@color/dark_gray_variant</item>
+        <item name="colorSecondary">@color/auction_gold_soft</item>
+        <item name="colorOnSecondary">@color/auction_black</item>
 
-        <item name="android:colorBackground">@color/black_primary</item>
+        <item name="colorSecondaryContainer">@color/auction_charcoal</item>
+        <item name="colorOnSecondaryContainer">@color/auction_gold_soft</item>
 
-        <item name="colorSurfaceVariant">@color/dark_gray_variant</item>
+        <item name="android:colorBackground">@color/auction_black</item>
+        <item name="colorSurface">@color/auction_black</item>
+        <item name="colorOnSurface">@color/auction_gold_soft</item>
 
-        <item name="colorOutline">@color/medium_gray_outline</item>
+        <item name="colorSurfaceVariant">@color/auction_charcoal</item>
+        <item name="colorOnSurfaceVariant">@color/auction_gold_soft</item>
+        <item name="colorSurfaceContainer">@color/auction_charcoal</item>
+
+        <item name="colorOutline">@color/auction_gray</item>
         <item name="colorError">@color/error_red</item>
 
     </style>

@@ -11,6 +11,7 @@
     <item
         android:id="@+id/menu_toolbar_btn_notification"
         android:icon="@drawable/outline_notifications_24"
+        android:iconTint="@color/auction_gold"
         app:showAsAction="always"
         android:enabled="true"
         android:checkable="true"

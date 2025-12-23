@@ -13,6 +13,17 @@
     <color name="error_red">#B00020</color>
     <color name="error_on_red">#FFFFFF</color>
 
+    <!-- Department Store App Accent -->
+    <color name="department_ivory">#F6EFE6</color>
+    <color name="department_ink">#1C1A18</color>
+
+    <!-- Auction Dark Theme -->
+    <color name="auction_black">#111111</color>
+    <color name="auction_charcoal">#1B1B1B</color>
+    <color name="auction_gold">#B08D57</color>
+    <color name="auction_gold_soft">#D7C3A1</color>
+    <color name="auction_gray">#C2B8A6</color>
+
     <!-- Base -->
     <color name="white">#FFFFFF</color>
     <color name="black">#000000</color>

@@ -1,10 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:orientation="vertical"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="?attr/colorSurface"
-    android:padding="16dp">
+    android:background="@color/auction_black"
+    android:paddingHorizontal="22dp"
+    android:paddingTop="20dp"
+    android:paddingBottom="16dp">
 
 
     <TextView
@@ -13,20 +16,28 @@
         android:layout_height="wrap_content"
         android:text="작가"
         android:textAppearance="@style/TextAppearance.Material3.TitleMedium"
-        android:textColor="?attr/colorOnSurface"
+        android:textColor="@color/auction_gold"
+        android:textStyle="bold"
+        android:letterSpacing="0.08"
+        android:fontFamily="serif"
+        android:textSize="19sp"
         android:layout_marginBottom="8dp"/>
 
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/rv_authors"
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        android:layout_weight="1"/>
+        android:layout_weight="1"
+        android:clipToPadding="false"
+        android:paddingBottom="10dp"/>
 
     <com.google.android.material.divider.MaterialDivider
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="16dp"
-        android:layout_marginBottom="16dp"/>
+        android:layout_marginTop="18dp"
+        android:layout_marginBottom="18dp"
+        app:dividerColor="@color/auction_gray"
+        app:dividerThickness="1dp"/>
 
     <TextView
         android:id="@+id/tv_unreceived_title"
@@ -34,7 +45,11 @@
         android:layout_height="wrap_content"
         android:text="미수령목록"
         android:textAppearance="@style/TextAppearance.Material3.TitleMedium"
-        android:textColor="?attr/colorOnSurface"
+        android:textColor="@color/auction_gold"
+        android:textStyle="bold"
+        android:letterSpacing="0.08"
+        android:fontFamily="serif"
+        android:textSize="19sp"
         android:layout_marginBottom="8dp"/>
 
     <androidx.recyclerview.widget.RecyclerView
@@ -43,7 +58,8 @@
         android:layout_height="0dp"
         android:layout_weight="1"
         android:clipToPadding="false"
-        android:paddingStart="4dp"
-        android:paddingEnd="4dp"/>
+        android:paddingStart="2dp"
+        android:paddingEnd="2dp"
+        android:paddingBottom="10dp"/>
 
 </LinearLayout>
