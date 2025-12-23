@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:layout_marginHorizontal="12dp"
@@ -8,15 +9,13 @@
     android:clickable="true"
     android:foreground="?attr/selectableItemBackground"
     app:cardCornerRadius="16dp"
-    app:cardUseCompatPadding="true"
-    app:cardElevation="4dp"
-    app:strokeColor="@color/purple_200"
-    app:strokeWidth="1dp">
+    app:cardElevation="2dp" >
 
     <androidx.constraintlayout.widget.ConstraintLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:padding="12dp">
+        android:padding="16dp"
+        android:background="?attr/colorSurface">
 
         <!-- 썸네일 이미지 -->
         <com.google.android.material.imageview.ShapeableImageView
@@ -24,39 +23,40 @@
             android:layout_width="88dp"
             android:layout_height="88dp"
             android:scaleType="centerCrop"
-            app:shapeAppearanceOverlay="@style/ShapeAppearance.Material3.SmallComponent"
+            app:shapeAppearanceOverlay="@style/ShapeAppearance.Material3.Corner.Medium"
             app:layout_constraintTop_toTopOf="parent"
             app:layout_constraintBottom_toBottomOf="parent"
-            app:layout_constraintStart_toStartOf="parent" />
+            app:layout_constraintStart_toStartOf="parent"
+            tools:src="@tools:sample/backgrounds/scenic" />
 
         <!-- 제목 -->
         <TextView
             android:id="@+id/auction_item_title"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_marginStart="12dp"
+            android:layout_marginStart="16dp"
             android:ellipsize="end"
             android:maxLines="1"
-            android:textSize="18sp"
-            android:textStyle="bold"
-            android:textColor="@color/blackForText"
+            android:textAppearance="@style/TextAppearance.Material3.TitleMedium"
+            android:textColor="?attr/colorOnSurface"
             app:layout_constrainedWidth="true"
             app:layout_constraintStart_toEndOf="@id/auction_item_image"
             app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintTop_toTopOf="@id/auction_item_image" />
+            app:layout_constraintTop_toTopOf="@id/auction_item_image"
+            tools:text="작품 제목" />
 
         <!-- 현재 가격 -->
         <TextView
             android:id="@+id/auction_item_current_price"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_marginTop="6dp"
-            android:textSize="16sp"
-            android:textStyle="bold"
-            android:textColor="@android:color/holo_red_dark"
+            android:layout_marginTop="4dp"
+            android:textAppearance="@style/TextAppearance.Material3.TitleLarge"
+            android:textColor="?attr/colorPrimary"
             app:layout_constraintStart_toStartOf="@id/auction_item_title"
             app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintTop_toBottomOf="@id/auction_item_title" />
+            app:layout_constraintTop_toBottomOf="@id/auction_item_title"
+            tools:text="₩ 120,000" />
 
         <!-- 시작 가격 -->
         <TextView
@@ -64,25 +64,27 @@
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_marginTop="2dp"
-            android:textSize="13sp"
-            android:textColor="@color/dark_gray"
+            android:textAppearance="@style/TextAppearance.Material3.BodyMedium"
+            android:textColor="?attr/colorOnSurfaceVariant"
             app:layout_constraintStart_toStartOf="@id/auction_item_title"
             app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintTop_toBottomOf="@id/auction_item_current_price" />
+            app:layout_constraintTop_toBottomOf="@id/auction_item_current_price"
+            tools:text="시작가: ₩100,000" />
 
         <!-- 마감 시간 -->
         <TextView
             android:id="@+id/auction_item_deadline_time"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_marginTop="6dp"
+            android:layout_marginTop="8dp"
             android:drawablePadding="4dp"
-            android:textSize="13sp"
-            android:textColor="@color/dark_gray"
+            android:textAppearance="@style/TextAppearance.Material3.LabelSmall"
+            android:textColor="?attr/colorOnSurfaceVariant"
             app:layout_constraintStart_toStartOf="@id/auction_item_title"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintTop_toBottomOf="@id/auction_item_start_price"
-            app:layout_constraintBottom_toBottomOf="@id/auction_item_image" />
+            app:layout_constraintBottom_toBottomOf="@id/auction_item_image"
+            tools:text="마감 시간: 2일 5시간" />
 
     </androidx.constraintlayout.widget.ConstraintLayout>
 

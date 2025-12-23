@@ -1,10 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/layout_root"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:orientation="vertical"
-    android:padding="20dp">
+    android:padding="24dp"
+    android:background="?attr/colorSurface">
 
     <!-- 제목 -->
     <TextView
@@ -12,68 +15,79 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:text="리뷰 작성"
-        android:textSize="18sp"
-        android:textStyle="bold"
+        android:textAppearance="@style/TextAppearance.Material3.TitleLarge"
+        android:textColor="?attr/colorOnSurface"
         android:gravity="center"
-        android:paddingBottom="8dp"/>
+        android:layout_marginBottom="16dp"/>
 
-    <!-- 별점 (0 ~ 5, 정수 단위) -->
+    <!-- 별점 -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="horizontal"
         android:gravity="center"
-        android:paddingBottom="8dp">
+        android:layout_marginBottom="16dp">
 
         <RatingBar
             android:id="@+id/ratingBar"
-            style="?android:attr/ratingBarStyleSmall"
+            style="?android:attr/ratingBarStyle"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:isIndicator="false"
             android:numStars="5"
             android:rating="0"
-            android:stepSize="1" />
+            android:stepSize="1"
+            android:progressTint="?attr/colorPrimary"
+            android:progressBackgroundTint="?attr/colorOutline" />
     </LinearLayout>
 
     <!-- 리뷰 입력 -->
-    <EditText
-        android:id="@+id/etReview"
+    <com.google.android.material.textfield.TextInputLayout
+        android:id="@+id/til_review"
+        style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
         android:layout_width="match_parent"
-        android:layout_height="140dp"
+        android:layout_height="wrap_content"
         android:hint="리뷰를 작성해 주세요."
-        android:inputType="textMultiLine"
-        android:gravity="top|start"
-        android:background="@android:drawable/edit_text"
-        android:padding="10dp"
-        android:overScrollMode="always"/>
+        android:layout_marginBottom="24dp">
 
-    <!-- 버튼들: 왼쪽: 삭제, 오른쪽: 등록/수정 -->
+        <com.google.android.material.textfield.TextInputEditText
+            android:id="@+id/etReview"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:inputType="textMultiLine"
+            android:minLines="4"
+            android:gravity="top|start" />
+    </com.google.android.material.textfield.TextInputLayout>
+
+    <!-- 버튼들 -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="horizontal"
-        android:gravity="end"
-        android:paddingTop="12dp">
-        <Button
+        android:gravity="end">
+        <com.google.android.material.button.MaterialButton
             android:id="@+id/btnCancel"
+            style="?attr/borderlessButtonStyle"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="취소"
-            android:layout_marginEnd="8dp" />
+            android:text="취소" />
 
-        <Button
+        <com.google.android.material.button.MaterialButton
             android:id="@+id/btnDelete"
+            style="?attr/materialButtonOutlinedStyle"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="삭제"
-            android:layout_marginEnd="8dp" />
+            android:layout_marginStart="8dp"
+            app:strokeColor="?attr/colorError"
+            android:textColor="?attr/colorError" />
 
-        <Button
+        <com.google.android.material.button.MaterialButton
             android:id="@+id/btnSubmit"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="등록" />
+            android:text="등록"
+            android:layout_marginStart="8dp" />
     </LinearLayout>
 
 </LinearLayout>

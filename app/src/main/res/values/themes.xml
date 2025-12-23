@@ -2,7 +2,22 @@
     <!-- Base application theme. -->
     <style name="Base.Theme.SsafyFInalProject" parent="Theme.Material3.DayNight.NoActionBar">
         <!-- Customize your light theme here. -->
-        <!-- <item name="colorPrimary">@color/my_light_primary</item> -->
+        <item name="colorPrimary">@color/black_primary</item>
+        <item name="colorOnPrimary">@color/white_on_black</item>
+        <item name="colorPrimaryContainer">@color/light_gray_variant</item>
+        <item name="colorOnPrimaryContainer">@color/black_primary</item>
+        <item name="colorSecondary">@color/light_gray_variant</item>
+        <item name="colorOnSecondary">@color/black_primary</item>
+        <item name="colorSecondaryContainer">@color/light_gray_variant</item>
+        <item name="colorOnSecondaryContainer">@color/black_primary</item>
+        <item name="android:colorBackground">@color/white_surface</item>
+        <item name="colorSurface">@color/white_surface</item>
+        <item name="colorOnSurface">@color/black_on_white</item>
+        <item name="colorSurfaceVariant">@color/light_gray_variant</item>
+        <item name="colorOnSurfaceVariant">@color/black_primary</item>
+        <item name="colorOutline">@color/medium_gray_outline</item>
+        <item name="colorError">@color/error_red</item>
+        <item name="colorOnError">@color/error_on_red</item>
     </style>
 
     <style name="Theme.SsafyFInalProject" parent="Base.Theme.SsafyFInalProject" />

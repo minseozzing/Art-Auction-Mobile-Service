@@ -2,6 +2,20 @@
     <!-- Base application theme. -->
     <style name="Base.Theme.SsafyFInalProject" parent="Theme.Material3.DayNight.NoActionBar">
         <!-- Customize your dark theme here. -->
-        <!-- <item name="colorPrimary">@color/my_dark_primary</item> -->
+        <item name="colorPrimary">@color/white_surface</item>
+
+        <item name="colorPrimaryContainer">@color/dark_gray_variant</item>
+
+        <item name="colorSecondary">@color/dark_gray_variant</item>
+
+        <item name="colorSecondaryContainer">@color/dark_gray_variant</item>
+
+        <item name="android:colorBackground">@color/black_primary</item>
+
+        <item name="colorSurfaceVariant">@color/dark_gray_variant</item>
+
+        <item name="colorOutline">@color/medium_gray_outline</item>
+        <item name="colorError">@color/error_red</item>
+
     </style>
 </resources>

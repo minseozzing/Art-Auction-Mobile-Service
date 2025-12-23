@@ -1,18 +1,35 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:gravity="start"
-    android:padding="8dp"
+    android:paddingStart="8dp"
+    android:paddingTop="4dp"
+    android:paddingEnd="48dp"
+    android:paddingBottom="4dp"
     android:orientation="vertical">
 
-    <TextView
-        android:id="@+id/otherMessage"
+    <com.google.android.material.card.MaterialCardView
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:maxWidth="280dp"
-        android:textSize="16sp"
-        android:textColor="@android:color/black"
-        android:padding="12dp"
-        android:background="@drawable/other_message_bg"/>
+        app:cardBackgroundColor="?attr/colorSecondaryContainer"
+        app:cardElevation="0dp"
+        app:cardCornerRadius="16dp"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent"
+        app:shapeAppearanceOverlay="@style/ShapeAppearance.Material3.Corner.Medium"
+        app:shapeAppearance="?attr/shapeAppearanceMediumComponent"
+        tools:ignore="UnusedAttribute">
+        <TextView
+            android:id="@+id/otherMessage"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:maxWidth="280dp"
+            android:textAppearance="@style/TextAppearance.Material3.BodyLarge"
+            android:textColor="?attr/colorOnSecondaryContainer"
+            android:padding="12dp"
+            tools:text="안녕하세요! 무엇을 도와드릴까요?"/>
+    </com.google.android.material.card.MaterialCardView>
 </LinearLayout>

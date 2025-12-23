@@ -2,90 +2,153 @@
 <androidx.core.widget.NestedScrollView
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/scrollRoot"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:fillViewport="true"
-    android:scrollbars="none">
+    android:background="?attr/colorSurface">
 
     <androidx.constraintlayout.widget.ConstraintLayout
         android:id="@+id/rootAuction"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="@color/purple_50">
+        android:padding="16dp">
 
         <!-- 판매 물건 / 사진 등록 영역 -->
-        <ImageButton
-            android:id="@+id/ibtn_auction"
+        <com.google.android.material.card.MaterialCardView
+            android:id="@+id/card_image_selection"
+            style="?attr/materialCardViewOutlinedStyle"
             android:layout_width="0dp"
             android:layout_height="200dp"
-            android:background="@android:color/darker_gray"
-            android:contentDescription="판매 물건 이미지"
-            android:scaleType="fitXY"
-            android:src="@drawable/placeholder"
             app:layout_constraintTop_toTopOf="parent"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintEnd_toEndOf="parent" />
+            app:layout_constraintEnd_toEndOf="parent">
+
+            <androidx.constraintlayout.widget.ConstraintLayout
+                android:layout_width="match_parent"
+                android:layout_height="match_parent">
+
+                <com.google.android.material.imageview.ShapeableImageView
+                    android:id="@+id/ibtn_auction"
+                    android:layout_width="0dp"
+                    android:layout_height="0dp"
+                    android:contentDescription="판매 물건 이미지"
+                    android:scaleType="centerCrop"
+                    app:layout_constraintTop_toTopOf="parent"
+                    app:layout_constraintStart_toStartOf="parent"
+                    app:layout_constraintEnd_toEndOf="parent"
+                    app:layout_constraintBottom_toBottomOf="parent"
+                    tools:src="@drawable/image03" />
+
+                <TextView
+                    android:id="@+id/tv_image_placeholder"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="탭하여 이미지 추가"
+                    android:drawableTop="@drawable/baseline_add_24"
+                    android:drawablePadding="8dp"
+                    android:textAppearance="@style/TextAppearance.Material3.BodyLarge"
+                    android:textColor="?attr/colorOnSurfaceVariant"
+                    app:layout_constraintTop_toTopOf="parent"
+                    app:layout_constraintBottom_toBottomOf="parent"
+                    app:layout_constraintStart_toStartOf="parent"
+                    app:layout_constraintEnd_toEndOf="parent"
+                    android:visibility="gone"
+                    tools:visibility="visible"/>
+
+            </androidx.constraintlayout.widget.ConstraintLayout>
+        </com.google.android.material.card.MaterialCardView>
 
         <!-- 제목 -->
-        <EditText
-            android:id="@+id/et_auction_title"
+        <com.google.android.material.textfield.TextInputLayout
+            android:id="@+id/til_auction_title"
+            style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:hint="제목"
+            app:layout_constraintTop_toBottomOf="@id/card_image_selection"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintEnd_toEndOf="parent">
+            <com.google.android.material.textfield.TextInputEditText
+                android:id="@+id/et_auction_title"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:inputType="text"
+                android:maxLines="1"/>
+        </com.google.android.material.textfield.TextInputLayout>
+
+        <!-- 저자 -->
+        <com.google.android.material.textfield.TextInputLayout
+            android:id="@+id/til_auction_author"
+            style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
-            android:hint="제목"
-            app:layout_constraintTop_toBottomOf="@id/ibtn_auction"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintEnd_toEndOf="parent" />
-
-        <!-- 저자 -->
-        <EditText
-            android:id="@+id/et_auction_author"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
             android:hint="저자"
-            app:layout_constraintTop_toBottomOf="@id/et_auction_title"
+            app:layout_constraintTop_toBottomOf="@id/til_auction_title"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintEnd_toEndOf="parent" />
+            app:layout_constraintEnd_toEndOf="parent">
+            <com.google.android.material.textfield.TextInputEditText
+                android:id="@+id/et_auction_author"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:inputType="text"
+                android:maxLines="1"/>
+        </com.google.android.material.textfield.TextInputLayout>
 
         <!-- 가격 -->
-        <EditText
-            android:id="@+id/et_auction_start_price"
+        <com.google.android.material.textfield.TextInputLayout
+            android:id="@+id/til_auction_start_price"
+            style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
-            android:hint="가격"
-            android:inputType="number"
-            app:layout_constraintTop_toBottomOf="@id/et_auction_author"
+            android:layout_marginTop="8dp"
+            android:hint="시작 가격"
+            app:prefixText="₩ "
+            app:layout_constraintTop_toBottomOf="@id/til_auction_author"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintEnd_toEndOf="parent" />
+            app:layout_constraintEnd_toEndOf="parent">
+            <com.google.android.material.textfield.TextInputEditText
+                android:id="@+id/et_auction_start_price"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:inputType="numberDecimal"/>
+        </com.google.android.material.textfield.TextInputLayout>
 
         <!-- 설명 -->
-        <EditText
-            android:id="@+id/et_auction_description"
+        <com.google.android.material.textfield.TextInputLayout
+            android:id="@+id/til_auction_description"
+            style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
             android:layout_width="0dp"
-            android:layout_height="112dp"
-            android:layout_marginTop="6dp"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
             android:hint="설명"
-            android:gravity="top"
-            android:inputType="textMultiLine"
-            android:maxLines="6"
-            android:scrollbars="vertical"
-            android:isScrollContainer="true"
-            android:overScrollMode="always"
-            app:layout_constraintTop_toBottomOf="@id/et_auction_start_price"
+            app:layout_constraintTop_toBottomOf="@id/til_auction_start_price"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintEnd_toEndOf="parent" />
+            app:layout_constraintEnd_toEndOf="parent">
+            <com.google.android.material.textfield.TextInputEditText
+                android:id="@+id/et_auction_description"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="top"
+                android:inputType="textMultiLine"
+                android:minLines="4"
+                android:maxLines="8"/>
+        </com.google.android.material.textfield.TextInputLayout>
+
 
         <!-- 등록 버튼 -->
-        <Button
+        <com.google.android.material.button.MaterialButton
             android:id="@+id/btn_auction_register"
             android:layout_width="0dp"
-            android:layout_height="48dp"
-            android:layout_marginTop="10dp"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="24dp"
             android:text="등록하기"
-            app:layout_constraintTop_toBottomOf="@id/et_auction_description"
+            android:paddingTop="12dp"
+            android:paddingBottom="12dp"
+            app:layout_constraintTop_toBottomOf="@id/til_auction_description"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintEnd_toEndOf="parent" />
 

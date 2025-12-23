@@ -65,7 +65,7 @@ class AiFragment : Fragment() {
             }
 
             viewModel.sendMessage(text)
-            binding.inputEditText.text.clear()
+            binding.inputEditText.text?.clear()
         }
     }
 

@@ -1,25 +1,19 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="colorPrimary">#889dfe</color>
-    <color name="colorPrimaryDark">#637EFB</color>
-    <color name="colorAccent">#889dfe</color>
+    <!-- Chanel Black and White Theme Colors -->
+    <color name="black_primary">#000000</color>
+    <color name="white_on_black">#FFFFFF</color>
+    <color name="white_surface">#FFFFFF</color>
+    <color name="black_on_white">#000000</color>
 
-    <color name="colorBack">#E9EEFF</color>
+    <color name="light_gray_variant">#F0F0F0</color>
+    <color name="dark_gray_variant">#333333</color>
+    <color name="medium_gray_outline">#9E9E9E</color>
 
-    <!-- 기본 -->
+    <color name="error_red">#B00020</color>
+    <color name="error_on_red">#FFFFFF</color>
+
+    <!-- Base -->
     <color name="white">#FFFFFF</color>
     <color name="black">#000000</color>
-
-    <color name="whiteForBackground">#FFFFFF</color>
-    <color name="blackForText">#4a4a4a</color>
-    <color name="redForText">#d9534f</color>
-
-    <color name="purple_50">#E9EEFF</color>
-
-
-    <color name="purple_500">#637EFB</color>
-    <color name="purple_200">#C3D0FF</color>
-    <color name="purple_700">#3F5AD9</color>
-
-    <color name="dark_gray">#757575</color>
 </resources>

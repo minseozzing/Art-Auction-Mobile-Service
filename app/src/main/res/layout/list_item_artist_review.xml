@@ -1,63 +1,73 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:padding="10dp">
+    android:layout_marginBottom="8dp">
 
-    <!-- 유저 닉네임 (별점 왼쪽, 같은 높이) -->
-    <TextView
-        android:id="@+id/tv_author_review_nickname"
-        android:layout_width="wrap_content"
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text=""
-        android:textSize="13sp"
-        android:textColor="@android:color/black"
-        app:layout_constraintTop_toTopOf="parent"
-        app:layout_constraintBottom_toBottomOf="@id/rb_author_review_rating"
-        app:layout_constraintStart_toStartOf="parent" />
+        android:padding="16dp"
+        android:background="?attr/colorSurface">
 
-    <!-- 작품 평점 (닉네임 오른쪽, 같은 높이) -->
-    <RatingBar
-        android:id="@+id/rb_author_review_rating"
-        style="?android:attr/ratingBarStyleSmall"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginStart="6dp"
-        android:numStars="5"
-        android:stepSize="0.5"
-        android:isIndicator="true"
-        tools:rating="0"
-        app:layout_constraintBaseline_toBaselineOf="@id/tv_author_review_nickname"
-        app:layout_constraintStart_toEndOf="@id/tv_author_review_nickname" />
+        <!-- 유저 닉네임 (별점 왼쪽, 같은 높이) -->
+        <TextView
+            android:id="@+id/tv_author_review_nickname"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:textAppearance="@style/TextAppearance.Material3.TitleSmall"
+            android:textColor="?attr/colorOnSurface"
+            app:layout_constraintTop_toTopOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            tools:text="사용자 닉네임" />
 
-    <!-- 평점 숫자 (별점 오른쪽) -->
-    <TextView
-        android:id="@+id/tv_author_review_rating_value"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginStart="6dp"
-        android:text=""
-        android:textSize="13sp"
-        android:textColor="@android:color/darker_gray"
-        app:layout_constraintBaseline_toBaselineOf="@id/rb_author_review_rating"
-        app:layout_constraintStart_toEndOf="@id/rb_author_review_rating" />
+        <!-- 작품 평점 (닉네임 오른쪽, 같은 높이) -->
+        <RatingBar
+            android:id="@+id/rb_author_review_rating"
+            style="?android:attr/ratingBarStyleSmall"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="6dp"
+            android:numStars="5"
+            android:stepSize="0.5"
+            android:isIndicator="true"
+            android:progressTint="?attr/colorPrimary"
+            android:progressBackgroundTint="?attr/colorOutline"
+            app:layout_constraintBottom_toBottomOf="@id/tv_author_review_nickname"
+            app:layout_constraintStart_toEndOf="@id/tv_author_review_nickname"
+            app:layout_constraintTop_toTopOf="@id/tv_author_review_nickname"
+            tools:rating="3.5" />
 
-    <!-- 리뷰 내용 -->
-    <TextView
-        android:id="@+id/tv_author_review_content"
-        android:layout_width="0dp"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="6dp"
-        android:textSize="14sp"
-        android:textColor="@android:color/black"
-        android:lineSpacingExtra="2dp"
-        android:maxLines="4"
-        android:ellipsize="end"
-        tools:text=""
-        app:layout_constraintTop_toBottomOf="@id/rb_author_review_rating"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintEnd_toEndOf="parent" />
+        <!-- 평점 숫자 (별점 오른쪽) -->
+        <TextView
+            android:id="@+id/tv_author_review_rating_value"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="6dp"
+            android:textAppearance="@style/TextAppearance.Material3.LabelMedium"
+            android:textColor="?attr/colorOnSurfaceVariant"
+            app:layout_constraintBottom_toBottomOf="@id/rb_author_review_rating"
+            app:layout_constraintStart_toEndOf="@id/rb_author_review_rating"
+            app:layout_constraintTop_toTopOf="@id/rb_author_review_rating"
+            tools:text="(3.5)" />
 
-</androidx.constraintlayout.widget.ConstraintLayout>
+        <!-- 리뷰 내용 -->
+        <TextView
+            android:id="@+id/tv_author_review_content"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:textAppearance="@style/TextAppearance.Material3.BodyMedium"
+            android:textColor="?attr/colorOnSurface"
+            android:lineSpacingExtra="2dp"
+            android:maxLines="4"
+            android:ellipsize="end"
+            tools:text="이 작품은 정말 인상 깊었습니다. 작가의 섬세한 터치와 색채 표현이 뛰어나네요."
+            app:layout_constraintTop_toBottomOf="@id/rb_author_review_rating"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintEnd_toEndOf="parent" />
+
+    </androidx.constraintlayout.widget.ConstraintLayout>
+</com.google.android.material.card.MaterialCardView>
