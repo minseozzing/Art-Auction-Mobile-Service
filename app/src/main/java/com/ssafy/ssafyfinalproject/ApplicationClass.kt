@@ -36,7 +36,7 @@ class ApplicationClass : Application() {
 //       val SERVER_URL = "http://192.168.0.4:8080/"
 
         // 윤세 삼성 사업장 ip 주소
-        val SERVER_URL = "http://192.168.32.87:8080/"
+        // val SERVER_URL = "http://192.168.32.87:8080/"
 
 
         // 전역변수 문법을 통해 Retrofit 인스턴스를 앱 실행 시 1번만 생성하여 사용
