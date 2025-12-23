@@ -70,8 +70,14 @@ class MyFirebaseMessageService : FirebaseMessagingService() {
 
         Log.d(TAG, "FCM 수신 title=$title body=$body")
 
+
+        val store = NotificationStore(this)
+        store.addNotification(title, body)
+
         // 🔥 포그라운드에서도 직접 알림 띄우기
         showFcmNotification(this, title, body)
+        // 알림 왔으니까 툴바 갱신
+        sendBroadcast(Intent("refresh_notification_badge"))
 
         // 필요하면 내부 브로드캐스트
         val intent = Intent("incoming_firebase_message")

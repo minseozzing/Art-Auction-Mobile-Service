@@ -1,18 +1,25 @@
 package com.ssafy.ssafyfinalproject.secondActivity.activity
 
 import android.Manifest
+import android.annotation.SuppressLint
+import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
+import android.content.IntentFilter
 import android.nfc.NfcAdapter
 import android.nfc.Tag
 import android.nfc.tech.Ndef
 import android.os.Build
 import android.os.Bundle
 import android.util.Log
+import android.view.Menu
+import android.view.MenuItem
 import android.view.View
+import android.view.ViewGroup
 import android.widget.*
 import androidx.activity.addCallback
 import androidx.activity.viewModels
+import androidx.annotation.RequiresApi
 import androidx.appcompat.app.AlertDialog
 import androidx.navigation.NavController
 import androidx.navigation.fragment.NavHostFragment
@@ -27,7 +34,10 @@ import com.ssafy.ssafyfinalproject.dto.ItemReview
 import com.ssafy.ssafyfinalproject.secondActivity.viewModel.AuctionViewModel
 import com.ssafy.ssafyfinalproject.secondActivity.viewModel.MyPageViewModel
 import com.ssafy.ssafyfinalproject.util.HttpStatus
+import com.ssafy.ssafyfinalproject.util.NotificationDialogFragment
+import com.ssafy.ssafyfinalproject.util.NotificationStore
 import com.ssafy.ssafyfinalproject.util.PermissionChecker
+import com.ssafy.ssafyfinalproject.util.StoredNotification
 import java.io.BufferedReader
 import java.io.BufferedWriter
 import java.io.InputStreamReader
@@ -85,6 +95,9 @@ class MenuActivity : BaseActivity<ActivityMenuBinding>(ActivityMenuBinding::infl
         nfcAdapter = NfcAdapter.getDefaultAdapter(this)
 
         observeViewModels()
+
+        setupToolbarMenu()
+
     }
     private fun checkNotificationPermission() {
 
@@ -105,6 +118,21 @@ class MenuActivity : BaseActivity<ActivityMenuBinding>(ActivityMenuBinding::infl
             permissionChecker.requestPermissionLauncher.launch(permissions)
         }
     }
+    private fun setupToolbarMenu() {
+        binding.toolbar.setOnMenuItemClickListener { item ->
+            Log.d(TAG, "Toolbar 메뉴 클릭: ${item.itemId}")
+
+            when (item.itemId) {
+                R.id.menu_toolbar_btn_notification -> {
+                    showNotificationDialog()
+                    true
+                }
+
+                else -> false
+            }
+        }
+    }
+
 
 
     // ===== 뒤로가기 처리 =====
@@ -304,6 +332,50 @@ class MenuActivity : BaseActivity<ActivityMenuBinding>(ActivityMenuBinding::infl
         }
     }
 
+    private fun showNotificationDialog() {
+        NotificationDialogFragment()
+            .show(supportFragmentManager, "notification_dialog")
+    }
+
+    override fun onPrepareOptionsMenu(menu: Menu): Boolean {
+        val store = NotificationStore(this)
+        val item = menu.findItem(R.id.menu_toolbar_btn_notification)
+
+        if (store.hasUnread()) {
+            item.icon?.alpha = 255
+        } else {
+            item.icon?.alpha = 80
+        }
+
+        return super.onPrepareOptionsMenu(menu)
+    }
+
+
+    private val badgeReceiver = object : BroadcastReceiver() {
+        override fun onReceive(context: Context?, intent: Intent?) {
+            invalidateOptionsMenu()
+        }
+    }
+
+    @RequiresApi(Build.VERSION_CODES.O)
+    override fun onStart() {
+        super.onStart()
+
+        val filter = IntentFilter("refresh_notification_badge")
+
+        registerReceiver(
+                badgeReceiver,
+                filter,
+                Context.RECEIVER_NOT_EXPORTED
+        )
+    }
+
+    override fun onStop() {
+        super.onStop()
+        unregisterReceiver(badgeReceiver)
+    }
+
+
     /* ===== FCM 토큰 업로드 ===== */
     companion object {
 
@@ -329,4 +401,6 @@ class MenuActivity : BaseActivity<ActivityMenuBinding>(ActivityMenuBinding::infl
             }.start()
         }
     }
+
+
 }
