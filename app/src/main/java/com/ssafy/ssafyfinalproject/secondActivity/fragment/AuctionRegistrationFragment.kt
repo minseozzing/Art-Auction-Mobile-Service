@@ -44,22 +44,32 @@ class AuctionRegistrationFragment :
                 Log.d(TAG, "PhotoPicker, Selected URI Auction Item $uri")
 
                 selectedImageUri = uri
-
-                // 이미지 버튼에 가져온 사진 표기
                 binding.ibtnAuction.setImageURI(uri)
 
-                // 이미지가 선택된 즉시 AI 분석 시작
+                // 이미지 선택되면 placeholder 숨김
+                updateImagePlaceholder()
+
                 startArtworkAnalysis(uri)
             } else {
                 Log.d(TAG, "PhotoPicker, No media selected")
+
+                // 선택 취소면 이미지 없음 상태로
+                selectedImageUri = null
+                binding.ibtnAuction.setImageDrawable(null)
+
+                // placeholder 다시 표시
+                updateImagePlaceholder()
             }
         }
+
 
     @SuppressLint("ClickableViewAccessibility")
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
         menuActivity = requireActivity() as MenuActivity
+
+        updateImagePlaceholder()
 
         binding.etAuctionDescription.setOnTouchListener { v, event ->
             // EditText 스크롤 중에는 부모(NestedScrollView)가 터치 가로채지 못하게
@@ -84,6 +94,11 @@ class AuctionRegistrationFragment :
 
         // 서버 응답 코드 관찰
         observeRegisterResult()
+    }
+
+    private fun updateImagePlaceholder() {
+        val hasImage = selectedImageUri != null
+        binding.tvImagePlaceholder.visibility = if (hasImage) View.GONE else View.VISIBLE
     }
 
     private fun startArtworkAnalysis(uri: Uri) {

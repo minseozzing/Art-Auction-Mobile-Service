@@ -81,9 +81,6 @@ class AuctionBiddingFragment :
                 .error(R.drawable.placeholder)
                 .into(binding.ivArtwork)
 
-            // 오버레이 제목
-            binding.tvImageTitleOverlay.text = item.title
-
             // 제일 처음 초기값만 사용 (이후 실시간 가격 observer가 갱신)
             binding.tvCurrentPrice.text =
                 "${String.format("%,d", item.currentPrice)}"
