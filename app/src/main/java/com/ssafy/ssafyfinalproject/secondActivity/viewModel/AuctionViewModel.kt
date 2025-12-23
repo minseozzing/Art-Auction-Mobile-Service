@@ -219,9 +219,18 @@ class AuctionViewModel : ViewModel() {
         }
     }
 
-    fun currentPriceNotificationONOFF(itemId : Int, userId : String, isOn: Boolean)
-    {
-        // UI 에 ON/OFF 반영
+    fun currentPriceNotificationONOFF(
+        itemId: Int,
+        userId: String,
+        isOn: Boolean
+    ) {
+        // 현재 상태 가져오기
+        val currentState = _currentPriceNotificationMap.value[itemId]
+
+        // 상태가 같으면 아무 것도 하지 않음
+        if (currentState == isOn) return
+
+        // UI 반영
         _currentPriceNotificationMap.update { it + (itemId to isOn) }
 
         // 서버로 전송
@@ -229,15 +238,13 @@ class AuctionViewModel : ViewModel() {
             runCatching {
                 repository.updateCurrentPriceNotification(itemId, userId, isOn)
             }.onFailure {
-
-                // 실패할 경우 롤백
+                // 실패 시 롤백
                 _currentPriceNotificationMap.update {
-                    it + (itemId to !isOn)
+                    it + (itemId to (currentState ?: !isOn))
                 }
             }
         }
     }
-
 
     override fun onCleared() {
         super.onCleared()

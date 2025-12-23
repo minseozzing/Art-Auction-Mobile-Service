@@ -12,6 +12,7 @@ import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import com.google.firebase.messaging.FirebaseMessagingService
 import com.google.firebase.messaging.RemoteMessage
+import com.google.firebase.messaging.remoteMessage
 import com.ssafy.ssafyfinalproject.R
 import com.ssafy.ssafyfinalproject.secondActivity.activity.MenuActivity
 
@@ -80,8 +81,27 @@ class MyFirebaseMessageService : FirebaseMessagingService() {
         title: String?,
         body: String?
     ) {
+
+        val sharedPrefs = context.getSharedPreferences("fcm_pref", Context.MODE_PRIVATE)
+
+        // 안전하게 데이터 꺼내기
+        
+        // 알림 목적(actionType) (다르면 다른 알림이 된다.)
+        val actionType = sharedPrefs.getString("fcm_data1", null)
+        
+        // 알림에서 보낸 추가 데이터
+        val dataValue = sharedPrefs.getString("fcm_data2", null)
+
+        // 알림 클릭 시 실행될 Intent 생성 - MenuActivity를 시작하도록 설정
         val intent = Intent(context, MenuActivity::class.java).apply {
+            // 기존 액티비티 스택을 모두 지우고 새로운 Task로 시작 (클릭 시 앱이 새로 시작되는 느낌)
             flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
+
+            // 알림 목적 전달
+            putExtra("navigate_to", actionType)
+
+            // 알림에 필요한 추가 데이터를 전달
+            putExtra("data_value", dataValue?.toIntOrNull() ?: -1)
         }
 
         val pendingIntent = PendingIntent.getActivity(

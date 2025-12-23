@@ -54,8 +54,14 @@ class MenuActivity : BaseActivity<ActivityMenuBinding>(ActivityMenuBinding::infl
     private var btnSubmit: Button? = null
     private var btnDelete: Button? = null
 
+    private lateinit var sharedUserId : String
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+
+        //
+        val pref = getSharedPreferences("login_pref", MODE_PRIVATE)
+        sharedUserId = pref.getString("userId", null) ?: ""
 
         Helper.initializeAsync(this)
 
@@ -138,10 +144,7 @@ class MenuActivity : BaseActivity<ActivityMenuBinding>(ActivityMenuBinding::infl
                 if (!userId.isNullOrBlank()) {
                     handleItemWithUser(itemId!!, userId!!)
                 } else {
-                    // 없으면 → 리뷰 다이얼로그
-                    val pref = getSharedPreferences("login_pref", MODE_PRIVATE)
-                    val myUserId = pref.getString("userId", null) ?: return@runOnUiThread
-                    showReviewDialog(itemId!!, myUserId)
+                    showReviewDialog(itemId!!, sharedUserId)
                 }
             }
         } catch (e: Exception) {
@@ -151,10 +154,8 @@ class MenuActivity : BaseActivity<ActivityMenuBinding>(ActivityMenuBinding::infl
 
     // ===== 수령 처리 =====
     private fun handleItemWithUser(itemId: Int, userId: String) {
-        val pref = getSharedPreferences("login_pref", Context.MODE_PRIVATE)
-        val myUserId = pref.getString("userId", null) ?: return
 
-        if (userId != myUserId) {
+        if (userId != sharedUserId) {
             Toast.makeText(this, "수령 대상자가 아닙니다.", Toast.LENGTH_SHORT).show()
             return
         }
