@@ -64,6 +64,10 @@ class LoginFragment :
         savedUserId?.let {
             binding.etId.setText(it)
             val intent = Intent(requireActivity(), MenuActivity::class.java)
+            consumePendingNavigation()?.let { (actionType, itemId) ->
+                intent.putExtra("navigate_to", actionType)
+                intent.putExtra("data_value", itemId)
+            }
             startActivity(intent)
             requireActivity().finish()
         }
@@ -113,6 +117,10 @@ class LoginFragment :
 
 
                     val intent = Intent(mainActivity, MenuActivity::class.java)
+                    consumePendingNavigation()?.let { (actionType, itemId) ->
+                        intent.putExtra("navigate_to", actionType)
+                        intent.putExtra("data_value", itemId)
+                    }
                     startActivity(intent)
                     requireActivity().finish()
                 }
@@ -137,6 +145,20 @@ class LoginFragment :
     }
 
     // 인증 성공 여부에 따른 화면 처리
+    private fun consumePendingNavigation(): Pair<String?, Int>? {
+        val pendingPref = mainActivity.getSharedPreferences("pending_nav_pref", Context.MODE_PRIVATE)
+        val actionType = pendingPref.getString("navigate_to", null)
+        val itemId = pendingPref.getInt("data_value", -1)
+
+        if (actionType.isNullOrBlank() && itemId == -1) return null
+
+        pendingPref.edit()
+            .remove("navigate_to")
+            .remove("data_value")
+            .apply()
+        return actionType to itemId
+    }
+
     private fun updateUI(user: FirebaseUser?) {
         if(user != null){
             Log.d(TAG, "updateUI: ${user.email}")

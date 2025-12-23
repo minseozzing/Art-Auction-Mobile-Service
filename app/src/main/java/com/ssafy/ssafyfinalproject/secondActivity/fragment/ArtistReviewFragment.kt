@@ -28,14 +28,13 @@ class ArtistReviewFragment :
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-
         val authorName = arguments?.getString("authorId") ?: return
 
         // 어댑터 생성
         workAdapter = ArtistReviewWorkAdapter()
         reviewAdapter = ArtistReviewAdapter()
 
-        // RecyclerView 연결 + 레이아웃 매니저 설정
+        // RecyclerView 연결
         binding.rvAuthorWorkList.apply {
             layoutManager = LinearLayoutManager(requireContext())
             adapter = workAdapter
@@ -48,16 +47,13 @@ class ArtistReviewFragment :
             setHasFixedSize(true)
         }
 
-        // ViewModel observe
         observeViewModel()
-
-        // 데이터 로드 (authorId 기준으로 작가 상세 불러오기)
         viewModel.getArtistList(authorName)
     }
 
     private fun observeViewModel() {
         viewModel.artistReviewList.observe(viewLifecycleOwner) { artistReview ->
-            artistReview?.let { bindArtistReview(artistReview) }
+            artistReview?.let { bindArtistReview(it) }
         }
     }
 
@@ -66,14 +62,17 @@ class ArtistReviewFragment :
         binding.rbAuthorAverageRating.rating = artistReview.avgStrRating
         binding.tvAuthorAverageRatingValue.text = "${artistReview.avgStrRating} / 5.0"
 
-        val profileUrl = "${ApplicationClass.SERVER_URL}images/artist/${artistReview.authorImage}"
+
+        // "${SERVER_URL}images/${authorImage}"
+        val profileUrl = artistReview.authorImage?.let {
+            "${ApplicationClass.SERVER_URL}images/$it"
+        }
 
         Glide.with(binding.ivAuthorProfile.context)
             .load(profileUrl)
-            .placeholder(R.drawable.placeholder)   // 로딩 중
-            .error(R.drawable.error)               // 실패 시
+            .placeholder(R.drawable.placeholder)
+            .error(R.drawable.error)
             .into(binding.ivAuthorProfile)
-
 
         workAdapter.submitList(artistReview.itemList)
         reviewAdapter.submitList(artistReview.itemReviewList)

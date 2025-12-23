@@ -11,7 +11,6 @@ import com.ssafy.ssafyfinalproject.R
 import com.ssafy.ssafyfinalproject.databinding.ListItemAuthorBinding
 import com.ssafy.ssafyfinalproject.firstActivity.dto.ArtistReview
 
-
 class ArtistAdapter(
     private val onClick: (ArtistReview) -> Unit
 ) : ListAdapter<ArtistReview, ArtistAdapter.AuthorViewHolder>(DIFF_CALLBACK) {
@@ -19,7 +18,7 @@ class ArtistAdapter(
     companion object {
         private val DIFF_CALLBACK = object : DiffUtil.ItemCallback<ArtistReview>() {
             override fun areItemsTheSame(oldItem: ArtistReview, newItem: ArtistReview): Boolean =
-                oldItem.author == newItem.author   // author가 고유 키 역할이면 OK
+                oldItem.author == newItem.author
 
             override fun areContentsTheSame(oldItem: ArtistReview, newItem: ArtistReview): Boolean =
                 oldItem == newItem
@@ -31,21 +30,21 @@ class ArtistAdapter(
     ) : RecyclerView.ViewHolder(binding.root) {
 
         fun bind(item: ArtistReview, onClick: (ArtistReview) -> Unit) {
-            // 작가 이름
             binding.tvAuthorName.text = item.author
-
-            // 평균 평점
             binding.ratingBar.rating = item.avgStrRating
 
-            // 리뷰 수
-            binding.tvReviewCount.text = "(${item.itemReviewList?.size})"
+            val reviewCount = item.itemReviewList?.size ?: 0
+            binding.tvReviewCount.text = "($reviewCount)"
 
-            val imageUrl = ApplicationClass.SERVER_URL+"images/artist/"+item.author+".png"
-            // 작가 이미지 (지금은 기본 아이콘)
+            // authorImage: "user/xx.png" or "artist/xx.png" or null
+            val imageUrl = item.authorImage
+                ?.takeIf { it.isNotBlank() }
+                ?.let { "${ApplicationClass.SERVER_URL}images/${it.trimStart('/')}" }
+
             Glide.with(binding.ivAuthor.context)
                 .load(imageUrl)
-                .placeholder(R.drawable.placeholder)   // 로딩 중 표시할 이미지 (선택)
-                .error(R.drawable.error)           // 실패 시 표시할 이미지 (선택)
+                .placeholder(R.drawable.placeholder)
+                .error(R.drawable.error)
                 .into(binding.ivAuthor)
 
             binding.root.setOnClickListener { onClick(item) }

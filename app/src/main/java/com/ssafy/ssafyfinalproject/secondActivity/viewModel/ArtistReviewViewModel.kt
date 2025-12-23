@@ -26,7 +26,7 @@ class ArtistReviewViewModel : ViewModel() {
     fun getArtistList(artist: String) {
         viewModelScope.launch {
             runCatching {
-                repository.getArtistList(artist)   // 여기서 이미 ArtistReview 하나만 반환
+                repository.getArtistList(artist)
             }.onSuccess {
                 _artistReviewList.value = it
                 Log.d(TAG, "getArtistList Success : $it")
