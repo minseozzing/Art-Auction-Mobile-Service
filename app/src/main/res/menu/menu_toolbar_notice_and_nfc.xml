@@ -9,14 +9,6 @@
         app:actionLayout="@layout/switch_item" />
 
     <item
-        android:id="@+id/menu_toolbar_btn_nfc"
-        android:icon="@drawable/outline_nfc_24"
-        app:showAsAction="always"
-        android:enabled="true"
-        android:checkable="true"
-        android:title="nfc"/>
-
-    <item
         android:id="@+id/menu_toolbar_btn_notification"
         android:icon="@drawable/outline_notifications_24"
         app:showAsAction="always"

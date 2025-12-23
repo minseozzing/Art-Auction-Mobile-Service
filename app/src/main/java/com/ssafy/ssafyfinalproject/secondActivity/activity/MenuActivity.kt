@@ -20,6 +20,7 @@ import androidx.navigation.ui.setupWithNavController
 import com.bumptech.glide.Glide
 import com.ssafy.ssafyfinalproject.ApplicationClass
 import com.ssafy.ssafyfinalproject.R
+import com.ssafy.ssafyfinalproject.ai.Helper
 import com.ssafy.ssafyfinalproject.baseCode.base.BaseActivity
 import com.ssafy.ssafyfinalproject.databinding.ActivityMenuBinding
 import com.ssafy.ssafyfinalproject.dto.ItemReview
@@ -63,10 +64,14 @@ class MenuActivity : BaseActivity<ActivityMenuBinding>(ActivityMenuBinding::infl
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
+
         // 🔥 PermissionChecker 초기화
         permissionChecker = PermissionChecker(this)
 
         checkNotificationPermission()
+
+        Helper.initializeAsync(this)
+
         // ===== Navigation 유지 =====
         val navHostFragment = supportFragmentManager.findFragmentById(R.id.nav_host_fragment_activity_menu) as NavHostFragment
         val navController = navHostFragment.navController
