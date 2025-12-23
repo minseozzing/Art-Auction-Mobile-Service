@@ -9,6 +9,8 @@
     <com.google.android.material.switchmaterial.SwitchMaterial
         android:id="@+id/toolbar_switch"
         android:layout_width="wrap_content"
-        android:layout_height="wrap_content" />
+        android:layout_height="wrap_content"
+        android:thumbTint="@color/toolbar_switch_thumb"
+        android:trackTint="@color/toolbar_switch_track" />
 
 </LinearLayout>

@@ -21,8 +21,8 @@
     <color name="auction_black">#111111</color>
     <color name="auction_charcoal">#1B1B1B</color>
     <color name="auction_gold">#B08D57</color>
-    <color name="auction_gold_soft">#D7C3A1</color>
-    <color name="auction_gray">#C2B8A6</color>
+    <color name="auction_gold_soft">#E6D8C1</color>
+    <color name="auction_gray">#9C8F7A</color>
 
     <!-- Base -->
     <color name="white">#FFFFFF</color>

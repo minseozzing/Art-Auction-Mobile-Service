@@ -13,7 +13,12 @@
     <com.google.android.material.card.MaterialCardView
         android:id="@+id/card_author_header"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content">
+        android:layout_height="wrap_content"
+        app:cardElevation="0dp"
+        app:cardBackgroundColor="?attr/colorSurfaceVariant"
+        app:cardCornerRadius="16dp"
+        app:strokeColor="?attr/colorOutline"
+        app:strokeWidth="1dp">
 
         <androidx.constraintlayout.widget.ConstraintLayout
             android:layout_width="match_parent"
@@ -37,6 +42,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginStart="16dp"
                 android:textAppearance="@style/TextAppearance.Material3.TitleLarge"
+                android:textColor="?attr/colorOnSurface"
                 android:maxLines="1"
                 android:ellipsize="end"
                 app:layout_constraintStart_toEndOf="@id/iv_author_profile"
@@ -53,6 +59,8 @@
                 android:numStars="5"
                 android:stepSize="0.5"
                 android:isIndicator="true"
+                android:progressTint="?attr/colorPrimary"
+                android:progressBackgroundTint="?attr/colorOutline"
                 app:layout_constraintStart_toStartOf="@id/tv_author_name"
                 app:layout_constraintTop_toBottomOf="@id/tv_author_name"
                 tools:rating="4.5" />
@@ -66,7 +74,7 @@
                 android:textColor="?attr/colorOnSurfaceVariant"
                 app:layout_constraintStart_toEndOf="@id/rb_author_average_rating"
                 app:layout_constraintBottom_toBottomOf="@id/rb_author_average_rating"
-                tools:text="(4.5)" />
+                tools:text="(4.5)" android:maxLines="1" android:ellipsize="end" />
 
         </androidx.constraintlayout.widget.ConstraintLayout>
     </com.google.android.material.card.MaterialCardView>
@@ -76,7 +84,12 @@
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1"
-        android:layout_marginTop="16dp">
+        android:layout_marginTop="16dp"
+        app:cardElevation="0dp"
+        app:cardBackgroundColor="?attr/colorSurfaceVariant"
+        app:cardCornerRadius="16dp"
+        app:strokeColor="?attr/colorOutline"
+        app:strokeWidth="1dp">
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -90,7 +103,8 @@
                 android:layout_height="wrap_content"
                 android:text="작품 내역"
                 android:textAppearance="@style/TextAppearance.Material3.TitleMedium"
-                android:layout_marginBottom="8dp"/>
+                android:textColor="?attr/colorOnSurface"
+                android:layout_marginBottom="8dp" android:maxLines="1" android:ellipsize="end" />
 
             <androidx.recyclerview.widget.RecyclerView
                 android:id="@+id/rv_author_work_list"
@@ -107,7 +121,12 @@
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1"
-        android:layout_marginTop="16dp">
+        android:layout_marginTop="16dp"
+        app:cardElevation="0dp"
+        app:cardBackgroundColor="?attr/colorSurfaceVariant"
+        app:cardCornerRadius="16dp"
+        app:strokeColor="?attr/colorOutline"
+        app:strokeWidth="1dp">
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -121,7 +140,8 @@
                 android:layout_height="wrap_content"
                 android:text="리뷰"
                 android:textAppearance="@style/TextAppearance.Material3.TitleMedium"
-                android:layout_marginBottom="8dp"/>
+                android:textColor="?attr/colorOnSurface"
+                android:layout_marginBottom="8dp" android:maxLines="1" android:ellipsize="end" />
 
             <androidx.recyclerview.widget.RecyclerView
                 android:id="@+id/rv_author_review_list"

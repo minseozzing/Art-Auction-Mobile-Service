@@ -45,7 +45,7 @@
                 android:textStyle="bold"
                 android:letterSpacing="0.03"
                 android:fontFamily="serif"
-                tools:text="작가이름" />
+                tools:text="작가이름" android:maxLines="1" android:ellipsize="end" />
 
             <LinearLayout
                 android:orientation="horizontal"
@@ -73,7 +73,7 @@
                     android:textAppearance="@style/TextAppearance.Material3.BodySmall"
                     android:textColor="@color/auction_gold_soft"
                     android:letterSpacing="0.01"
-                    tools:text="(10)"/>
+                    tools:text="(10)" android:maxLines="1" android:ellipsize="end" />
             </LinearLayout>
         </LinearLayout>
     </LinearLayout>

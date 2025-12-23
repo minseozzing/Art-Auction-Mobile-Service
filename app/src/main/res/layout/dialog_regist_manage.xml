@@ -3,7 +3,7 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:background="?attr/colorSurface">
+    android:background="?attr/colorSurfaceVariant">
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -74,7 +74,13 @@
             android:text="시작가: ₩0"
             android:textAppearance="@style/TextAppearance.Material3.BodyLarge"
             android:textColor="?attr/colorOnSurface"
-            android:layout_marginBottom="4dp"/>
+            android:layout_marginBottom="4dp"
+            android:maxLines="1"
+            android:ellipsize="end"
+            android:autoSizeTextType="uniform"
+            android:autoSizeMinTextSize="10sp"
+            android:autoSizeMaxTextSize="18sp"
+            android:autoSizeStepGranularity="1sp"/>
 
         <TextView
             android:id="@+id/tvCurrentPrice"
@@ -83,7 +89,13 @@
             android:text="현재가: ₩0"
             android:textAppearance="@style/TextAppearance.Material3.BodyLarge"
             android:textColor="?attr/colorOnSurface"
-            android:layout_marginBottom="4dp"/>
+            android:layout_marginBottom="4dp"
+            android:maxLines="1"
+            android:ellipsize="end"
+            android:autoSizeTextType="uniform"
+            android:autoSizeMinTextSize="10sp"
+            android:autoSizeMaxTextSize="18sp"
+            android:autoSizeStepGranularity="1sp"/>
 
         <TextView
             android:id="@+id/tvBidStatus"
@@ -92,7 +104,7 @@
             android:text="입찰 상태: 진행 중"
             android:textAppearance="@style/TextAppearance.Material3.BodyLarge"
             android:textColor="?attr/colorOnSurface"
-            android:layout_marginBottom="4dp"/>
+            android:layout_marginBottom="4dp" android:maxLines="1" android:ellipsize="end" />
 
         <TextView
             android:id="@+id/tvDeadline"
@@ -101,7 +113,7 @@
             android:text="마감일: 2025-12-31"
             android:textAppearance="@style/TextAppearance.Material3.BodyLarge"
             android:textColor="?attr/colorOnSurface"
-            android:layout_marginBottom="16dp"/>
+            android:layout_marginBottom="16dp" android:maxLines="1" android:ellipsize="end" />
 
         <LinearLayout
             android:layout_width="match_parent"

@@ -25,7 +25,7 @@
             app:layout_constrainedWidth="true"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toTopOf="parent" />
+            app:layout_constraintTop_toTopOf="parent" android:maxLines="1" android:ellipsize="end" />
 
         <!-- 서브 타이틀/설명 -->
         <TextView
@@ -39,7 +39,7 @@
             android:gravity="center"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@id/tv_sign_up_title" />
+            app:layout_constraintTop_toBottomOf="@id/tv_sign_up_title" android:maxLines="1" android:ellipsize="end" />
 
         <!-- 아이디 -->
         <com.google.android.material.textfield.TextInputLayout
@@ -76,7 +76,7 @@
             android:visibility="invisible"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@id/til_id" />
+            app:layout_constraintTop_toBottomOf="@id/til_id" android:maxLines="1" android:ellipsize="end" />
 
         <!-- 비밀번호 -->
         <com.google.android.material.textfield.TextInputLayout

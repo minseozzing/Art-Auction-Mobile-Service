@@ -56,6 +56,12 @@
             android:layout_marginTop="4dp"
             android:textAppearance="@style/TextAppearance.Material3.TitleLarge"
             android:textColor="?attr/colorPrimary"
+            android:maxLines="1"
+            android:ellipsize="end"
+            android:autoSizeTextType="uniform"
+            android:autoSizeMinTextSize="10sp"
+            android:autoSizeMaxTextSize="20sp"
+            android:autoSizeStepGranularity="1sp"
             app:layout_constraintStart_toStartOf="@id/auction_item_title"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintTop_toBottomOf="@id/auction_item_title"
@@ -69,6 +75,8 @@
             android:layout_marginTop="2dp"
             android:textAppearance="@style/TextAppearance.Material3.BodyMedium"
             android:textColor="?attr/colorOnSurfaceVariant"
+            android:maxLines="1"
+            android:ellipsize="end"
             app:layout_constraintStart_toStartOf="@id/auction_item_title"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintTop_toBottomOf="@id/auction_item_current_price"
@@ -87,7 +95,7 @@
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintTop_toBottomOf="@id/auction_item_start_price"
             app:layout_constraintBottom_toBottomOf="@id/auction_item_image"
-            tools:text="마감 시간: 2일 5시간" />
+            tools:text="마감 시간: 2일 5시간" android:maxLines="1" android:ellipsize="end" />
 
     </androidx.constraintlayout.widget.ConstraintLayout>
 

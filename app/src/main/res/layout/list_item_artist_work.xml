@@ -38,7 +38,7 @@
             android:layout_marginStart="16dp"
             android:textAppearance="@style/TextAppearance.Material3.TitleMedium"
             android:textColor="?attr/colorOnSurface"
-            android:maxLines="2"
+            android:maxLines="1"
             android:ellipsize="end"
             tools:text="작품 제목"
             app:layout_constraintTop_toTopOf="@id/iv_author_work_image"

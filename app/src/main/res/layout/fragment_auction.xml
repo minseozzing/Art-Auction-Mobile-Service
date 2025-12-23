@@ -23,6 +23,8 @@
         android:layout_height="wrap_content"
         android:layout_margin="16dp"
         android:contentDescription="경매 추가"
+        app:backgroundTint="@color/auction_gold"
+        app:tint="@color/auction_black"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:srcCompat="@drawable/baseline_add_24" />
