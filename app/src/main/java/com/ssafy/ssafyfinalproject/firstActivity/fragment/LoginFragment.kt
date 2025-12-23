@@ -23,7 +23,6 @@ import com.google.firebase.auth.FirebaseUser
 import com.google.firebase.auth.GoogleAuthProvider
 import com.google.firebase.auth.auth
 import com.kakao.sdk.auth.model.OAuthToken
-import com.kakao.sdk.common.model.ClientError
 import com.kakao.sdk.user.UserApiClient
 import com.ssafy.ssafyfinalproject.R
 import com.ssafy.ssafyfinalproject.baseCode.base.BaseFragment
@@ -159,8 +158,8 @@ class LoginFragment :
             try {
                 // Launch Credential Manager UI
                 val result = credentialManager.getCredential(
-                        context = requireContext(),
-                        request = request
+                    context = requireContext(),
+                    request = request
                 )
 
                 // Extract credential from the result returned by Credential Manager
@@ -249,8 +248,8 @@ class LoginFragment :
 
                     // ❗ 그냥 카카오계정 로그인으로 fallback
                     UserApiClient.instance.loginWithKakaoAccount(
-                            requireContext(),
-                            callback = callback
+                        requireContext(),
+                        callback = callback
                     )
                 } else if (token != null) {
                     Log.d(TAG, "카카오톡 로그인 성공: ${token.accessToken}")
@@ -260,8 +259,8 @@ class LoginFragment :
         } else {
             // 카카오톡 미설치 → 카카오계정 로그인
             UserApiClient.instance.loginWithKakaoAccount(
-                    requireContext(),
-                    callback = callback
+                requireContext(),
+                callback = callback
             )
         }
     }

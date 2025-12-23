@@ -9,6 +9,9 @@ import android.view.ViewGroup
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import androidx.fragment.app.viewModels
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
 import androidx.navigation.fragment.navArgs
 import com.bumptech.glide.Glide
 import com.ssafy.ssafyfinalproject.ApplicationClass
@@ -17,6 +20,7 @@ import com.ssafy.ssafyfinalproject.baseCode.base.BaseFragment
 import com.ssafy.ssafyfinalproject.databinding.FragmentAuctionBiddingBinding
 import com.ssafy.ssafyfinalproject.secondActivity.viewModel.AuctionViewModel
 import com.ssafy.ssafyfinalproject.util.DateTime
+import kotlinx.coroutines.launch
 import java.text.SimpleDateFormat
 import java.util.Locale
 import java.util.TimeZone
@@ -32,6 +36,8 @@ class AuctionBiddingFragment :
 
     private var itemId: Int = -1
 
+    private lateinit var userId : String;
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         itemId = arguments?.getInt(ARG_ITEM_ID) ?: -1
@@ -40,12 +46,41 @@ class AuctionBiddingFragment :
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
+        val sharedPref = requireActivity().getSharedPreferences("login_pref", Context.MODE_PRIVATE)
+        userId = sharedPref.getString("userId", null)!!
+
         // 서버에서 item 불러오기
         auctionViewModel.getSelectedItem(itemId)
 
         // Firebase 실시간 가격 구독
         auctionViewModel.observeDetailCurrentPrice(itemId)
 
+
+        binding.switchAlarm.setOnClickListener(null)
+
+        // 서버에서 현재 알림 상태 가져오기
+        auctionViewModel.fetchNotificationStateFromServer(itemId, userId)
+
+        // 알림 상태 감지 → UI 반영
+        viewLifecycleOwner.lifecycleScope.launch {
+            viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+                auctionViewModel.currentPriceNotificationMap.collect { map ->
+                    val isOn = map[itemId] ?: false
+
+                    // 무한 루프 방지: 리스너 잠시 제거
+                    binding.switchAlarm.setOnCheckedChangeListener(null)
+                    binding.switchAlarm.isChecked = isOn
+                    binding.switchAlarm.setOnCheckedChangeListener { _, checked ->
+                        auctionViewModel.currentPriceNotificationONOFF(itemId, userId, checked)
+                    }
+                }
+            }
+        }
+
+
+        binding.switchAlarm.setOnCheckedChangeListener {_, isChecked ->
+            auctionViewModel.currentPriceNotificationONOFF(itemId, userId, isChecked);
+        }
 
         // UI 업데이트
         auctionViewModel.selectedItem.observe(viewLifecycleOwner) { item ->
@@ -109,12 +144,7 @@ class AuctionBiddingFragment :
             }
 
             val sharedPref = requireActivity().getSharedPreferences("login_pref", Context.MODE_PRIVATE)
-            val savedUserId = sharedPref.getString("userId", null)
-            val userId = savedUserId ?: run {
-                Toast.makeText(requireContext(), "로그인 정보가 없습니다", Toast.LENGTH_SHORT).show()
-                return@setOnClickListener
-            }
-
+            val userId = userId
 
             auctionViewModel.placeBid(itemId, userId, bidAmount)
         }
