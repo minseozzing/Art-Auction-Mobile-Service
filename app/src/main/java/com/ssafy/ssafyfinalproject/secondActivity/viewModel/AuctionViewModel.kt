@@ -36,8 +36,12 @@ class AuctionViewModel : ViewModel() {
     val selectedItem: LiveData<Item> get() = _selectedItem
 
     // 입찰 결과 상태 코드 (e.g., 201, 409, 410, 404, 500)
-    private val _bidStatusCode = MutableLiveData<Int>()
-    val bidStatusCode: LiveData<Int> get() = _bidStatusCode
+    private val _bidStatusCode = MutableLiveData<Int?>()
+    val bidStatusCode: LiveData<Int?> get() = _bidStatusCode
+
+    fun clearBidStatusCode() {
+        _bidStatusCode.value = null
+    }
 
 
     fun getItemList() {

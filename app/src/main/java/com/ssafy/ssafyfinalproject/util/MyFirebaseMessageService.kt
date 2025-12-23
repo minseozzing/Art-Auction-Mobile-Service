@@ -14,6 +14,7 @@ import com.google.firebase.messaging.FirebaseMessagingService
 import com.google.firebase.messaging.RemoteMessage
 import com.google.firebase.messaging.remoteMessage
 import com.ssafy.ssafyfinalproject.R
+import com.ssafy.ssafyfinalproject.firstActivity.activity.MainActivity
 import com.ssafy.ssafyfinalproject.secondActivity.activity.MenuActivity
 
 private const val TAG = "MyFirebaseMsgSvc_싸피"
@@ -75,7 +76,17 @@ class MyFirebaseMessageService : FirebaseMessagingService() {
         store.addNotification(title, body)
 
         // 🔥 포그라운드에서도 직접 알림 띄우기
-        showFcmNotification(this, title, body)
+        val data = remoteMessage.data
+        val actionType = data["actionType"]
+            ?: data["data1"]
+            ?: data["navigate_to"]
+        val dataValueRaw = data["itemId"]
+            ?: data["data2"]
+            ?: data["data_value"]
+        val dataValue = dataValueRaw?.toIntOrNull() ?: -1
+
+        Log.d(TAG, "showFcmNotification actionType=$actionType dataValue=$dataValue")
+        showFcmNotification(this, title, body, actionType, dataValue)
         // 알림 왔으니까 툴바 갱신
         sendBroadcast(Intent("refresh_notification_badge"))
 
@@ -89,21 +100,27 @@ class MyFirebaseMessageService : FirebaseMessagingService() {
     private fun showFcmNotification(
         context: Context,
         title: String?,
-        body: String?
+        body: String?,
+        actionType: String?,
+        dataValue: Int
     ) {
 
-        val sharedPrefs = context.getSharedPreferences("fcm_pref", Context.MODE_PRIVATE)
+        val loginPref = context.getSharedPreferences("login_pref", Context.MODE_PRIVATE)
+        val isLoggedIn = !loginPref.getString("userId", null).isNullOrBlank()
+        val targetActivity = if (isLoggedIn) {
+            MenuActivity::class.java
+        } else {
+            MainActivity::class.java
+        }
 
         // 안전하게 데이터 꺼내기
         
         // 알림 목적(actionType) (다르면 다른 알림이 된다.)
-        val actionType = sharedPrefs.getString("fcm_data1", null)
         
         // 알림에서 보낸 추가 데이터
-        val dataValue = sharedPrefs.getString("fcm_data2", null)
 
         // 알림 클릭 시 실행될 Intent 생성 - MenuActivity를 시작하도록 설정
-        val intent = Intent(context, MenuActivity::class.java).apply {
+        val intent = Intent(context, targetActivity).apply {
             // 기존 액티비티 스택을 모두 지우고 새로운 Task로 시작 (클릭 시 앱이 새로 시작되는 느낌)
             flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
 
@@ -111,14 +128,14 @@ class MyFirebaseMessageService : FirebaseMessagingService() {
             putExtra("navigate_to", actionType)
 
             // 알림에 필요한 추가 데이터를 전달
-            putExtra("data_value", dataValue?.toIntOrNull() ?: -1)
+            putExtra("data_value", dataValue)
         }
 
         val pendingIntent = PendingIntent.getActivity(
             context,
             0,
             intent,
-            PendingIntent.FLAG_IMMUTABLE
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
 
         val builder = NotificationCompat.Builder(context, "FCM_CHANNEL")

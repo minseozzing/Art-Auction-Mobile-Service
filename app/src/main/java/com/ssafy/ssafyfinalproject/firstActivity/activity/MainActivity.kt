@@ -40,10 +40,15 @@ class MainActivity :
             keepSplashOnScreen = false
         }, 1500)
 
-        changeFragment(START_FRAGMENT)
+        val handledNotification = handleNotificationIntent(intent)
+        if (!handledNotification) {
+            changeFragment(START_FRAGMENT)
+        }
 
         // NFC로 앱이 실행된 경우 처리
-        handleNfcIntent(intent)
+        if (!handledNotification) {
+            handleNfcIntent(intent)
+        }
 
         // 뒤로가기 처리
         onBackPressedDispatcher.addCallback(this) {
@@ -68,7 +73,54 @@ class MainActivity :
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
-        handleNfcIntent(intent)
+        val handledNotification = handleNotificationIntent(intent)
+        if (!handledNotification) {
+            handleNfcIntent(intent)
+        }
+    }
+
+    private fun handleNotificationIntent(intent: Intent?): Boolean {
+        if (intent == null) return false
+
+        Log.d(TAG, "handleNotificationIntent extras=" + intent.extras?.keySet())
+        val actionType = intent.getStringExtra("navigate_to")
+            ?: intent.getStringExtra("actionType")
+            ?: intent.getStringExtra("data1")
+        val dataValue = intent.getIntExtra("data_value", -1).let { value ->
+            if (value != -1) value
+            else intent.getStringExtra("itemId")?.toIntOrNull()
+                ?: intent.getStringExtra("data2")?.toIntOrNull()
+                ?: -1
+        }
+        Log.d(TAG, "handleNotificationIntent actionType=$actionType dataValue=$dataValue")
+
+        if (actionType.isNullOrBlank() && dataValue == -1) return false
+
+        val pendingPref = getSharedPreferences("pending_nav_pref", Context.MODE_PRIVATE)
+        pendingPref.edit()
+            .putString("navigate_to", actionType)
+            .putInt("data_value", dataValue)
+            .apply()
+
+        val pref = getSharedPreferences("login_pref", Context.MODE_PRIVATE)
+        val savedUserId = pref.getString("userId", null)
+
+        if (savedUserId.isNullOrBlank()) {
+            changeFragment(LOGIN_FRAGMENT)
+            return true
+        }
+
+        startActivity(Intent(this, MenuActivity::class.java).apply {
+            putExtra("navigate_to", actionType)
+            putExtra("data_value", dataValue)
+            addFlags(
+                Intent.FLAG_ACTIVITY_CLEAR_TOP or
+                    Intent.FLAG_ACTIVITY_SINGLE_TOP or
+                    Intent.FLAG_ACTIVITY_REORDER_TO_FRONT
+            )
+        })
+        finish()
+        return true
     }
 
     private fun handleNfcIntent(intent: Intent?) {

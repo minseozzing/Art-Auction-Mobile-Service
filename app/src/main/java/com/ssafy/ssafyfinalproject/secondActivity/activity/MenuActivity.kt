@@ -31,6 +31,7 @@ import com.ssafy.ssafyfinalproject.ai.Helper
 import com.ssafy.ssafyfinalproject.baseCode.base.BaseActivity
 import com.ssafy.ssafyfinalproject.databinding.ActivityMenuBinding
 import com.ssafy.ssafyfinalproject.dto.ItemReview
+import com.ssafy.ssafyfinalproject.firstActivity.activity.MainActivity
 import com.ssafy.ssafyfinalproject.secondActivity.viewModel.AuctionViewModel
 import com.ssafy.ssafyfinalproject.secondActivity.viewModel.MyPageViewModel
 import com.ssafy.ssafyfinalproject.util.HttpStatus
@@ -68,6 +69,7 @@ class MenuActivity : BaseActivity<ActivityMenuBinding>(ActivityMenuBinding::infl
     private var btnDelete: Button? = null
     private lateinit var sharedUserId : String
     private lateinit var permissionChecker: PermissionChecker
+    private lateinit var navController: NavController
 
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -76,6 +78,12 @@ class MenuActivity : BaseActivity<ActivityMenuBinding>(ActivityMenuBinding::infl
 
         val pref = getSharedPreferences("login_pref", MODE_PRIVATE)
         sharedUserId = pref.getString("userId", null) ?: ""
+
+        if (sharedUserId.isBlank()) {
+            redirectToLoginIfNeeded(intent)
+            finish()
+            return
+        }
 
         // PermissionChecker 초기화
         permissionChecker = PermissionChecker(this)
@@ -86,10 +94,12 @@ class MenuActivity : BaseActivity<ActivityMenuBinding>(ActivityMenuBinding::infl
 
         // ===== Navigation 유지 =====
         val navHostFragment = supportFragmentManager.findFragmentById(R.id.nav_host_fragment_activity_menu) as NavHostFragment
-        val navController = navHostFragment.navController
+        navController = navHostFragment.navController
         binding.navView.setupWithNavController(navController)
 
         handleBackPress(navController)
+
+        handleNotificationNavigation(intent)
 
         // NFC 어댑터 초기화
         nfcAdapter = NfcAdapter.getDefaultAdapter(this)
@@ -98,6 +108,11 @@ class MenuActivity : BaseActivity<ActivityMenuBinding>(ActivityMenuBinding::infl
 
         setupToolbarMenu()
 
+    }
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        handleNotificationNavigation(intent)
     }
     private fun checkNotificationPermission() {
 
@@ -330,6 +345,66 @@ class MenuActivity : BaseActivity<ActivityMenuBinding>(ActivityMenuBinding::infl
                 }
             }
         }
+    }
+
+    private fun handleNotificationNavigation(intent: Intent?) {
+        if (intent == null) return
+        Log.d(TAG, "handleNotificationNavigation extras=" + intent.extras?.keySet())
+
+        val actionType = intent.getStringExtra("navigate_to")
+            ?: intent.getStringExtra("actionType")
+            ?: intent.getStringExtra("data1")
+        val itemId = intent.getIntExtra("data_value", -1).let { value ->
+            if (value != -1) value
+            else intent.getStringExtra("itemId")?.toIntOrNull()
+                ?: intent.getStringExtra("data2")?.toIntOrNull()
+                ?: -1
+        }
+        Log.d(TAG, "handleNotificationNavigation actionType=$actionType itemId=$itemId")
+
+        if (actionType.isNullOrBlank() && itemId == -1) return
+
+        if (sharedUserId.isBlank()) {
+            redirectToLoginIfNeeded(intent)
+            finish()
+            return
+        }
+
+        if (itemId <= 0) return
+
+        binding.navView.selectedItemId = R.id.nav_auction_graph
+        val args = Bundle().apply {
+            putInt("item_id", itemId)
+        }
+        navController.navigate(R.id.auctionBiddingFragment, args)
+    }
+
+    private fun redirectToLoginIfNeeded(intent: Intent?) {
+        val actionType = intent?.getStringExtra("navigate_to")
+            ?: intent?.getStringExtra("actionType")
+            ?: intent?.getStringExtra("data1")
+        val itemId = intent?.getIntExtra("data_value", -1)?.let { value ->
+            if (value != -1) value
+            else intent.getStringExtra("itemId")?.toIntOrNull()
+                ?: intent.getStringExtra("data2")?.toIntOrNull()
+                ?: -1
+        } ?: -1
+
+        if (!actionType.isNullOrBlank() || itemId != -1) {
+            val pendingPref = getSharedPreferences("pending_nav_pref", MODE_PRIVATE)
+            pendingPref.edit()
+                .putString("navigate_to", actionType)
+                .putInt("data_value", itemId)
+                .apply()
+        }
+
+        val loginIntent = Intent(this, MainActivity::class.java).apply {
+            if (!actionType.isNullOrBlank() || itemId != -1) {
+                putExtra("navigate_to", actionType)
+                putExtra("data_value", itemId)
+            }
+        }
+        startActivity(loginIntent)
     }
 
     private fun showNotificationDialog() {

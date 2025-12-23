@@ -1,4 +1,4 @@
-package com.ssafy.ssafyfinalproject.secondActivity.fragment
+﻿package com.ssafy.ssafyfinalproject.secondActivity.fragment
 
 import android.content.Context
 import android.os.Bundle
@@ -99,7 +99,7 @@ class AuctionBiddingFragment :
 
             // 제일 처음 초기값만 사용
             binding.tvCurrentPrice.text =
-                "₩ ${String.format("%,d", item.currentPrice)}"
+                "\u20A9 ${String.format("%,d", item.currentPrice)}"
 
             // 제목 / 작가
             binding.tvTitle.text = item.title
@@ -112,16 +112,19 @@ class AuctionBiddingFragment :
 
             val deadlineText: String = item.deadline?.let { dateFormat.format(it) } ?: "-"
 
-            binding.tvPriceInfo.text = "입찰 최소 단위: ₩5,000  ·  마감: $deadlineText"
+            binding.tvPriceInfo.text = "입찰 최소 단위: 5,000  ·  마감: $deadlineText"
 
             // 설명
             binding.tvDescription.text = item.context
+
+            val isOwner = item.registerUserId == userId
+            binding.btnPlaceBid.isEnabled = !isOwner
         }
 
         // 실시간 가격 변동 반영
         auctionViewModel.detailCurrentPrice.observe(viewLifecycleOwner) { price ->
             binding.tvCurrentPrice.text =
-                "₩ ${String.format("%,d", price)}"
+                "\u20A9 ${String.format("%,d", price)}"
         }
 
         binding.btnPlaceBid.setOnClickListener {
@@ -143,19 +146,28 @@ class AuctionBiddingFragment :
                 return@setOnClickListener
             }
 
-            val sharedPref = requireActivity().getSharedPreferences("login_pref", Context.MODE_PRIVATE)
-            val userId = userId
+            val selectedItem = auctionViewModel.selectedItem.value
+            if (selectedItem?.registerUserId == userId) {
+                Toast.makeText(requireContext(), "경매 등록자는 입찰할 수 없습니다.", Toast.LENGTH_SHORT).show()
+                return@setOnClickListener
+            }
+
+            if (bidAmount < 5000L || bidAmount % 1000L != 0L) {
+                Toast.makeText(requireContext(), "입찰 금액은 5,000원 이상 1,000원 단위로만 입력 가능합니다.", Toast.LENGTH_SHORT).show()
+                return@setOnClickListener
+            }
 
             auctionViewModel.placeBid(itemId, userId, bidAmount)
         }
         // 입찰 상태 코드 관찰
         auctionViewModel.bidStatusCode.observe(viewLifecycleOwner) { code ->
-            when (code) {
+            val statusCode = code ?: return@observe
+            when (statusCode) {
                 201 -> {
                     Toast.makeText(requireContext(), "입찰 성공!", Toast.LENGTH_SHORT).show()
                     // 최신 Item 정보로 UI 갱신
                     auctionViewModel.selectedItem.value?.let { item ->
-                        binding.tvCurrentPrice.text = "₩ ${item.currentPrice}"
+                        binding.tvCurrentPrice.text = "\u20A9 ${item.currentPrice}"
                     }
                 }
                 400 -> Toast.makeText(requireContext(), "cash보다 높은 금액은 입찰이 불가합니다.", Toast.LENGTH_SHORT).show()
@@ -163,8 +175,9 @@ class AuctionBiddingFragment :
                 410 -> Toast.makeText(requireContext(), "경매가 종료되었습니다.", Toast.LENGTH_SHORT).show()
                 404 -> Toast.makeText(requireContext(), "아이템을 찾을 수 없습니다.", Toast.LENGTH_SHORT).show()
                 -1  -> Toast.makeText(requireContext(), "네트워크 오류 발생", Toast.LENGTH_SHORT).show()
-                else -> Toast.makeText(requireContext(), "알 수 없는 오류: $code", Toast.LENGTH_SHORT).show()
+                else -> Toast.makeText(requireContext(), "알 수 없는 오류: $statusCode", Toast.LENGTH_SHORT).show()
             }
+            auctionViewModel.clearBidStatusCode()
         }
 
 
@@ -185,4 +198,3 @@ class AuctionBiddingFragment :
         }
     }
 }
-
