@@ -14,7 +14,6 @@ import android.widget.Toast
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.fragment.app.viewModels
-import androidx.lifecycle.lifecycleScope
 import com.ssafy.ssafyfinalproject.R
 import com.ssafy.ssafyfinalproject.ai.Helper
 import com.ssafy.ssafyfinalproject.baseCode.base.BaseFragment
@@ -22,7 +21,6 @@ import com.ssafy.ssafyfinalproject.databinding.FragmentAuctionRegistrationBindin
 import com.ssafy.ssafyfinalproject.secondActivity.activity.MenuActivity
 import com.ssafy.ssafyfinalproject.secondActivity.viewModel.AuctionViewModel
 import com.ssafy.ssafyfinalproject.util.HttpStatus
-import kotlinx.coroutines.launch
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.MultipartBody
 import okhttp3.RequestBody.Companion.toRequestBody
@@ -38,11 +36,17 @@ class AuctionRegistrationFragment :
     private lateinit var menuActivity: MenuActivity
     private val auctionViewModel: AuctionViewModel by viewModels()
     private var selectedImageUri: Uri? = null
+    private var analysisRequestId = 0
 
     private val pickMedia =
         registerForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
             if (uri != null) {
                 Log.d(TAG, "PhotoPicker, Selected URI Auction Item $uri")
+
+                if (Helper.isProcessing()) {
+                    Toast.makeText(requireContext(), "분석 중입니다. 완료 후 다시 선택해주세요.", Toast.LENGTH_SHORT).show()
+                    return@registerForActivityResult
+                }
 
                 selectedImageUri = uri
                 binding.ibtnAuction.setImageURI(uri)
@@ -109,31 +113,39 @@ class AuctionRegistrationFragment :
     private fun startArtworkAnalysis(uri: Uri) {
         val bitmap = uriToBitmap(uri) ?: return
 
+        analysisRequestId += 1
+        val requestId = analysisRequestId
+
         Helper.analyzeArtwork(
             "이 작품을 분석해줘",
             bitmap
         ) { result ->
-            if (!isAdded || view == null) {
+            if (!isAdded) {
                 return@analyzeArtwork
             }
 
-            viewLifecycleOwner.lifecycleScope.launch {
-                val trimmed = result.trim()
+            val trimmed = result.trim()
+            Log.d(TAG, "AI 결과 수신 len=${trimmed.length}")
+            menuActivity.runOnUiThread {
+                if (!isAdded || requestId != analysisRequestId) return@runOnUiThread
 
-                // 🔥 문자열 맨 끝에 붙은 숫자 덩어리 = 가격
-                val priceMatch = Regex("(\\d+)$").find(trimmed)
+                binding.etAuctionDescription.setText(trimmed)
 
+                // 결과에서 마지막 숫자 덩어리를 가격으로 파싱 (콤마/원 표기 허용)
+                val priceMatch = Regex("(\\d[\\d,]*)\\s*(원)?\\s*$").find(trimmed)
                 if (priceMatch != null) {
-                    val price = priceMatch.value
+                    val rawPrice = priceMatch.groupValues[1]
+                    val price = rawPrice.replace(",", "")
                     val descriptionText = trimmed
-                        .removeSuffix(price)
+                        .removeSuffix(priceMatch.value)
                         .trim()
 
-                    binding.etAuctionDescription.setText(descriptionText)
+                    if (descriptionText.isNotBlank()) {
+                        binding.etAuctionDescription.setText(descriptionText)
+                    }
                     binding.etAuctionStartPrice.setText(price)
+                    Log.d(TAG, "AI 결과 반영: price=$price, descLen=${descriptionText.length}")
                 } else {
-                    // 숫자를 못 찾으면 전부 설명으로 처리
-                    binding.etAuctionDescription.setText(trimmed)
                     Log.w(TAG, "가격 파싱 실패: $trimmed")
                 }
 
@@ -238,6 +250,7 @@ class AuctionRegistrationFragment :
         Helper.cancelCurrentSession()
         super.onDestroyView()
     }
+
 
     private fun uriToBitmap(uri: Uri): Bitmap? {
         return try {

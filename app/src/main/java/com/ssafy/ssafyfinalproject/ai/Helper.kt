@@ -83,6 +83,20 @@ object Helper {
         image: Bitmap?,
         onResult: (String) -> Unit
     ) {
+        if (image == null) {
+            if (::appContext.isInitialized) {
+                Handler(Looper.getMainLooper()).post {
+                    Toast.makeText(
+                        appContext,
+                        "이미지를 불러오지 못했습니다.",
+                        Toast.LENGTH_SHORT
+                    ).show()
+                }
+            }
+            Log.w(TAG, "analyzeArtwork called with null image")
+            return
+        }
+
         // 초기화 안 됐으면 즉시 차단
         if (!isInitialized || engine == null) {
             if (::appContext.isInitialized) {
@@ -133,19 +147,35 @@ object Helper {
             ).show()
         }
 
-        val session = LlmInferenceSession.createFromOptions(
-            engine,
-            LlmInferenceSession.LlmInferenceSessionOptions.builder()
-                .setTopK(DEFAULT_TOPK)
-                .setTopP(DEFAULT_TOPP)
-                .setTemperature(DEFAULT_TEMPERATURE)
-                .setGraphOptions(
-                    GraphOptions.builder()
-                        .setEnableVisionModality(true)
-                        .build()
-                )
-                .build()
-        )
+        val session = try {
+            LlmInferenceSession.createFromOptions(
+                engine,
+                LlmInferenceSession.LlmInferenceSessionOptions.builder()
+                    .setTopK(DEFAULT_TOPK)
+                    .setTopP(DEFAULT_TOPP)
+                    .setTemperature(DEFAULT_TEMPERATURE)
+                    .setGraphOptions(
+                        GraphOptions.builder()
+                            .setEnableVisionModality(true)
+                            .build()
+                    )
+                    .build()
+            )
+        } catch (e: Exception) {
+            Log.e(TAG, "Failed to create inference session", e)
+            synchronized(lock) {
+                isProcessing = false
+                currentSession = null
+            }
+            Handler(Looper.getMainLooper()).post {
+                Toast.makeText(
+                    appContext,
+                    "AI 세션 생성에 실패했습니다.",
+                    Toast.LENGTH_SHORT
+                ).show()
+            }
+            return
+        }
 
         synchronized(lock) {
             currentSession = session
@@ -153,9 +183,7 @@ object Helper {
 
         session.addQueryChunk(buildArtworkPrompt(prompt))
 
-        image?.let {
-            session.addImage(BitmapImageBuilder(it).build())
-        }
+        session.addImage(BitmapImageBuilder(image).build())
 
         val buffer = StringBuilder()
 
@@ -169,34 +197,34 @@ object Helper {
 
                 val shouldDeliver = synchronized(lock) {
                     val isActive = requestId == activeRequestId
-                    if (isActive) {
-                        isProcessing = false
-                        currentSession = null
-                    }
+                    isProcessing = false
+                    currentSession = null
                     isActive
                 }
 
-                session.close()
-
-                if (shouldDeliver) {
-                    Handler(Looper.getMainLooper()).post {
-                        onResult(finalResult)
-                    }
-                }
+        if (shouldDeliver) {
+            Handler(Looper.getMainLooper()).post {
+                onResult(finalResult)
             }
         }
+
+        // close는 done 시점에만 수행 (처리 중 close로 인한 네이티브 크래시 방지)
+        try {
+            session.close()
+        } catch (e: Exception) {
+            Log.w(TAG, "Session close failed", e)
+        }
+    }
+}
     }
 
-    fun cancelCurrentSession() {
-        val session = synchronized(lock) {
-            activeRequestId += 1
-            isProcessing = false
-            val current = currentSession
-            currentSession = null
-            current
-        }
+    fun isProcessing(): Boolean = synchronized(lock) { isProcessing }
 
-        session?.close()
+    fun cancelCurrentSession() {
+        synchronized(lock) {
+            // 결과 무시만 하고 세션 close는 done 시점에만 수행
+            activeRequestId += 1
+        }
     }
 
     private fun buildArtworkPrompt(description: String): String {
