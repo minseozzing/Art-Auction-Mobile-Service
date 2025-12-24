@@ -125,15 +125,17 @@
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnCancel"
                 style="?attr/borderlessButtonStyle"
-                android:layout_width="wrap_content"
+                android:layout_width="0dp"
                 android:layout_height="wrap_content"
+                android:layout_weight="1"
                 android:text="취소"/>
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnDelete"
                 style="?attr/materialButtonOutlinedStyle"
-                android:layout_width="wrap_content"
+                android:layout_width="0dp"
                 android:layout_height="wrap_content"
+                android:layout_weight="1"
                 android:layout_marginStart="8dp"
                 android:text="삭제"
                 app:strokeColor="?attr/colorError"
@@ -141,8 +143,9 @@
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnSubmit"
-                android:layout_width="wrap_content"
+                android:layout_width="0dp"
                 android:layout_height="wrap_content"
+                android:layout_weight="1"
                 android:layout_marginStart="8dp"
                 android:text="등록"/>
         </LinearLayout>

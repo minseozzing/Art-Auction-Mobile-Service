@@ -81,6 +81,9 @@ class SignUpFragment :
             HttpStatus.CONFLICT -> {
                 Toast.makeText(requireContext(), "이미 사용 중인 아이디입니다.", Toast.LENGTH_SHORT).show()
             }
+            HttpStatus.UNPROCESSABLE_ENTITY -> {
+                Toast.makeText(requireContext(), "이미 사용 중인 닉네임입니다.", Toast.LENGTH_SHORT).show()
+            }
             HttpStatus.BAD_REQUEST -> {
                 Toast.makeText(requireContext(), "입력 값을 다시 확인해주세요.", Toast.LENGTH_SHORT).show()
             }

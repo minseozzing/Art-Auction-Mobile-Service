@@ -8,6 +8,7 @@ object HttpStatus {
 
     // 4xx: 클라이언트 오류
     const val BAD_REQUEST = 400            // 잘못된 요청 (필수 값 누락 등)
+    const val UNPROCESSABLE_ENTITY = 422   // ?? ?? ??? (ex. ??? ??)
     const val UNAUTHORIZED = 401           // 인증 필요 (ex. 로그인 필요)
     const val FORBIDDEN = 403              // 권한 없음
     const val NOT_FOUND = 404              // 리소스 없음 (잘못된 URL 등)
