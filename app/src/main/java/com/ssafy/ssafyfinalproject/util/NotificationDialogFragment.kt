@@ -4,7 +4,9 @@ import android.app.AlertDialog
 import android.app.Dialog
 import android.content.DialogInterface
 import android.content.Intent
+import android.graphics.Color
 import android.os.Bundle
+import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -16,17 +18,14 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.ssafy.ssafyfinalproject.R
 
+private const val TAG = "NotificationDialogFragm_싸피"
 class NotificationDialogFragment : DialogFragment() {
+
+    private lateinit var adapter: NotificationAdapter
 
     override fun onCreateDialog(savedInstanceState: Bundle?): Dialog {
         val context = requireContext()
         val store = NotificationStore(context)
-        val notifications = store.getNotifications().toMutableList()
-
-        if (notifications.isEmpty()) {
-            Toast.makeText(context, "알림이 없습니다.", Toast.LENGTH_SHORT).show()
-            dismiss()
-        }
 
         val view = LayoutInflater.from(context)
             .inflate(R.layout.dialog_notification_list, null)
@@ -34,23 +33,9 @@ class NotificationDialogFragment : DialogFragment() {
         val recyclerView = view.findViewById<RecyclerView>(R.id.listView)
         val btnClose = view.findViewById<Button>(R.id.btnClose)
 
-        val adapter = NotificationAdapter(notifications) { notification ->
+        adapter = NotificationAdapter(mutableListOf()) { notification ->
             store.remove(notification.id)
-            val index = notifications.indexOf(notification)
-            if (index != -1) {
-                notifications.removeAt(index)
-            }
-            // HACK: This is not the most efficient way, but it's the simplest fix.
-            (recyclerView.adapter as NotificationAdapter).updateData(notifications)
-
-            // 🔴 빨간 점 갱신 요청
-            requireContext().sendBroadcast(
-                Intent("refresh_notification_badge")
-            )
-
-            if (notifications.isEmpty()) {
-                dismiss()
-            }
+            refresh()
         }
 
         recyclerView.layoutManager = LinearLayoutManager(context)
@@ -58,18 +43,39 @@ class NotificationDialogFragment : DialogFragment() {
 
         btnClose.setOnClickListener { dismiss() }
 
+        refresh() // ⭐ 여기서 실제 로딩
+
         return AlertDialog.Builder(context)
-            .setTitle("알림 내역")
             .setView(view)
             .create()
     }
+
+    private fun refresh() {
+        val store = NotificationStore(requireContext())
+        val list = store.getNotifications().toMutableList()
+
+        Log.d(TAG, "refresh: ${list}")
+
+        if (list.isEmpty()) {
+            dismiss()
+            return
+        }
+
+        adapter.updateData(list)
+
+        requireContext().sendBroadcast(
+                Intent("refresh_notification_badge")
+        )
+    }
+
     override fun onDismiss(dialog: DialogInterface) {
         super.onDismiss(dialog)
         requireContext().sendBroadcast(
-            Intent("refresh_notification_badge")
+                Intent("refresh_notification_badge")
         )
     }
 }
+
 
 class NotificationAdapter(
     private var notifications: MutableList<StoredNotification>,
@@ -77,24 +83,28 @@ class NotificationAdapter(
 ) : RecyclerView.Adapter<NotificationAdapter.ViewHolder>() {
 
     class ViewHolder(view: View) : RecyclerView.ViewHolder(view) {
-        val text1: TextView = view.findViewById(android.R.id.text1)
-        val text2: TextView = view.findViewById(android.R.id.text2)
+        val title: TextView = view.findViewById(R.id.title)
+        val body: TextView = view.findViewById(R.id.body)
     }
+
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ViewHolder {
         val view = LayoutInflater.from(parent.context)
-            .inflate(android.R.layout.simple_list_item_2, parent, false)
+            .inflate(R.layout.item_notification, parent, false)
+
         return ViewHolder(view)
     }
 
     override fun onBindViewHolder(holder: ViewHolder, position: Int) {
         val notification = notifications[position]
-        holder.text1.text = notification.title
-        holder.text2.text = notification.body
+        holder.title.text = notification.title
+        holder.body.text = notification.body
+
         holder.itemView.setOnClickListener {
             onItemClick(notification)
         }
     }
+
 
     override fun getItemCount() = notifications.size
 

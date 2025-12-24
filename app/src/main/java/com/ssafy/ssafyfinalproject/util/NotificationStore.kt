@@ -75,7 +75,8 @@ class NotificationStore(context: Context) {
                     }
             )
         }
-        prefs.edit().putString(KEY_LIST, array.toString()).apply()
+        prefs.edit().putString(KEY_LIST, array.toString()).commit()
+
     }
 
     /** 🔴 빨간 점 표시용 */
