@@ -13,7 +13,6 @@ import android.util.Log
 import androidx.activity.result.ActivityResultLauncher
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
-import androidx.core.app.NotificationCompat
 import com.ssafy.ssafyfinalproject.R
 import com.ssafy.ssafyfinalproject.util.PermissionChecker
 import org.altbeacon.beacon.*
@@ -53,7 +52,7 @@ class BeaconManager(
     )
 
     private val notifiedBeaconTimestamps = mutableMapOf<String, Long>()
-    private val NOTIFICATION_COOL_DOWN = 60 * 60 * 1000 // 1시간 (밀리초)
+    private val notificationCooldownMs = 60 * 60 * 1000 // 1시간 (밀리초)
 
     private val requestBLEActivity: ActivityResultLauncher<Intent> = context.registerForActivityResult(
         ActivityResultContracts.StartActivityForResult()
@@ -142,12 +141,12 @@ class BeaconManager(
                     Log.d(TAG, "First time seeing this beacon. Triggering notification.")
                     onBeaconFound(beaconInfo.message)
                     notifiedBeaconTimestamps[beaconAddress] = currentTime
-                } else if ((currentTime - lastNotifiedTime) > NOTIFICATION_COOL_DOWN) {
+                } else if ((currentTime - lastNotifiedTime) > notificationCooldownMs) {
                     Log.d(TAG, "Cooldown has passed. Triggering notification.")
                     onBeaconFound(beaconInfo.message)
                     notifiedBeaconTimestamps[beaconAddress] = currentTime
                 } else {
-                    val remainingTime = (NOTIFICATION_COOL_DOWN - (currentTime - lastNotifiedTime)) / 1000
+                    val remainingTime = (notificationCooldownMs - (currentTime - lastNotifiedTime)) / 1000
                     Log.d(TAG, "Notification for beacon $beaconAddress is on cooldown. Remaining: ${remainingTime}s")
                 }
             } else {

@@ -1,19 +1,16 @@
 package com.ssafy.ssafyfinalproject.secondActivity.activity
 
 import android.Manifest
-import android.annotation.SuppressLint
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
 import android.nfc.NfcAdapter
 import android.nfc.Tag
-import android.nfc.tech.Ndef
 import android.os.Build
 import android.os.Bundle
 import android.util.Log
 import android.view.Menu
-import android.view.MenuItem
 import android.view.View
 import android.widget.*
 import androidx.activity.addCallback
@@ -21,8 +18,6 @@ import androidx.activity.viewModels
 import androidx.annotation.RequiresApi
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.widget.SwitchCompat
-import androidx.core.app.NotificationCompat
-import androidx.core.app.NotificationManagerCompat
 import androidx.navigation.NavController
 import androidx.navigation.fragment.NavHostFragment
 import androidx.navigation.ui.setupWithNavController
@@ -37,23 +32,29 @@ import com.ssafy.ssafyfinalproject.firstActivity.activity.MainActivity
 import com.ssafy.ssafyfinalproject.secondActivity.beacon.BeaconManager
 import com.ssafy.ssafyfinalproject.secondActivity.viewModel.AuctionViewModel
 import com.ssafy.ssafyfinalproject.secondActivity.viewModel.MyPageViewModel
+import com.ssafy.ssafyfinalproject.util.BeaconNotifier
 import com.ssafy.ssafyfinalproject.util.HttpStatus
+import com.ssafy.ssafyfinalproject.util.NfcHandler
+import com.ssafy.ssafyfinalproject.util.NotificationRouter
 import com.ssafy.ssafyfinalproject.util.NotificationDialogFragment
 import com.ssafy.ssafyfinalproject.util.NotificationStore
 import com.ssafy.ssafyfinalproject.util.PermissionChecker
+import com.ssafy.ssafyfinalproject.util.UserSessionStore
 import java.io.BufferedWriter
 import java.io.OutputStreamWriter
 import java.net.HttpURLConnection
 import java.net.URL
 
 private const val TAG = "MenuActivity_싸피"
-private const val BEACON_NOTIFICATION_CHANNEL_ID = "BEACON_CHANNEL_V2"
 
 class MenuActivity : BaseActivity<ActivityMenuBinding>(ActivityMenuBinding::inflate) {
 
     private val auctionViewModel: AuctionViewModel by viewModels()
     private val myPageViewModel: MyPageViewModel by viewModels()
     private lateinit var beaconScanner: BeaconManager
+    private lateinit var beaconNotifier: BeaconNotifier
+    private val nfcHandler = NfcHandler()
+    private val notificationRouter by lazy { NotificationRouter(this) }
 
     private var currentDialog: AlertDialog? = null
 
@@ -78,8 +79,7 @@ class MenuActivity : BaseActivity<ActivityMenuBinding>(ActivityMenuBinding::infl
         super.onCreate(savedInstanceState)
 
 
-        val pref = getSharedPreferences("login_pref", MODE_PRIVATE)
-        sharedUserId = pref.getString("userId", null) ?: ""
+        sharedUserId = UserSessionStore(this).getUserId() ?: ""
 
         if (sharedUserId.isBlank()) {
             redirectToLoginIfNeeded(intent)
@@ -95,9 +95,8 @@ class MenuActivity : BaseActivity<ActivityMenuBinding>(ActivityMenuBinding::infl
         Helper.initializeAsync(this)
 
         // BeaconManager 초기화
-        beaconScanner = BeaconManager(this) { message ->
-            showBeaconNotification(message)
-        }
+        beaconNotifier = BeaconNotifier(this)
+        beaconScanner = BeaconManager(this) { message -> beaconNotifier.show(message) }
 
         // ===== Navigation 유지 =====
         val navHostFragment = supportFragmentManager.findFragmentById(R.id.nav_host_fragment_activity_menu) as NavHostFragment
@@ -171,20 +170,6 @@ class MenuActivity : BaseActivity<ActivityMenuBinding>(ActivityMenuBinding::infl
         }
     }
 
-    @SuppressLint("MissingPermission")
-    private fun showBeaconNotification(message: String) {
-        val builder = NotificationCompat.Builder(this, BEACON_NOTIFICATION_CHANNEL_ID)
-            .setSmallIcon(R.drawable.ic_home_black_24dp)
-            .setContentTitle("비콘 감지")
-            .setContentText(message)
-            .setPriority(NotificationCompat.PRIORITY_HIGH)
-            .setAutoCancel(true)
-
-        with(NotificationManagerCompat.from(this)) {
-            notify(System.currentTimeMillis().toInt(), builder.build())
-        }
-    }
-
     private fun handleBackPress(navController: NavController) {
         onBackPressedDispatcher.addCallback(this) {
             if (navController.currentDestination?.id == R.id.navigation_home) {
@@ -214,30 +199,13 @@ class MenuActivity : BaseActivity<ActivityMenuBinding>(ActivityMenuBinding::infl
     }
 
     private fun handleTag(tag: Tag) {
-        try {
-            val ndef = Ndef.get(tag) ?: return
-            ndef.connect()
-            val message = ndef.ndefMessage ?: return
-            var itemId: Int? = null
-            var userId: String? = null
-            for (record in message.records) {
-                val payload = String(record.payload, Charsets.UTF_8)
-                val text = payload.drop(3)
-                when {
-                    text.startsWith("itemId=") -> itemId = text.substringAfter("itemId=").toIntOrNull()
-                    text.startsWith("userId=") -> userId = text.substringAfter("userId=")
-                }
+        val payload = nfcHandler.parseTag(tag) ?: return
+        runOnUiThread {
+            if (!payload.userId.isNullOrBlank()) {
+                handleItemWithUser(payload.itemId, payload.userId)
+            } else {
+                showReviewDialog(payload.itemId, sharedUserId)
             }
-            runOnUiThread {
-                if (itemId == null) return@runOnUiThread
-                if (!userId.isNullOrBlank()) {
-                    handleItemWithUser(itemId, userId)
-                } else {
-                    showReviewDialog(itemId, sharedUserId)
-                }
-            }
-        } catch (e: Exception) {
-            Log.e(TAG, "NFC 처리 오류", e)
         }
     }
 
@@ -300,7 +268,9 @@ class MenuActivity : BaseActivity<ActivityMenuBinding>(ActivityMenuBinding::infl
             tvAuthor?.text = item.author ?: ""
             tvContext?.text = item.context ?: ""
             val imageUrl = "${ApplicationClass.SERVER_URL}images/auction/${item.image}"
-            Glide.with(this).load(imageUrl).into(ivItemImage!!)
+            ivItemImage?.let { imageView ->
+                Glide.with(this).load(imageUrl).into(imageView)
+            }
         }
 
         myPageViewModel.fetchedReview.observe(this) { review ->
@@ -340,58 +310,38 @@ class MenuActivity : BaseActivity<ActivityMenuBinding>(ActivityMenuBinding::infl
         if (intent == null) return
         Log.d(TAG, "handleNotificationNavigation extras=" + intent.extras?.keySet())
 
-        val actionType = intent.getStringExtra("navigate_to")
-            ?: intent.getStringExtra("actionType")
-            ?: intent.getStringExtra("data1")
-        val itemId = intent.getIntExtra("data_value", -1).let { value ->
-            if (value != -1) value
-            else intent.getStringExtra("itemId")?.toIntOrNull()
-                ?: intent.getStringExtra("data2")?.toIntOrNull()
-                ?: -1
-        }
-        Log.d(TAG, "handleNotificationNavigation actionType=$actionType itemId=$itemId")
-
-        if (actionType.isNullOrBlank() && itemId == -1) return
+        val navArgs = notificationRouter.parseNavigationArgs(intent) ?: return
+        Log.d(
+            TAG,
+            "handleNotificationNavigation actionType=${navArgs.actionType} itemId=${navArgs.itemId}"
+        )
 
         if (sharedUserId.isBlank()) {
-            redirectToLoginIfNeeded(intent)
+            redirectToLoginIfNeeded(intent, navArgs)
             finish()
             return
         }
 
-        if (itemId <= 0) return
-
-        binding.navView.selectedItemId = R.id.nav_auction_graph
-        val args = Bundle().apply {
-            putInt("item_id", itemId)
-        }
-        navController.navigate(R.id.auctionBiddingFragment, args)
+        notificationRouter.navigateToAuction(
+            navController,
+            { binding.navView.selectedItemId = R.id.nav_auction_graph },
+            navArgs.itemId
+        )
     }
 
-    private fun redirectToLoginIfNeeded(intent: Intent?) {
-        val actionType = intent?.getStringExtra("navigate_to")
-            ?: intent?.getStringExtra("actionType")
-            ?: intent?.getStringExtra("data1")
-        val itemId = intent?.getIntExtra("data_value", -1)?.let { value ->
-            if (value != -1) value
-            else intent.getStringExtra("itemId")?.toIntOrNull()
-                ?: intent.getStringExtra("data2")?.toIntOrNull()
-                ?: -1
-        } ?: -1
-
-        if (!actionType.isNullOrBlank() || itemId != -1) {
-            val pendingPref = getSharedPreferences("pending_nav_pref", MODE_PRIVATE)
-            pendingPref.edit()
-                .putString("navigate_to", actionType)
-                .putInt("data_value", itemId)
-                .apply()
+    private fun redirectToLoginIfNeeded(
+        intent: Intent?,
+        navArgs: NotificationRouter.NavigationArgs? = null
+    ) {
+        val args = navArgs ?: notificationRouter.parseNavigationArgs(intent)
+        if (args != null) {
+            notificationRouter.savePendingNavigation(args)
         }
 
-        val loginIntent = Intent(this, MainActivity::class.java).apply {
-            if (!actionType.isNullOrBlank() || itemId != -1) {
-                putExtra("navigate_to", actionType)
-                putExtra("data_value", itemId)
-            }
+        val loginIntent = if (args != null) {
+            notificationRouter.buildLoginIntent(args)
+        } else {
+            Intent(this, MainActivity::class.java)
         }
         startActivity(loginIntent)
     }
@@ -445,4 +395,5 @@ class MenuActivity : BaseActivity<ActivityMenuBinding>(ActivityMenuBinding::infl
             }.start()
         }
     }
+
 }

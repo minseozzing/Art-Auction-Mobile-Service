@@ -2,14 +2,13 @@ package com.ssafy.ssafyfinalproject.secondActivity.viewModel
 
 import android.util.Log
 import androidx.lifecycle.*
-import com.ssafy.ssafyfinalproject.ApplicationClass
 import com.ssafy.ssafyfinalproject.dto.Cash
 import com.ssafy.ssafyfinalproject.dto.Item
 import com.ssafy.ssafyfinalproject.dto.ItemReview
 import com.ssafy.ssafyfinalproject.dto.MyInfoDto
 import com.ssafy.ssafyfinalproject.secondActivity.repository.AuctionPriceRepository
 import com.ssafy.ssafyfinalproject.secondActivity.repository.MyPageRepository
-import com.ssafy.ssafyfinalproject.secondActivity.service.MyInfoService
+import com.ssafy.ssafyfinalproject.util.ApiResult
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -20,8 +19,7 @@ private const val TAG = "MyPageViewModel_싸피"
 class MyPageViewModel : ViewModel() {
 
     private val repository: MyPageRepository by lazy {
-        val service = ApplicationClass.retrofit.create(MyInfoService::class.java)
-        MyPageRepository(service)
+        MyPageRepository()
     }
 
     // 중복 구독 방지
@@ -40,7 +38,7 @@ class MyPageViewModel : ViewModel() {
     val error: LiveData<String?> = _error
 
 
-    private val _currentCash = MutableLiveData<Long>();
+    private val _currentCash = MutableLiveData<Long>()
 
     val currentCash : LiveData<Long>
         get() = _currentCash
@@ -50,54 +48,54 @@ class MyPageViewModel : ViewModel() {
      */
     fun fetchMyInfo(userId: String) {
         viewModelScope.launch {
-            runCatching {
-                repository.getMyInfo(userId)
-            }.onSuccess { response ->
-                _myInfo.value = response
-                // DTO -> Adapter용 모델 매핑
-                _successfulList.value = response.successfulBidList.map { dto ->
-                    val old = _registList.value?.find { it.itemId == dto.itemId }
-                   Item(
-                        itemId = dto.itemId,
-                        registerUserId = dto.registerUserId ?: "",
-                        image = dto.image,
-                        title = dto.title,
-                        startPrice = dto.startPrice,
-                       currentPrice = old?.currentPrice ?: dto.currentPrice,
-                        author = dto.author,
-                        context = dto.context,
-                        deadline = dto.deadline,
-                        buyUserId = dto.buyUserId
-                    )
-                }
-                _registList.value = response.registItemList.map { dto ->
-                    Item(
-                        itemId = dto.itemId,
-                        registerUserId = dto.registerUserId ?: "",
-                        image = dto.image,
-                        title = dto.title,
-                        startPrice = dto.startPrice,
-                        currentPrice = dto.currentPrice,
-                        author = dto.author,
-                        context = dto.context,
-                        deadline = dto.deadline,
-                        buyUserId = dto.buyUserId
-                    )
-                }
+            when (val result = repository.getMyInfo(userId)) {
+                is ApiResult.Success -> {
+                    val response = result.data
+                    _myInfo.value = response
+                    _successfulList.value = response.successfulBidList.map { dto ->
+                        val old = _registList.value?.find { it.itemId == dto.itemId }
+                        Item(
+                            itemId = dto.itemId,
+                            registerUserId = dto.registerUserId ?: "",
+                            image = dto.image,
+                            title = dto.title,
+                            startPrice = dto.startPrice,
+                            currentPrice = old?.currentPrice ?: dto.currentPrice,
+                            author = dto.author,
+                            context = dto.context,
+                            deadline = dto.deadline,
+                            buyUserId = dto.buyUserId
+                        )
+                    }
+                    _registList.value = response.registItemList.map { dto ->
+                        Item(
+                            itemId = dto.itemId,
+                            registerUserId = dto.registerUserId ?: "",
+                            image = dto.image,
+                            title = dto.title,
+                            startPrice = dto.startPrice,
+                            currentPrice = dto.currentPrice,
+                            author = dto.author,
+                            context = dto.context,
+                            deadline = dto.deadline,
+                            buyUserId = dto.buyUserId
+                        )
+                    }
 
-                // FireBase에 가격 정보 실시간 구독하기
-                _registList.value?.forEach { item ->
-                    observeRegistItemPrice(item.itemId!!)
-                }
+                    _registList.value?.forEach { item ->
+                        observeRegistItemPrice(item.itemId!!)
+                    }
 
-                _error.value = null
-                Log.d(TAG, "fetchMyInfo success: $response")
-            }.onFailure { t ->
-                _myInfo.value = null
-                _successfulList.value = emptyList()
-                _registList.value = emptyList()
-                _error.value = t.message
-                Log.e(TAG, "fetchMyInfo error: ${t.message}", t)
+                    _error.value = null
+                    Log.d(TAG, "fetchMyInfo success: $response")
+                }
+                is ApiResult.Error -> {
+                    _myInfo.value = null
+                    _successfulList.value = emptyList()
+                    _registList.value = emptyList()
+                    _error.value = result.message
+                    Log.e(TAG, "fetchMyInfo error: ${result.message}", result.throwable)
+                }
             }
         }
     }
@@ -134,19 +132,18 @@ class MyPageViewModel : ViewModel() {
 
     fun updateItemInfo(itemId: Int, title: String, author: String, context: String) {
         viewModelScope.launch {
-            val ok = withContext(Dispatchers.IO) {
-                try {
-                    repository.updateAution(
-                        itemId,
-                        Item(
-                            title = title,
-                            author = author,
-                            context = context
-                        )
-                    ).isSuccessful
-                } catch (t: Throwable) {
-                    false
-                }
+            val ok = when (
+                repository.updateAuction(
+                    itemId,
+                    Item(
+                        title = title,
+                        author = author,
+                        context = context
+                    )
+                )
+            ) {
+                is ApiResult.Success -> true
+                is ApiResult.Error -> false
             }
 
             if (ok) {
@@ -172,14 +169,14 @@ class MyPageViewModel : ViewModel() {
     {
         Log.d(TAG, "updateCash DTO: ${cash}")
         viewModelScope.launch {
-            runCatching {
-                repository.updateCash(cash)
-            }.onSuccess {
-                _currentCash.value = it
-
-                Log.d(TAG, "updateCash success : ${it}")
-            }.onFailure {
-                Log.d(TAG, "updateCash error : ${it.message}")
+            when (val result = repository.updateCash(cash)) {
+                is ApiResult.Success -> {
+                    _currentCash.value = result.data
+                    Log.d(TAG, "updateCash success : ${result.data}")
+                }
+                is ApiResult.Error -> {
+                    Log.d(TAG, "updateCash error : ${result.message}")
+                }
             }
         }
     }
@@ -189,19 +186,15 @@ class MyPageViewModel : ViewModel() {
 
     fun postUserProfile(userId: String, imagePart: MultipartBody.Part) {
         viewModelScope.launch {
-            runCatching {
-                repository.postUserProfile(userId, imagePart)
-            }.onSuccess { response ->
-                if(response.isSuccessful) {
-                    Log.d(TAG, "postUserProfile Success: ${response.code()}")
-                    _profileImageVersion.value = System.currentTimeMillis() // 업로드 성공 시에만 이미지 버전 변경
+            when (val result = repository.postUserProfile(userId, imagePart)) {
+                is ApiResult.Success -> {
+                    Log.d(TAG, "postUserProfile Success: ${result.code}")
+                    _profileImageVersion.value = System.currentTimeMillis()
                     fetchMyInfo(userId)
                 }
-                else {
-                    Log.d(TAG, "postUserProfile failed : ${response.code()}")
+                is ApiResult.Error -> {
+                    Log.d(TAG, "postUserProfile Error : ${result.message}")
                 }
-            }.onFailure {
-                Log.d(TAG, "postUserProfile Error : ${it.message}")
             }
         }
     }
@@ -219,14 +212,18 @@ class MyPageViewModel : ViewModel() {
     fun loadReviewByItemAndUser(itemId: Int, userId: String) {
         viewModelScope.launch {
             val result = withContext(Dispatchers.IO) {
-                try {
-                    repository.getReviewbyItemAndUser(itemId, userId) // repository에서 null 리턴 가능
-                } catch (t: Throwable) {
-                    null
+                repository.getReviewbyItemAndUser(itemId, userId)
+            }
+            when (result) {
+                is ApiResult.Success -> {
+                    Log.d(TAG, "loadReviewByItemAndUser: ${result.data}")
+                    _fetchedReview.value = result.data
+                }
+                is ApiResult.Error -> {
+                    Log.d(TAG, "loadReviewByItemAndUser error: ${result.message}")
+                    _fetchedReview.value = null
                 }
             }
-            Log.d(TAG, "loadReviewByItemAndUser: ${result}")
-            _fetchedReview.value = result
         }
     }
 
@@ -234,10 +231,9 @@ class MyPageViewModel : ViewModel() {
     fun createReview(itemId: Int, dto: ItemReview) {
         viewModelScope.launch {
             val ok = withContext(Dispatchers.IO) {
-                try {
-                    repository.createReview(itemId, dto).isSuccessful
-                } catch (t: Throwable) {
-                    false
+                when (repository.createReview(itemId, dto)) {
+                    is ApiResult.Success -> true
+                    is ApiResult.Error -> false
                 }
             }
             _operationResult.value = ok
@@ -249,10 +245,9 @@ class MyPageViewModel : ViewModel() {
     fun updateReview(itemId: Int, dto: ItemReview) {
         viewModelScope.launch {
             val ok = withContext(Dispatchers.IO) {
-                try {
-                    repository.updateReview(itemId, dto).isSuccessful
-                } catch (t: Throwable) {
-                    false
+                when (repository.updateReview(itemId, dto)) {
+                    is ApiResult.Success -> true
+                    is ApiResult.Error -> false
                 }
             }
             _operationResult.value = ok
@@ -264,10 +259,9 @@ class MyPageViewModel : ViewModel() {
     fun deleteReview(itemId: Int, userId: String) {
         viewModelScope.launch {
             val ok = withContext(Dispatchers.IO) {
-                try {
-                    repository.deleteReview(itemId, userId).isSuccessful
-                } catch (t: Throwable) {
-                    false
+                when (repository.deleteReview(itemId, userId)) {
+                    is ApiResult.Success -> true
+                    is ApiResult.Error -> false
                 }
             }
             _operationResult.value = ok
@@ -275,19 +269,20 @@ class MyPageViewModel : ViewModel() {
         }
     }
 
-    private val _receiveStateCode = MutableLiveData<Int>();
+    private val _receiveStateCode = MutableLiveData<Int>()
     val receiveStatusCode: LiveData<Int> = _receiveStateCode
 
 
     fun confirmReceive(itemId: Int, userId: String)
     {
         viewModelScope.launch {
-            runCatching {
-                repository.confirmReceive(itemId, userId)
-            }.onSuccess { response->
-                _receiveStateCode.value = response.code()
-            }.onFailure {
-                _receiveStateCode.value = -1
+            when (val result = repository.confirmReceive(itemId, userId)) {
+                is ApiResult.Success -> {
+                    _receiveStateCode.value = result.code
+                }
+                is ApiResult.Error -> {
+                    _receiveStateCode.value = result.code ?: -1
+                }
             }
         }
     }

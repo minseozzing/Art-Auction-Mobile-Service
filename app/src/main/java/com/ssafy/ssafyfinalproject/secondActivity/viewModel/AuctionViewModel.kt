@@ -5,26 +5,21 @@ import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.ssafy.ssafyfinalproject.ApplicationClass
 import com.ssafy.ssafyfinalproject.dto.Item
 import com.ssafy.ssafyfinalproject.secondActivity.repository.AuctionPriceRepository
 import com.ssafy.ssafyfinalproject.secondActivity.repository.AuctionRepository
-import com.ssafy.ssafyfinalproject.secondActivity.service.AuctionService
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.update
+import com.ssafy.ssafyfinalproject.util.ApiResult
+import com.ssafy.ssafyfinalproject.util.onError
+import com.ssafy.ssafyfinalproject.util.onSuccess
 import kotlinx.coroutines.launch
 import okhttp3.MultipartBody
-import retrofit2.HttpException
-import retrofit2.Response
 
 private const val TAG = "AuctionViewModel_싸피"
 
 class AuctionViewModel : ViewModel() {
 
     private val repository: AuctionRepository by lazy {
-        val service = ApplicationClass.retrofit.create(AuctionService::class.java)
-        AuctionRepository(service)
+        AuctionRepository()
     }
 
     private val _itemList = MutableLiveData<List<Item>>()
@@ -47,15 +42,15 @@ class AuctionViewModel : ViewModel() {
 
     fun getItemList() {
         viewModelScope.launch {
-            runCatching {
-                repository.getItemList()
-            }.onSuccess {
-                _itemList.value = it
-                Log.d(TAG, "getItemList: $it")
-            }.onFailure {
-                _itemList.value = emptyList()
-                Log.d(TAG, "getItemList error: ${it.message}")
-            }
+            repository.getItemList()
+                .onSuccess { data, _ ->
+                    _itemList.value = data
+                    Log.d(TAG, "getItemList: $data")
+                }
+                .onError { error ->
+                    _itemList.value = emptyList()
+                    Log.d(TAG, "getItemList error: ${error.message}")
+                }
         }
     }
 
@@ -79,13 +74,13 @@ class AuctionViewModel : ViewModel() {
 
     fun getSelectedItem(itemId: Int) {
         viewModelScope.launch {
-            runCatching {
-                repository.getSelectedItem(itemId)
-            }.onSuccess {
-                _selectedItem.value = it
-            }.onFailure {
-                Log.d(TAG, "getSelectedItem error: ${it.message}")
-            }
+            repository.getSelectedItem(itemId)
+                .onSuccess { data, _ ->
+                    _selectedItem.value = data
+                }
+                .onError { error ->
+                    Log.d(TAG, "getSelectedItem error: ${error.message}")
+                }
         }
     }
 
@@ -98,31 +93,36 @@ class AuctionViewModel : ViewModel() {
         context: String
     ) {
         viewModelScope.launch {
-            runCatching {
-                val fileName = repository.uploadImage(imagePart)
-
-                val item = Item(
-                    image = fileName,
-                    title = title,
-                    author = author,
-                    startPrice = startPrice,
-                    registerUserId = registerUserId,
-                    context = context
-                )
-
-                repository.postItem(item)
-            }.onSuccess { code ->
-                // /auctionRegist 의 HTTP 코드
-                _registerResult.value = code
-                Log.d(TAG, "registerAuctionWithImage success, code : $code")
-            }.onFailure { e ->
-                Log.e(TAG, "registerAuctionWithImage error : ${e.message}", e)
-
-                if (e is HttpException) {
-                    _registerResult.value = e.code()
-                } else {
-                    // 네트워크 오류, 파싱 오류 등
-                    _registerResult.value = -1
+            when (val uploadResult = repository.uploadImage(imagePart)) {
+                is ApiResult.Success -> {
+                    val item = Item(
+                        image = uploadResult.data,
+                        title = title,
+                        author = author,
+                        startPrice = startPrice,
+                        registerUserId = registerUserId,
+                        context = context
+                    )
+                    when (val postResult = repository.postItem(item)) {
+                        is ApiResult.Success -> {
+                            _registerResult.value = postResult.code
+                            Log.d(
+                                TAG,
+                                "registerAuctionWithImage success, code : ${postResult.code}"
+                            )
+                        }
+                        is ApiResult.Error -> {
+                            _registerResult.value = postResult.code ?: -1
+                            Log.e(
+                                TAG,
+                                "registerAuctionWithImage error : ${postResult.message}"
+                            )
+                        }
+                    }
+                }
+                is ApiResult.Error -> {
+                    _registerResult.value = uploadResult.code ?: -1
+                    Log.e(TAG, "uploadImage error : ${uploadResult.message}")
                 }
             }
         }
@@ -131,21 +131,16 @@ class AuctionViewModel : ViewModel() {
     // 입찰
     fun placeBid(itemId: Int, userId: String, biddingPrice: Long) {
         viewModelScope.launch {
-            runCatching {
-                repository.placeBid(itemId, userId, biddingPrice)
-            }.onSuccess { response: Response<Item> ->
-                // HTTP 상태 코드 저장
-                _bidStatusCode.value = response.code()
-
-                // 서버는 성공 시 201 + Item body를 내려줌 → 성공일 때만 갱신
-                if (response.code() == 201) {
-                    response.body()?.let { item ->
-                        _selectedItem.value = item
+            when (val result = repository.placeBid(itemId, userId, biddingPrice)) {
+                is ApiResult.Success -> {
+                    _bidStatusCode.value = result.code
+                    if (result.code == 201) {
+                        _selectedItem.value = result.data
                     }
                 }
-            }.onFailure {
-                // 네트워크/예외 발생
-                _bidStatusCode.value = -1
+                is ApiResult.Error -> {
+                    _bidStatusCode.value = result.code ?: -1
+                }
             }
         }
     }
@@ -190,20 +185,21 @@ class AuctionViewModel : ViewModel() {
     }
 
     private val _currentPriceNotificationMap =
-        MutableStateFlow<Map<Int, Boolean>>(emptyMap())
+        MutableLiveData<Map<Int, Boolean>>(emptyMap())
 
-    val currentPriceNotificationMap: StateFlow<Map<Int, Boolean>> =
+    val currentPriceNotificationMap: LiveData<Map<Int, Boolean>> =
         _currentPriceNotificationMap
 
     // 서버에서 알림 상태 가져오기
     fun fetchNotificationStateFromServer(itemId: Int, userId: String) {
         viewModelScope.launch {
-            runCatching {
-                repository.getNotificationState(itemId, userId)
-            }.onSuccess { dto ->
-                _currentPriceNotificationMap.update { it + (dto.itemId to dto.enable) }
-            }.onFailure {
-                Log.e(TAG, "알림 상태 가져오기 실패: ${it.message}")
+            when (val result = repository.getNotificationState(itemId, userId)) {
+                is ApiResult.Success -> {
+                    updateNotificationMap { it + (result.data.itemId to result.data.enable) }
+                }
+                is ApiResult.Error -> {
+                    Log.e(TAG, "알림 상태 가져오기 실패: ${result.message}")
+                }
             }
         }
     }
@@ -214,25 +210,28 @@ class AuctionViewModel : ViewModel() {
         isOn: Boolean
     ) {
         // 현재 상태 가져오기
-        val currentState = _currentPriceNotificationMap.value[itemId]
+        val currentState = _currentPriceNotificationMap.value?.get(itemId)
 
         // 상태가 같으면 아무 것도 하지 않음
         if (currentState == isOn) return
 
         // UI 반영
-        _currentPriceNotificationMap.update { it + (itemId to isOn) }
+        updateNotificationMap { it + (itemId to isOn) }
 
         // 서버로 전송
         viewModelScope.launch {
-            runCatching {
-                repository.updateCurrentPriceNotification(itemId, userId, isOn)
-            }.onFailure {
-                // 실패 시 롤백
-                _currentPriceNotificationMap.update {
-                    it + (itemId to (currentState ?: !isOn))
+            when (val result = repository.updateCurrentPriceNotification(itemId, userId, isOn)) {
+                is ApiResult.Success -> Unit
+                is ApiResult.Error -> {
+                    updateNotificationMap { it + (itemId to (currentState ?: !isOn)) }
                 }
             }
         }
+    }
+
+    private fun updateNotificationMap(update: (Map<Int, Boolean>) -> Map<Int, Boolean>) {
+        val current = _currentPriceNotificationMap.value ?: emptyMap()
+        _currentPriceNotificationMap.value = update(current)
     }
 
     override fun onCleared() {

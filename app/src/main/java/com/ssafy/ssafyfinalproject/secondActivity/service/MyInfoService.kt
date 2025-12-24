@@ -25,15 +25,18 @@ interface MyInfoService {
         @Query("userId") userId: String
     ): MyInfoDto
 
-    @POST("autionUpdate/{itemId}")
-    suspend fun autionUpdate(@Path("itemId") itemId: Int, @Body item : Item): Response<Unit>
+    @POST("auctionUpdate/{itemId}")
+    suspend fun updateAuction(@Path("itemId") itemId: Int, @Body item: Item): Response<Unit>
 
     @PUT("deltaCash")
     suspend fun updateCash(@Body cash : Cash) : Long
 
     @Multipart
     @POST("myInfo/profile")
-    suspend fun postUserProfile(@Part("userId") userId: RequestBody, @Part imagePart: MultipartBody.Part) : Response<Void>
+    suspend fun postUserProfile(
+        @Part("userId") userId: RequestBody,
+        @Part imagePart: MultipartBody.Part
+    ): Response<Unit>
 
     @GET("itemReview/{itemId}")
     suspend fun getReviewsByItem(
@@ -53,18 +56,18 @@ interface MyInfoService {
     suspend fun updateReview(
         @Path("itemId") itemId: Int,
         @Body req: ItemReview
-    ): Response<Void>
+    ): Response<Unit>
 
     // DELETE /itemReview/{itemId}
     @DELETE("itemReview/{itemId}")
     suspend fun deleteReview(
         @Path("itemId") itemId: Int,
         @Query("userId") userId: String
-    ): Response<Void>
+    ): Response<Unit>
 
     @PUT("itemReceive")
     suspend fun confirmReceive(
         @Query("itemId") itemId: Int,
         @Query("userId") userId: String
-    ) : Response<Void>
+    ): Response<Unit>
 }

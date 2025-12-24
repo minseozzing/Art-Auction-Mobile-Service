@@ -5,9 +5,6 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import android.widget.Button
-import android.widget.EditText
-import android.widget.ListView
 import android.widget.Toast
 import androidx.annotation.RequiresApi
 import androidx.fragment.app.Fragment
@@ -16,7 +13,6 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import com.ssafy.ssafyfinalproject.R
 import com.ssafy.ssafyfinalproject.databinding.FragmentAiBinding
 import com.ssafy.ssafyfinalproject.secondActivity.adapter.AiChatAdapter
-
 import com.ssafy.ssafyfinalproject.secondActivity.viewModel.AiChatViewModel
 
 class AiFragment : Fragment() {

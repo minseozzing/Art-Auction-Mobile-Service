@@ -1,7 +1,6 @@
 package com.ssafy.ssafyfinalproject.secondActivity.fragment
 
 import android.annotation.SuppressLint
-import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.net.Uri
@@ -21,6 +20,7 @@ import com.ssafy.ssafyfinalproject.databinding.FragmentAuctionRegistrationBindin
 import com.ssafy.ssafyfinalproject.secondActivity.activity.MenuActivity
 import com.ssafy.ssafyfinalproject.secondActivity.viewModel.AuctionViewModel
 import com.ssafy.ssafyfinalproject.util.HttpStatus
+import com.ssafy.ssafyfinalproject.util.UserSessionStore
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.MultipartBody
 import okhttp3.RequestBody.Companion.toRequestBody
@@ -163,9 +163,11 @@ class AuctionRegistrationFragment :
             return
         }
 
-        val sharedPref = menuActivity.getSharedPreferences("login_pref", Context.MODE_PRIVATE)
-
-        val registerUserId = sharedPref.getString("userId", null)!!
+        val registerUserId = getUserId()
+        if (registerUserId.isNullOrBlank()) {
+            Toast.makeText(menuActivity, "로그인 정보가 없습니다.", Toast.LENGTH_SHORT).show()
+            return
+        }
         val title = binding.etAuctionTitle.text.toString()
         val author = binding.actvAuctionAuthor.text.toString()
         val startPriceText = binding.etAuctionStartPrice.text.toString()
@@ -251,12 +253,16 @@ class AuctionRegistrationFragment :
         super.onDestroyView()
     }
 
+    private fun getUserId(): String? {
+        return UserSessionStore(requireContext()).getUserId()
+    }
 
     private fun uriToBitmap(uri: Uri): Bitmap? {
         return try {
             val resolver = menuActivity.contentResolver
-            val inputStream = resolver.openInputStream(uri)
-            BitmapFactory.decodeStream(inputStream)
+            resolver.openInputStream(uri).use { inputStream ->
+                BitmapFactory.decodeStream(inputStream)
+            }
         } catch (e: Exception) {
             Log.e(TAG, "Error converting Uri to Bitmap: ${e.message}")
             null

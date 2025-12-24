@@ -4,39 +4,48 @@ import com.ssafy.ssafyfinalproject.dto.BidRequest
 import com.ssafy.ssafyfinalproject.dto.CurrentPriceNotification
 import com.ssafy.ssafyfinalproject.dto.Item
 import com.ssafy.ssafyfinalproject.secondActivity.service.AuctionService
+import com.ssafy.ssafyfinalproject.util.ApiCall
+import com.ssafy.ssafyfinalproject.util.ApiProvider
+import com.ssafy.ssafyfinalproject.util.ApiResult
 import okhttp3.MultipartBody
-import retrofit2.Response
 
 
-class AuctionRepository(private val service : AuctionService) {
+class AuctionRepository {
 
-    suspend fun getItemList() : List<Item>{
-        return service.getItemList()
-    }
+    private val service: AuctionService = ApiProvider.service()
 
-    suspend fun postItem(item : Item) :  Int {
-        return service.postItem(item).code()
-    }
-    suspend fun getSelectedItem(itemId: Int) : Item{
-        return service.getSelectedItem(itemId)
-    }
+    suspend fun getItemList(): ApiResult<List<Item>> =
+        ApiCall.safeCall { service.getItemList() }
 
-    suspend fun uploadImage(filePart: MultipartBody.Part): String {
-        val resp = service.uploadImage(filePart)
-        return resp["fileName"]!!
-    }
+    suspend fun postItem(item: Item): ApiResult<Unit> =
+        ApiCall.safeResponseCall { service.postItem(item) }
 
-    // 추가: 서버 호출 결과(Response<Item>) 그대로 반환
-    suspend fun placeBid(itemId: Int, userId: String, biddingPrice: Long): Response<Item> {
+    suspend fun getSelectedItem(itemId: Int): ApiResult<Item> =
+        ApiCall.safeCall { service.getSelectedItem(itemId) }
+
+    suspend fun uploadImage(filePart: MultipartBody.Part): ApiResult<String> =
+        ApiCall.safeCall {
+            val resp = service.uploadImage(filePart)
+            resp["fileName"] ?: throw IllegalStateException("fileName missing")
+        }
+
+    suspend fun placeBid(itemId: Int, userId: String, biddingPrice: Long): ApiResult<Item> {
         val request = BidRequest(userId, biddingPrice)
-        return service.placeBid(itemId, request)
+        return ApiCall.safeResponseCall { service.placeBid(itemId, request) }
     }
 
-    suspend fun updateCurrentPriceNotification(itemId : Int, userId : String, isOn : Boolean) {
-        service.updateCurrentPriceNotification(CurrentPriceNotification(itemId, userId, isOn))
-    }
+    suspend fun updateCurrentPriceNotification(
+        itemId: Int,
+        userId: String,
+        isOn: Boolean
+    ): ApiResult<Unit> =
+        ApiCall.safeResponseCall {
+            service.updateCurrentPriceNotification(CurrentPriceNotification(itemId, userId, isOn))
+        }
 
-    suspend fun getNotificationState(itemId: Int, userId: String): CurrentPriceNotification  {
-        return service.getNotificationState(itemId, userId)
-    }
+    suspend fun getNotificationState(
+        itemId: Int,
+        userId: String
+    ): ApiResult<CurrentPriceNotification> =
+        ApiCall.safeCall { service.getNotificationState(itemId, userId) }
 }

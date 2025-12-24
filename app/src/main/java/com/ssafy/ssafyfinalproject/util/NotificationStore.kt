@@ -23,13 +23,14 @@ class NotificationStore(context: Context) {
     /** 알림 저장 */
     fun addNotification(title: String?, body: String?) {
         val list = getNotifications().toMutableList()
+        val now = System.currentTimeMillis()
 
         list.add(
                 StoredNotification(
-                        id = System.currentTimeMillis(),
+                        id = now,
                         title = title ?: "알림",
                         body = body ?: "",
-                        timestamp = System.currentTimeMillis()
+                        timestamp = now
                 )
         )
 
@@ -75,7 +76,7 @@ class NotificationStore(context: Context) {
                     }
             )
         }
-        prefs.edit().putString(KEY_LIST, array.toString()).commit()
+        prefs.edit().putString(KEY_LIST, array.toString()).apply()
 
     }
 

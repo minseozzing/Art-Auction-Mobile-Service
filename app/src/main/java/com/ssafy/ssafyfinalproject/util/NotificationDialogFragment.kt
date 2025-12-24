@@ -4,7 +4,6 @@ import android.app.AlertDialog
 import android.app.Dialog
 import android.content.DialogInterface
 import android.content.Intent
-import android.graphics.Color
 import android.os.Bundle
 import android.util.Log
 import android.view.LayoutInflater
@@ -12,7 +11,6 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.Button
 import android.widget.TextView
-import android.widget.Toast
 import androidx.fragment.app.DialogFragment
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
@@ -63,16 +61,16 @@ class NotificationDialogFragment : DialogFragment() {
 
         adapter.updateData(list)
 
-        requireContext().sendBroadcast(
-                Intent("refresh_notification_badge")
-        )
+        notifyBadgeRefresh()
     }
 
     override fun onDismiss(dialog: DialogInterface) {
         super.onDismiss(dialog)
-        requireContext().sendBroadcast(
-                Intent("refresh_notification_badge")
-        )
+        notifyBadgeRefresh()
+    }
+
+    private fun notifyBadgeRefresh() {
+        requireContext().sendBroadcast(Intent("refresh_notification_badge"))
     }
 }
 

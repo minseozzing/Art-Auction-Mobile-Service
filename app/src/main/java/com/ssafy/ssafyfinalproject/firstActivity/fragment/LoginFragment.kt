@@ -33,6 +33,7 @@ import com.ssafy.ssafyfinalproject.dto.Login
 import com.ssafy.ssafyfinalproject.firstActivity.viewModel.UserViewModel
 import com.ssafy.ssafyfinalproject.secondActivity.activity.MenuActivity
 import com.ssafy.ssafyfinalproject.util.HttpStatus
+import com.ssafy.ssafyfinalproject.util.UserSessionStore
 import kotlinx.coroutines.launch
 
 private const val START_ID = "START_ID"
@@ -55,21 +56,13 @@ class LoginFragment :
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-
-
         mainActivity = requireActivity() as MainActivity
-        val sharedPref = mainActivity.getSharedPreferences("login_pref", Context.MODE_PRIVATE)
-        val savedUserId = sharedPref.getString("userId", null)
+        val savedUserId = UserSessionStore(requireContext()).getUserId()
         // 자동 아이디 채우기
         savedUserId?.let {
             binding.etId.setText(it)
-            val intent = Intent(requireActivity(), MenuActivity::class.java)
-            consumePendingNavigation()?.let { (actionType, itemId) ->
-                intent.putExtra("navigate_to", actionType)
-                intent.putExtra("data_value", itemId)
-            }
-            startActivity(intent)
-            requireActivity().finish()
+            launchMenuActivity()
+            return@onViewCreated
         }
 
         binding.btnLogin.setOnClickListener {
@@ -92,18 +85,13 @@ class LoginFragment :
         }
 
         viewModel.loginResult.observe(viewLifecycleOwner) {
-            when(viewModel.loginResult.value){
-                HttpStatus.OK ->{
+            when (viewModel.loginResult.value) {
+                HttpStatus.OK -> {
                     Toast.makeText(mainActivity, "로그인 성공", Toast.LENGTH_SHORT).show()
 
-                    // SharedPreferences에 userId 저장
-                    val sharedPref = mainActivity.getSharedPreferences("login_pref", Context.MODE_PRIVATE)
-                    with(sharedPref.edit()) {
-                        // 만약 viewModel.userId가 null이라면 입력했던 ID를 대신 넣습니다.
-                        val idToSave = viewModel.userId ?: binding.etId.text.toString()
-                        putString("userId", idToSave)
-                        apply()
-                    }
+                    UserSessionStore(requireContext()).saveUserId(
+                        viewModel.userId ?: binding.etId.text.toString()
+                    )
 
                     // 🔥🔥🔥 FCM 토큰 강제 재발급
                     FirebaseMessaging.getInstance().deleteToken()
@@ -116,22 +104,16 @@ class LoginFragment :
                         }
 
 
-                    val intent = Intent(mainActivity, MenuActivity::class.java)
-                    consumePendingNavigation()?.let { (actionType, itemId) ->
-                        intent.putExtra("navigate_to", actionType)
-                        intent.putExtra("data_value", itemId)
-                    }
-                    startActivity(intent)
-                    requireActivity().finish()
+                    launchMenuActivity()
                 }
-                HttpStatus.UNAUTHORIZED ->{
+                HttpStatus.UNAUTHORIZED -> {
                     Toast.makeText(
                         requireActivity(),
                         "아이디, 패스워드를 확인해주세요",
                         Toast.LENGTH_SHORT
                     ).show()
                 }
-                else ->{}
+                else -> {}
             }
         }
 
@@ -157,6 +139,16 @@ class LoginFragment :
             .remove("data_value")
             .apply()
         return actionType to itemId
+    }
+
+    private fun launchMenuActivity() {
+        val intent = Intent(requireActivity(), MenuActivity::class.java)
+        consumePendingNavigation()?.let { (actionType, itemId) ->
+            intent.putExtra("navigate_to", actionType)
+            intent.putExtra("data_value", itemId)
+        }
+        startActivity(intent)
+        requireActivity().finish()
     }
 
     private fun updateUI(user: FirebaseUser?) {

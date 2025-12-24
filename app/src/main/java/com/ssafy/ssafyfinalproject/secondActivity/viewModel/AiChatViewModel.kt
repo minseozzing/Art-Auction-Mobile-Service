@@ -10,6 +10,7 @@ import androidx.lifecycle.viewModelScope
 import com.ssafy.ssafyfinalproject.dto.AiChatMessage
 import com.ssafy.ssafyfinalproject.dto.AiMessageType
 import com.ssafy.ssafyfinalproject.secondActivity.repository.AiChatRepository
+import com.ssafy.ssafyfinalproject.util.ApiResult
 import kotlinx.coroutines.launch
 class AiChatViewModel : ViewModel() {
 
@@ -38,37 +39,29 @@ class AiChatViewModel : ViewModel() {
         _loading.value = true
 
         viewModelScope.launch {
-            try {
-                val answer = repository.requestChat(text)
-
-                val updated = _messages.value!!.toMutableList()
-                updated.removeLast() // LOADING 제거
-                updated.add(AiChatMessage(answer, AiMessageType.AI))
-                _messages.value = updated
-
-            } catch (e: Exception) {
-                val updated = _messages.value!!.toMutableList()
-
-                // 1️⃣ LOADING 제거
-                if (updated.isNotEmpty() && updated.last().type == AiMessageType.LOADING) {
+            when (val result = repository.requestChat(text)) {
+                is ApiResult.Success -> {
+                    val updated = _messages.value!!.toMutableList()
                     updated.removeLast()
+                    updated.add(AiChatMessage(result.data, AiMessageType.AI))
+                    _messages.value = updated
                 }
-
-                // 2️⃣ 실패 메시지를 AI 말풍선으로 추가
-                updated.add(
+                is ApiResult.Error -> {
+                    val updated = _messages.value!!.toMutableList()
+                    if (updated.isNotEmpty() && updated.last().type == AiMessageType.LOADING) {
+                        updated.removeLast()
+                    }
+                    updated.add(
                         AiChatMessage(
-                                message = "❗ GPT 응답에 실패했습니다.\n네트워크 상태를 확인해주세요.",
-                                type = AiMessageType.AI
+                            message = "❗ GPT 응답에 실패했습니다.\n네트워크 상태를 확인해주세요.",
+                            type = AiMessageType.AI
                         )
-                )
-
-                _messages.value = updated
-
-                // 3️⃣ Toast는 보조 UX
-                _error.value = "응답에 실패했습니다."
-            } finally {
-                _loading.value = false
+                    )
+                    _messages.value = updated
+                    _error.value = "응답에 실패했습니다."
+                }
             }
+            _loading.value = false
         }
     }
 }

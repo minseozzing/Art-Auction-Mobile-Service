@@ -69,10 +69,6 @@ class ApplicationClass : Application() {
         val dbUrl = FirebaseDatabase.getInstance().reference.toString()
         Log.d(TAG, "DB URL = $dbUrl")
 
-        // 2. AuthManager 초기화 (ApplicationContext 전달)
-        // 'context'라는 변수는 없으므로 'this' 또는 'applicationContext'를 사용해야 합니다.
-        val authManager = AuthManager(this)
-
         // 3. OkHttpClient 설정
         val client: OkHttpClient = OkHttpClient.Builder()
             .addInterceptor(AuthInterceptor(authManager, this)) // JWT 자동 첨부 인터셉터

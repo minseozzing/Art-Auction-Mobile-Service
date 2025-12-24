@@ -18,6 +18,7 @@ import com.ssafy.ssafyfinalproject.firstActivity.fragment.LoginFragment
 import com.ssafy.ssafyfinalproject.firstActivity.fragment.SignUpFragment
 import com.ssafy.ssafyfinalproject.firstActivity.fragment.StartFragment
 import com.ssafy.ssafyfinalproject.secondActivity.activity.MenuActivity
+import com.ssafy.ssafyfinalproject.util.UserSessionStore
 
 private const val TAG = "MainActivity_싸피"
 
@@ -43,10 +44,6 @@ class MainActivity :
         val handledNotification = handleNotificationIntent(intent)
         if (!handledNotification) {
             changeFragment(START_FRAGMENT)
-        }
-
-        // NFC로 앱이 실행된 경우 처리
-        if (!handledNotification) {
             handleNfcIntent(intent)
         }
 
@@ -83,15 +80,8 @@ class MainActivity :
         if (intent == null) return false
 
         Log.d(TAG, "handleNotificationIntent extras=" + intent.extras?.keySet())
-        val actionType = intent.getStringExtra("navigate_to")
-            ?: intent.getStringExtra("actionType")
-            ?: intent.getStringExtra("data1")
-        val dataValue = intent.getIntExtra("data_value", -1).let { value ->
-            if (value != -1) value
-            else intent.getStringExtra("itemId")?.toIntOrNull()
-                ?: intent.getStringExtra("data2")?.toIntOrNull()
-                ?: -1
-        }
+        val actionType = resolveActionType(intent)
+        val dataValue = resolveDataValue(intent)
         Log.d(TAG, "handleNotificationIntent actionType=$actionType dataValue=$dataValue")
 
         if (actionType.isNullOrBlank() && dataValue == -1) return false
@@ -102,8 +92,7 @@ class MainActivity :
             .putInt("data_value", dataValue)
             .apply()
 
-        val pref = getSharedPreferences("login_pref", Context.MODE_PRIVATE)
-        val savedUserId = pref.getString("userId", null)
+        val savedUserId = getSavedUserId()
 
         if (savedUserId.isNullOrBlank()) {
             changeFragment(LOGIN_FRAGMENT)
@@ -144,8 +133,7 @@ class MainActivity :
         itemId = localItemId
         userId = localUserId
 
-        val pref = getSharedPreferences("login_pref", Context.MODE_PRIVATE)
-        val savedUserId = pref.getString("userId", null)
+        val savedUserId = getSavedUserId()
 
         // 로그인 안 돼 있으면 MenuActivity 이동 금지
         if (savedUserId.isNullOrBlank()) {
@@ -215,6 +203,24 @@ class MainActivity :
         supportFragmentManager.beginTransaction()
             .replace(binding.mainFragment.id, newFragment)
             .commit()
+    }
+
+    private fun getSavedUserId(): String? {
+        return UserSessionStore(this).getUserId()
+    }
+
+    private fun resolveActionType(intent: Intent): String? {
+        return intent.getStringExtra("navigate_to")
+            ?: intent.getStringExtra("actionType")
+            ?: intent.getStringExtra("data1")
+    }
+
+    private fun resolveDataValue(intent: Intent): Int {
+        val direct = intent.getIntExtra("data_value", -1)
+        if (direct != -1) return direct
+        return intent.getStringExtra("itemId")?.toIntOrNull()
+            ?: intent.getStringExtra("data2")?.toIntOrNull()
+            ?: -1
     }
 
     companion object {

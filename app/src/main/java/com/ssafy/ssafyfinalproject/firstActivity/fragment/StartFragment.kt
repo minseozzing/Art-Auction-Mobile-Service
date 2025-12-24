@@ -25,7 +25,7 @@ class StartFragment : BaseFragment<FragmentStartBinding>(FragmentStartBinding::b
         mainActivity = requireContext() as MainActivity
 
         binding.btnLogin.setOnClickListener {
-            mainActivity.changeFragment(MainActivity.LOGIN_FRAGMENT);
+            mainActivity.changeFragment(MainActivity.LOGIN_FRAGMENT)
         }
 
         binding.btnSignin.setOnClickListener {

@@ -1,7 +1,6 @@
 package com.ssafy.ssafyfinalproject.secondActivity.fragment
 
 
-import android.Manifest
 import android.os.Bundle
 import android.view.View
 import androidx.core.os.bundleOf
@@ -42,7 +41,7 @@ class AuctionFragment
         // 리사이클러뷰 세팅
         binding.auctionRecyclerView.apply {
             adapter = auctionListAdapter
-            layoutManager = LinearLayoutManager(menuActivity)
+            layoutManager = LinearLayoutManager(requireContext())
             setHasFixedSize(false)
         }
 
@@ -69,7 +68,7 @@ class AuctionFragment
 
             // 그 다음 각 아이템에 대해서 FireBase 가격 구독(실시간 가격 변동 반영)
             list.forEach { item ->
-                auctionViewModel.observeCurrentPrice(item.itemId!!)
+                item.itemId?.let { auctionViewModel.observeCurrentPrice(it) }
             }
         }
 

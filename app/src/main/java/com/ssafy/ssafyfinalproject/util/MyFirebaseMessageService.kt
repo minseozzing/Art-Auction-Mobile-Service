@@ -2,7 +2,6 @@ package com.ssafy.ssafyfinalproject.util
 
 
 import android.Manifest
-import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
@@ -12,7 +11,6 @@ import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import com.google.firebase.messaging.FirebaseMessagingService
 import com.google.firebase.messaging.RemoteMessage
-import com.google.firebase.messaging.remoteMessage
 import com.ssafy.ssafyfinalproject.R
 import com.ssafy.ssafyfinalproject.firstActivity.activity.MainActivity
 import com.ssafy.ssafyfinalproject.secondActivity.activity.MenuActivity
@@ -25,8 +23,7 @@ class MyFirebaseMessageService : FirebaseMessagingService() {
         super.onNewToken(token)
         Log.d(TAG, "onNewToken: $token")
         // 새로운 토큰 수신 시 서버로 전송
-        val pref = getSharedPreferences("login_pref", Context.MODE_PRIVATE)
-        pref.getString("userId", null)?.let { user ->
+        UserSessionStore(this).getUserId()?.let { user ->
             MenuActivity.uploadToken(user,token)
             Log.d(TAG, "onNewToken: 서버로 fcm토큰 전송함")
         }
@@ -36,38 +33,12 @@ class MyFirebaseMessageService : FirebaseMessagingService() {
     @RequiresPermission(Manifest.permission.POST_NOTIFICATIONS)
     override fun onMessageReceived(remoteMessage: RemoteMessage) {
 
-        remoteMessage.notification?.let { message ->
-            Log.d(TAG, "onMessageReceived: $message")
-
-            /* Service 에서 Activity로 Message를 보내기*/
-            val newIntent = Intent("incoming_firebase_message")
-            newIntent.putExtra("firebase_message_title", message.title)
-            newIntent.putExtra("firebase_message_body", message.body)
-
-            val data = remoteMessage.data
-            if(data.isNotEmpty()){
-                Log.d(TAG, "data.message: ${data}")
-                Log.d(TAG, "data.message: data1 : ${data.get("data1")}")
-                Log.d(TAG, "data.message: data2: ${data.get("data2")}")
-
-                newIntent.putExtra("firebase_message_data1", data.get("data1"))
-                newIntent.putExtra("firebase_message_data2", data.get("data2"))
-            }
-
-            sendBroadcast(newIntent)
-        } ?: run {  // notification 이 없다면 fg, bg 모두 여기서 수행함.
-            val data = remoteMessage.data
-            Log.d(TAG, "data.message: ${data}")
-            Log.d(TAG, "data.message: data1 : ${data.get("data1")}")
-            Log.d(TAG, "data.message: data2: ${data.get("data2")}")
-
-            // 사용자 알림 없이 20초 이내에 다양한 background작업을 수행할 수 있다.
+        val title = remoteMessage.notification?.title ?: remoteMessage.data["title"]
+        val body = remoteMessage.notification?.body ?: remoteMessage.data["body"]
+        val data = remoteMessage.data
+        if (data.isNotEmpty()) {
+            Log.d(TAG, "data.message: $data")
         }
-        val title = remoteMessage.notification?.title
-            ?: remoteMessage.data["title"]
-
-        val body = remoteMessage.notification?.body
-            ?: remoteMessage.data["body"]
 
         Log.d(TAG, "FCM 수신 title=$title body=$body")
 
@@ -76,7 +47,6 @@ class MyFirebaseMessageService : FirebaseMessagingService() {
         store.addNotification(title, body)
 
         // 🔥 포그라운드에서도 직접 알림 띄우기
-        val data = remoteMessage.data
         val actionType = data["actionType"]
             ?: data["data1"]
             ?: data["navigate_to"]
@@ -91,9 +61,14 @@ class MyFirebaseMessageService : FirebaseMessagingService() {
         sendBroadcast(Intent("refresh_notification_badge"))
 
         // 필요하면 내부 브로드캐스트
-        val intent = Intent("incoming_firebase_message")
-        intent.putExtra("firebase_message_title", title)
-        intent.putExtra("firebase_message_body", body)
+        val intent = Intent("incoming_firebase_message").apply {
+            putExtra("firebase_message_title", title)
+            putExtra("firebase_message_body", body)
+            if (data.isNotEmpty()) {
+                putExtra("firebase_message_data1", data["data1"])
+                putExtra("firebase_message_data2", data["data2"])
+            }
+        }
         sendBroadcast(intent)
     }
     @RequiresPermission(Manifest.permission.POST_NOTIFICATIONS)
@@ -105,8 +80,7 @@ class MyFirebaseMessageService : FirebaseMessagingService() {
         dataValue: Int
     ) {
 
-        val loginPref = context.getSharedPreferences("login_pref", Context.MODE_PRIVATE)
-        val isLoggedIn = !loginPref.getString("userId", null).isNullOrBlank()
+        val isLoggedIn = !UserSessionStore(context).getUserId().isNullOrBlank()
         val targetActivity = if (isLoggedIn) {
             MenuActivity::class.java
         } else {

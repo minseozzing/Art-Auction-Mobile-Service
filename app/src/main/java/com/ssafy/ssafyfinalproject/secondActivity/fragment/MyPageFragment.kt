@@ -1,7 +1,6 @@
 package com.ssafy.ssafyfinalproject.secondActivity.fragment
 
 import android.app.AlertDialog
-import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
@@ -19,8 +18,6 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.lifecycle.ViewModelProvider
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.bumptech.glide.Glide
-import com.bumptech.glide.load.engine.DiskCacheStrategy
-import com.bumptech.glide.load.engine.cache.DiskCache
 import com.bumptech.glide.signature.ObjectKey
 import com.google.android.material.textfield.TextInputEditText
 import com.ssafy.ssafyfinalproject.ApplicationClass
@@ -39,6 +36,7 @@ import com.ssafy.ssafyfinalproject.secondActivity.viewModel.MyPageViewModel
 import com.ssafy.ssafyfinalproject.util.RankCalculator
 import com.ssafy.ssafyfinalproject.util.RankIconMapper
 import com.ssafy.ssafyfinalproject.util.Tier
+import com.ssafy.ssafyfinalproject.util.UserSessionStore
 import com.ssafy.ssafyfinalproject.util.UserRank
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.MultipartBody
@@ -64,10 +62,8 @@ class MyPageFragment : BaseFragment<FragmentMyPageBinding>(FragmentMyPageBinding
             }
 
 
-            // userId 가져오기 (키/파일명 일관되게 login_pref 사용)
-            val sharedPref =
-                requireActivity().getSharedPreferences("login_pref", Context.MODE_PRIVATE)
-            val userId = sharedPref.getString("userId", null)
+            // userId 가져오기 (UserSessionStore 사용)
+            val userId = UserSessionStore(requireContext()).getUserId()
 
             if (userId.isNullOrBlank()) {
                 Toast.makeText(menuActivity, "로그인 정보가 없습니다.", Toast.LENGTH_SHORT).show()
@@ -97,11 +93,10 @@ class MyPageFragment : BaseFragment<FragmentMyPageBinding>(FragmentMyPageBinding
         initRecyclerViews()
         observeViewModel()
 
-        val sharedPref = requireActivity().getSharedPreferences("login_pref", Context.MODE_PRIVATE)
-        val userId = sharedPref.getString("userId", null)!!
+        val userId = UserSessionStore(requireContext()).getUserId()
 
         // userId가 존재하면 요청 실행
-        if (userId != null) {
+        if (!userId.isNullOrBlank()) {
             viewModel.fetchMyInfo(userId)
         } else {
             // 저장된 userId 없을 경우 — 필요하면 토스트나 로그
@@ -113,7 +108,7 @@ class MyPageFragment : BaseFragment<FragmentMyPageBinding>(FragmentMyPageBinding
             val infalter = LayoutInflater.from(context)
             val dialogView = infalter.inflate(R.layout.dialog_cash_edit, null)
 
-            val etInputCash = dialogView.findViewById<TextInputEditText>(R.id.et_inputCash);
+            val etInputCash = dialogView.findViewById<TextInputEditText>(R.id.et_inputCash)
 
             AlertDialog.Builder(menuActivity)
                 .setView(dialogView)
@@ -147,7 +142,13 @@ class MyPageFragment : BaseFragment<FragmentMyPageBinding>(FragmentMyPageBinding
                         Toast.LENGTH_SHORT
                     ).show()
 
-                    viewModel.updateCash(Cash(userId, deltaCash));
+                    val currentUserId = UserSessionStore(requireContext()).getUserId()
+                    if (currentUserId.isNullOrBlank()) {
+                        Toast.makeText(menuActivity, "로그인 정보가 없습니다.", Toast.LENGTH_SHORT).show()
+                        return@setPositiveButton
+                    }
+
+                    viewModel.updateCash(Cash(currentUserId, deltaCash))
 
                     d.dismiss()
                 }
@@ -159,12 +160,7 @@ class MyPageFragment : BaseFragment<FragmentMyPageBinding>(FragmentMyPageBinding
             // 1. 토큰 삭제
             ApplicationClass.authManager.clearToken()
 
-            val sharedPref =
-                requireActivity().getSharedPreferences("login_pref", Context.MODE_PRIVATE)
-            with(sharedPref.edit()) {
-                clear()   // 특정 키만 삭제
-                apply()
-            }
+            UserSessionStore(requireContext()).clearUserId()
 
             Toast.makeText(menuActivity, "로그아웃 완료", Toast.LENGTH_SHORT).show()
             val intent = Intent(requireActivity(), MainActivity::class.java)
@@ -249,7 +245,7 @@ class MyPageFragment : BaseFragment<FragmentMyPageBinding>(FragmentMyPageBinding
 
             Log.d(TAG, "observeViewModel: ${info.rank}")
 
-            val rank: UserRank = RankCalculator.calculate(info.rank);
+            val rank: UserRank = RankCalculator.calculate(info.rank)
 
             // 등급 텍스트 표기
             binding.tvRank.text =
@@ -314,8 +310,7 @@ class MyPageFragment : BaseFragment<FragmentMyPageBinding>(FragmentMyPageBinding
         }
 
         // SharedPreferences에서 userId 가져오기
-        val sharedPref = requireActivity().getSharedPreferences("login_pref", Context.MODE_PRIVATE)
-        val userId = sharedPref.getString("userId", null)
+        val userId = UserSessionStore(requireContext()).getUserId()
         if (userId == null) {
             Toast.makeText(requireContext(), "로그인이 필요합니다.", Toast.LENGTH_SHORT).show()
             return
@@ -438,8 +433,7 @@ class MyPageFragment : BaseFragment<FragmentMyPageBinding>(FragmentMyPageBinding
         }
 
         // userId
-        val sharedPref = requireActivity().getSharedPreferences("login_pref", Context.MODE_PRIVATE)
-        val userId = sharedPref.getString("userId", null)
+        val userId = UserSessionStore(requireContext()).getUserId()
         if (userId == null) {
             Toast.makeText(requireContext(), "로그인이 필요합니다.", Toast.LENGTH_SHORT).show()
             return

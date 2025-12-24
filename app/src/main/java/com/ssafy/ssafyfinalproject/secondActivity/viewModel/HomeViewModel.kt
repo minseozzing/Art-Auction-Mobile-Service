@@ -6,6 +6,7 @@ import androidx.lifecycle.*
 import com.ssafy.ssafyfinalproject.dto.Item
 import com.ssafy.ssafyfinalproject.firstActivity.dto.ArtistReview
 import com.ssafy.ssafyfinalproject.secondActivity.repository.HomeRepository
+import com.ssafy.ssafyfinalproject.util.ApiResult
 import kotlinx.coroutines.launch
 
 private const val TAG = "HomeViewModel_싸피"
@@ -22,17 +23,27 @@ class HomeViewModel(private val repo: HomeRepository) : ViewModel() {
 
     fun loadAll(userId: String) {
         viewModelScope.launch {
-            try {
-                val authors: List<ArtistReview> = repo.fetchAuthorRatings()
-                val items: List<Item> = repo.fetchUnreceivedItems(userId)
-                Log.d(TAG, "loadAll: $items")
-                _authorRatings.value = authors
-                _unreceivedItems.value = items
-                _error.value = null
-            } catch (e: Exception) {
-                e.printStackTrace()
-                _error.value = e.message
+            val authorsResult = repo.fetchAuthorRatings()
+            val itemsResult = repo.fetchUnreceivedItems(userId)
+
+            var errorMessage: String? = null
+
+            when (authorsResult) {
+                is ApiResult.Success -> _authorRatings.value = authorsResult.data
+                is ApiResult.Error -> errorMessage = authorsResult.message
             }
+
+            when (itemsResult) {
+                is ApiResult.Success -> {
+                    Log.d(TAG, "loadAll: ${itemsResult.data}")
+                    _unreceivedItems.value = itemsResult.data
+                }
+                is ApiResult.Error -> if (errorMessage == null) {
+                    errorMessage = itemsResult.message
+                }
+            }
+
+            _error.value = errorMessage
         }
     }
 }

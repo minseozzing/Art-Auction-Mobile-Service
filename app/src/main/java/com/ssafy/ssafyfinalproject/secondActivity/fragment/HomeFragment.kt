@@ -8,19 +8,17 @@ import androidx.fragment.app.activityViewModels
 import androidx.fragment.app.viewModels
 import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.LinearLayoutManager
-import com.ssafy.ssafyfinalproject.ApplicationClass
 import com.ssafy.ssafyfinalproject.R
 import com.ssafy.ssafyfinalproject.baseCode.base.BaseFragment
 import com.ssafy.ssafyfinalproject.databinding.FragmentHomeBinding
 import com.ssafy.ssafyfinalproject.firstActivity.fragment.LoginFragment
 import com.ssafy.ssafyfinalproject.makeCode.viewModel.HomeViewModel
 import com.ssafy.ssafyfinalproject.makeCode.viewModel.HomeViewModelFactory
-import com.ssafy.ssafyfinalproject.secondActivity.activity.MenuActivity
 import com.ssafy.ssafyfinalproject.secondActivity.adapter.ArtistAdapter
 import com.ssafy.ssafyfinalproject.secondActivity.adapter.UnreceivedAdapter
 import com.ssafy.ssafyfinalproject.secondActivity.repository.HomeRepository
-import com.ssafy.ssafyfinalproject.secondActivity.service.HomeService
 import com.ssafy.ssafyfinalproject.secondActivity.viewModel.MyPageViewModel
+import com.ssafy.ssafyfinalproject.util.UserSessionStore
 
 private const val START_ID = "START_ID"
 private const val ACTION_FLAG = "ACTION_FLAG"
@@ -33,7 +31,7 @@ class HomeFragment :
     ) {
 
     private val repo by lazy {
-        HomeRepository(ApplicationClass.retrofit.create(HomeService::class.java))
+        HomeRepository()
     }
     private val vmFactory by lazy { HomeViewModelFactory(repo) }
     private val viewModel: HomeViewModel by viewModels { vmFactory }
@@ -44,13 +42,8 @@ class HomeFragment :
     private lateinit var authorAdapter: ArtistAdapter
     private lateinit var unreceivedAdapter: UnreceivedAdapter
 
-    private lateinit var menuActivity: MenuActivity
-
-
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-
-        menuActivity = requireActivity() as MenuActivity
 
         setupAdapters()
         setupRecyclerViews()
@@ -130,9 +123,7 @@ class HomeFragment :
 
 
     private fun getUserId(): String? {
-        return requireActivity()
-            .getSharedPreferences("login_pref", Context.MODE_PRIVATE)
-            .getString("userId", null)
+        return UserSessionStore(requireContext()).getUserId()
     }
 
     companion object {

@@ -3,23 +3,23 @@ package com.ssafy.ssafyfinalproject.firstActivity.repository
 import com.ssafy.ssafyfinalproject.dto.Login
 import com.ssafy.ssafyfinalproject.dto.SignUp
 import com.ssafy.ssafyfinalproject.firstActivity.service.UserService
-import retrofit2.Response
+import com.ssafy.ssafyfinalproject.util.ApiCall
+import com.ssafy.ssafyfinalproject.util.ApiProvider
+import com.ssafy.ssafyfinalproject.util.ApiResult
 
-class UserRepository(private val service: UserService) {
+class UserRepository {
 
-    // 1. 일반 로그인: 토큰을 포함한 Response 객체 반환
-    suspend fun login(login: Login): Response<Map<String, String>> {
-        return service.login(login)
-    }
+    private val service: UserService = ApiProvider.service()
 
-    // 2. 소셜 로그인 추가
-    suspend fun socialLogin(type: String, request: Map<String, String>): Response<Map<String, String>> {
-        return service.socialLogin(type, request)
-    }
+    suspend fun login(login: Login): ApiResult<Map<String, String>> =
+        ApiCall.safeResponseCall { service.login(login) }
 
-    // 3. 회원가입: 상태 코드 반환
-    suspend fun signUp(signUp: SignUp): Int {
-        val response = service.signUp(signUp)
-        return response.code()
-    }
+    suspend fun socialLogin(
+        type: String,
+        request: Map<String, String>
+    ): ApiResult<Map<String, String>> =
+        ApiCall.safeResponseCall { service.socialLogin(type, request) }
+
+    suspend fun signUp(signUp: SignUp): ApiResult<Unit> =
+        ApiCall.safeResponseCall { service.signUp(signUp) }
 }

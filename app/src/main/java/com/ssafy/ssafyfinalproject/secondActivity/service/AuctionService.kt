@@ -45,7 +45,9 @@ interface AuctionService {
     suspend fun placeBid(@Path("itemId") itemId: Int, @Body bidRequest: BidRequest): Response<Item>
 
     @PUT("/notification/currentPrice")
-    suspend fun updateCurrentPriceNotification(@Body currentPriceNotification: CurrentPriceNotification)
+    suspend fun updateCurrentPriceNotification(
+        @Body currentPriceNotification: CurrentPriceNotification
+    ): Response<Unit>
 
     @GET("notification/currentPrice")
     suspend fun getNotificationState(
