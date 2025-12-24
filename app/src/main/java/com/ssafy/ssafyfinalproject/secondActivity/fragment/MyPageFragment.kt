@@ -474,9 +474,8 @@ class MyPageFragment : BaseFragment<FragmentMyPageBinding>(FragmentMyPageBinding
 
         tvStartPrice.text = "시작가: ${String.format("%,d원", item.startPrice)}"
 
-//        tvCurrentPrice.text =
-//            item.currentPrice?.let { "현재가: ${String.format("%,d원", it)}" }
-//                ?: "현재가: 없음"
+        tvCurrentPrice.text =
+            item.currentPrice?.let { "현재가: ${String.format("%,d원", it)}" }
 
         val priceLiveData = AuctionPriceRepository.observePrice(itemId)
 
