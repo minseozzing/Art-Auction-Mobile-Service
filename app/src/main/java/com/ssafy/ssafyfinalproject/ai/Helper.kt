@@ -23,6 +23,7 @@ object Helper {
 
     private var engine: LlmInference? = null
     private lateinit var appContext: Context
+    private val lock = Any()
 
     // 변수는 모든 스레드가 항상 “최신 값”을 읽기 위한 어노테이션
     @Volatile
@@ -33,6 +34,12 @@ object Helper {
 
     @Volatile
     private var isProcessing = false
+
+    @Volatile
+    private var activeRequestId = 0
+
+    @Volatile
+    private var currentSession: LlmInferenceSession? = null
 
     /* =========================
      * 비동기 초기화
@@ -92,7 +99,19 @@ object Helper {
         }
 
         // 중복 실행 방지
-        if (isProcessing) {
+        var alreadyProcessing = false
+        var requestId = 0
+        synchronized(lock) {
+            if (isProcessing) {
+                alreadyProcessing = true
+            } else {
+                isProcessing = true
+                activeRequestId += 1
+                requestId = activeRequestId
+            }
+        }
+
+        if (alreadyProcessing) {
             Handler(Looper.getMainLooper()).post {
                 Toast.makeText(
                     appContext,
@@ -128,6 +147,10 @@ object Helper {
                 .build()
         )
 
+        synchronized(lock) {
+            currentSession = session
+        }
+
         session.addQueryChunk(buildArtworkPrompt(prompt))
 
         image?.let {
@@ -144,14 +167,36 @@ object Helper {
 
                 Log.d(TAG, "AI 분석 완료 결과:\n$finalResult")
 
-                Handler(Looper.getMainLooper()).post {
-                    onResult(finalResult)
+                val shouldDeliver = synchronized(lock) {
+                    val isActive = requestId == activeRequestId
+                    if (isActive) {
+                        isProcessing = false
+                        currentSession = null
+                    }
+                    isActive
                 }
 
-                isProcessing = false
                 session.close()
+
+                if (shouldDeliver) {
+                    Handler(Looper.getMainLooper()).post {
+                        onResult(finalResult)
+                    }
+                }
             }
         }
+    }
+
+    fun cancelCurrentSession() {
+        val session = synchronized(lock) {
+            activeRequestId += 1
+            isProcessing = false
+            val current = currentSession
+            currentSession = null
+            current
+        }
+
+        session?.close()
     }
 
     private fun buildArtworkPrompt(description: String): String {

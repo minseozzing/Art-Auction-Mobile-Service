@@ -108,6 +108,9 @@ class AuctionRegistrationFragment :
             "이 작품을 분석해줘",
             bitmap
         ) { result ->
+            if (!isAdded || view == null) {
+                return@analyzeArtwork
+            }
 
             viewLifecycleOwner.lifecycleScope.launch {
                 val trimmed = result.trim()
@@ -224,6 +227,11 @@ class AuctionRegistrationFragment :
                 }
             }
         }
+    }
+
+    override fun onDestroyView() {
+        Helper.cancelCurrentSession()
+        super.onDestroyView()
     }
 
     private fun uriToBitmap(uri: Uri): Bitmap? {
