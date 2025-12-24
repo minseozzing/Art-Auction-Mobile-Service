@@ -1,5 +1,6 @@
 package com.ssafy.ssafyfinalproject.secondActivity.adapter
 
+import android.util.Log
 import android.view.LayoutInflater
 import android.view.ViewGroup
 import androidx.recyclerview.widget.DiffUtil
@@ -13,6 +14,7 @@ import com.ssafy.ssafyfinalproject.R
 import com.ssafy.ssafyfinalproject.databinding.ListItemAuthorBinding
 import com.ssafy.ssafyfinalproject.firstActivity.dto.ArtistReview
 
+private const val TAG = "ArtistAdapter_싸피"
 class ArtistAdapter(
     private val onClick: (ArtistReview) -> Unit
 ) : ListAdapter<ArtistReview, ArtistAdapter.AuthorViewHolder>(DIFF_CALLBACK) {
@@ -39,9 +41,14 @@ class ArtistAdapter(
             binding.tvReviewCount.text = "($reviewCount)"
 
             // authorImage: "user/xx.png" or "artist/xx.png" or null
-            val imageUrl = item.authorImage
+
+            Log.d(TAG, "item.authorImage : ${item.authorImage}")
+
+            val imageUrl: String? = item.authorImage
                 ?.takeIf { it.isNotBlank() }
-                ?.let { "${ApplicationClass.SERVER_URL}images/${it.trimStart('/')}" }
+                ?.let { path ->
+                    "${ApplicationClass.SERVER_URL}images/$path"
+                }
 
             var requestBuilder = Glide.with(binding.ivAuthor.context)
                 .load(imageUrl)
