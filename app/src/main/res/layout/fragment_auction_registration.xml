@@ -89,7 +89,7 @@
         <!-- 저자 -->
         <com.google.android.material.textfield.TextInputLayout
             android:id="@+id/til_auction_author"
-            style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+            style="@style/Widget.Material3.TextInputLayout.OutlinedBox.ExposedDropdownMenu"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
@@ -97,12 +97,15 @@
             app:layout_constraintTop_toBottomOf="@id/til_auction_title"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintEnd_toEndOf="parent">
-            <com.google.android.material.textfield.TextInputEditText
-                android:id="@+id/et_auction_author"
+            <AutoCompleteTextView
+                android:id="@+id/actv_auction_author"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:inputType="text"
-                android:maxLines="1"/>
+                android:maxLines="1"
+                android:textColor="?attr/colorOnSurface"
+                android:dropDownHeight="100dp"
+                android:dropDownListViewStyle="@style/DropDownListViewStyle"/>
         </com.google.android.material.textfield.TextInputLayout>
 
         <!-- 가격 -->

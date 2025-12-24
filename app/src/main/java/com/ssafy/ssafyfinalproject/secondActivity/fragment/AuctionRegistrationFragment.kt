@@ -9,6 +9,7 @@ import android.os.Bundle
 import android.util.Log
 import android.view.MotionEvent
 import android.view.View
+import android.widget.ArrayAdapter
 import android.widget.Toast
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
@@ -68,6 +69,10 @@ class AuctionRegistrationFragment :
         super.onViewCreated(view, savedInstanceState)
 
         menuActivity = requireActivity() as MenuActivity
+
+        val authors = resources.getStringArray(R.array.authors_array)
+        val adapter = ArrayAdapter(binding.tilAuctionAuthor.context, R.layout.dropdown_item_author, authors)
+        binding.actvAuctionAuthor.setAdapter(adapter)
 
         updateImagePlaceholder()
 
@@ -150,7 +155,7 @@ class AuctionRegistrationFragment :
 
         val registerUserId = sharedPref.getString("userId", null)!!
         val title = binding.etAuctionTitle.text.toString()
-        val author = binding.etAuctionAuthor.text.toString()
+        val author = binding.actvAuctionAuthor.text.toString()
         val startPriceText = binding.etAuctionStartPrice.text.toString()
         val context = binding.etAuctionDescription.text.toString()
 

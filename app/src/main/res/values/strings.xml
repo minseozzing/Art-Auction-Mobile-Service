@@ -44,6 +44,36 @@
     <string name="ok">확인</string>
     <string name="cancel">취소</string>
 
+    <string-array name="authors_array">
+        <item>게르하르트 리히터</item>
+        <item>구스타프 클림트</item>
+        <item>귀스타브 쿠르베</item>
+        <item>그랜트 우드</item>
+        <item>라파엘로</item>
+        <item>레오나르도 다 빈치</item>
+        <item>산드로 보티첼리</item>
+        <item>앙리 마티스</item>
+        <item>에드가 드가</item>
+        <item>에두아르 마네</item>
+        <item>에드바르 뭉크</item>
+        <item>외젠 들라크루아</item>
+        <item>이중섭</item>
+        <item>일리야 레핀</item>
+        <item>장 오귀스트 도미니크 앵그르</item>
+        <item>장 프랑수아 밀레</item>
+        <item>조르주 쇠라</item>
+        <item>조선</item>
+        <item>카미유 피사로</item>
+        <item>카스파르 다비트 프리드리히</item>
+        <item>클로드 모네</item>
+        <item>티치아노</item>
+        <item>프란시스코 고야</item>
+        <item>프리다 칼로</item>
+        <item>피터르 브뤼헐</item>
+        <item>피트 몬드리안</item>
+        <item>헤르만 헤세</item>
+    </string-array>
+
 
 <!--    <string name="default_web_client_id" translatable="false">175338506092-4qm8n7u5h4f6rv6k4mdkilbk50nj7317.apps.googleusercontent.com</string>-->
     <string name="default_web_client_id" translatable="false">930442915280-60i8lq6j6uvqe21khk53jrmbef6lc3c0.apps.googleusercontent.com</string>
