@@ -30,7 +30,7 @@ class ApplicationClass : Application() {
 
         // 우분투 서버 주소
 
-        // val SERVER_URL = "http://3.34.136.212:8080/"
+         val SERVER_URL = "http:/43.201.98.185:8080/"
 
         // 민서 주소
      // val SERVER_URL = "http://192.168.32.88:8080/"
@@ -40,7 +40,7 @@ class ApplicationClass : Application() {
 
 
         // 윤세 주소
-       val SERVER_URL = "http://192.168.0.4:8080/"
+//       val SERVER_URL = "http://192.168.0.4:8080/"
 
         // 윤세 삼성 사업장 ip 주소
 //        val SERVER_URL = "http://192.168.32.87:8080/"
