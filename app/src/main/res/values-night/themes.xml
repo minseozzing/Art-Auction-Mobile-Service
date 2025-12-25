@@ -25,6 +25,5 @@
 
         <item name="colorOutline">@color/auction_gray</item>
         <item name="colorError">@color/error_red</item>
-
     </style>
 </resources>
