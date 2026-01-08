@@ -1,7 +1,7 @@
 package com.ssafy.ssafyfinalproject.baseCode.base
 
 import android.util.Log
-import com.ssafy.ssafyfinalproject.baseCode.base.ExampleApplicationClass.Companion.sharedPreferences
+import com.ssafy.ssafyfinalproject.ApplicationClass.Companion.sharedPreferences
 import okhttp3.Interceptor
 import okhttp3.Request
 import okhttp3.Response

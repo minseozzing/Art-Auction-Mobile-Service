@@ -10,7 +10,6 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.fragment.app.Fragment
 import androidx.viewbinding.ViewBinding
-import com.ssafy.ssafyfinalproject.baseCode.util.ExampleLoadingDialog
 
 // Fragment의 기본을 작성, 뷰 바인딩 활용
 abstract class BaseFragment<B : ViewBinding>(
@@ -18,9 +17,6 @@ abstract class BaseFragment<B : ViewBinding>(
     @LayoutRes layoutResId: Int
 ) : Fragment(layoutResId) {
     private var _binding: B? = null
-    protected val mLoadingDialog: ExampleLoadingDialog by lazy{
-        ExampleLoadingDialog(requireContext())
-    }
 
     protected val binding get() = _binding!!
 
@@ -53,18 +49,6 @@ abstract class BaseFragment<B : ViewBinding>(
     override fun onDestroyView() {
         _binding = null
         super.onDestroyView()
-    }
-
-    fun showLoadingDialog() {
-        if(!mLoadingDialog.isShowing) {
-            mLoadingDialog.show()
-        }
-    }
-
-    fun dismissLoadingDialog() {
-        if (mLoadingDialog.isShowing) {
-            mLoadingDialog.dismiss()
-        }
     }
 
     fun showToast(message: String) {
