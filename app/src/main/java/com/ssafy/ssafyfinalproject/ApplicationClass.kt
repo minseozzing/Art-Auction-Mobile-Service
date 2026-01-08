@@ -21,12 +21,20 @@ import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.os.Build
 import android.content.Context
+import com.ssafy.ssafyfinalproject.baseCode.data.local.SharedPreferencesUtil
 
 private const val TAG = "ApplicationClass_싸피"
 
 class ApplicationClass : Application() {
 
     companion object {
+
+        lateinit var sharedPreferences: SharedPreferencesUtil
+
+        // JWT Token Header 키 값
+        const val X_ACCESS_TOKEN = "X-ACCESS-TOKEN"
+        const val SHARED_PREFERENCES_NAME = "SSAFY_TEMPLATE_APP"
+        const val COOKIES_KEY_NAME = "cookies"
 
         // 우분투 서버 주소
 
@@ -40,7 +48,7 @@ class ApplicationClass : Application() {
 
 
         // 윤세 주소
-//       val SERVER_URL = "http://192.168.0.4:8080/"
+//       val SERVER_URL = "http://10.61.104.59:8080/"
 
         // 윤세 삼성 사업장 ip 주소
 //        val SERVER_URL = "http://192.168.32.87:8080/"
@@ -61,6 +69,7 @@ class ApplicationClass : Application() {
         printKeyHash()
 
         KakaoSdk.init(this, BuildConfig.KAKAO_NATIVE_APP_KEY)
+        sharedPreferences = SharedPreferencesUtil(this)
         // Context로 this(Application)를 넘겨서 싱글톤처럼 관리
         authManager = AuthManager(this)
         // 1. Firebase 초기화
