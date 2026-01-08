@@ -30,6 +30,6 @@
             android:textAppearance="@style/TextAppearance.Material3.BodyLarge"
             android:textColor="?attr/colorOnSecondaryContainer"
             android:padding="12dp"
-            tools:text="안녕하세요! 무엇을 도와드릴까요?" android:ellipsize="end" />
+            tools:text="안녕하세요! 무엇을 도와드릴까요?" android:maxLines="1" android:ellipsize="end" />
     </com.google.android.material.card.MaterialCardView>
 </LinearLayout>
